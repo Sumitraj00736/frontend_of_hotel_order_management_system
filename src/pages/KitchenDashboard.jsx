@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { Flame, CheckCircle2 } from 'lucide-react';
+import { Flame, CheckCircle2, ArrowUpDown } from 'lucide-react';
 import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
@@ -18,6 +18,10 @@ const KitchenDashboard = () => {
   const [orders,              setOrders]              = useState([]);
   const [orderSection,        setOrderSection]        = useState('active'); // 'active' | 'paid'
   const [statusFilter,        setStatusFilter]        = useState('');
+  const [orderTypeFilter,     setOrderTypeFilter]     = useState('all');
+  const [searchTerm,          setSearchTerm]          = useState('');
+  const [sortOrder,           setSortOrder]           = useState('oldest'); // 'oldest' (FIFO) | 'newest'
+  const [refreshing,          setRefreshing]          = useState(false);
   const [notifications,       setNotifications]       = useState([]);
   const [profile,             setProfile]             = useState(null);
   const [profileSaving,       setProfileSaving]       = useState(false);
@@ -53,10 +57,29 @@ const KitchenDashboard = () => {
   }, [playBell]);
 
   /* ─── Data fetching ─── */
-  const loadOrders = async () => {
-    const res     = await api.get('/api/orders');
-    const payload = res.data;
-    setOrders(Array.isArray(payload?.data) ? payload.data : payload);
+  const loadOrders = async (showSpinner = false) => {
+    if (showSpinner) setRefreshing(true);
+    try {
+      const res     = await api.get('/api/orders');
+      const payload = res.data;
+      setOrders(Array.isArray(payload?.data) ? payload.data : payload);
+    } finally {
+      if (showSpinner) setRefreshing(false);
+    }
+  };
+
+  const toggleSound = () => {
+    if (soundEnabled) {
+      setSoundEnabled(false);
+      return;
+    }
+    audioRef.current?.play().then(() => {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setSoundEnabled(true);
+    }).catch(() => {
+      setSoundEnabled(true);
+    });
   };
 
   const loadNotifications = async (filters = {}) => {
@@ -182,12 +205,36 @@ const KitchenDashboard = () => {
     [orders]
   );
 
-  const displayedActiveOrders = useMemo(() => {
-    if (!statusFilter) return activeOrders;
-    return activeOrders.filter((o) => o.status === statusFilter);
-  }, [activeOrders, statusFilter]);
+  const displayedOrders = useMemo(() => {
+    const base = orderSection === 'paid' ? paidOrders : activeOrders;
+    const q = searchTerm.trim().toLowerCase();
 
-  const displayedOrders = orderSection === 'paid' ? paidOrders : displayedActiveOrders;
+    const filtered = base.filter((o) => {
+      if (orderSection === 'active' && statusFilter && o.status !== statusFilter) return false;
+      if (orderTypeFilter !== 'all' && (o.orderType || 'dine_in') !== orderTypeFilter) return false;
+      if (!q) return true;
+      const tbl = String(o.table?.tableNumber || o.table?.name || '').toLowerCase();
+      const idStr = String(o.kotNo || o._id || '').toLowerCase();
+      const guest = String(o.customerName || o.guestName || '').toLowerCase();
+      const dishMatch = (o.items || []).some((it) =>
+        String(it.menuItem?.name || it.name || '').toLowerCase().includes(q)
+      );
+      return tbl.includes(q) || idStr.includes(q) || guest.includes(q) || dishMatch;
+    });
+
+    return [...filtered].sort((a, b) => {
+      const ta = new Date(a.createdAt).getTime();
+      const tb = new Date(b.createdAt).getTime();
+      return sortOrder === 'oldest' ? ta - tb : tb - ta;
+    });
+  }, [orderSection, paidOrders, activeOrders, statusFilter, orderTypeFilter, searchTerm, sortOrder]);
+
+  const hasActiveFilters = Boolean(statusFilter || orderTypeFilter !== 'all' || searchTerm.trim());
+  const clearFilters = () => {
+    setStatusFilter('');
+    setOrderTypeFilter('all');
+    setSearchTerm('');
+  };
 
   /* ─── Layout ─── */
   // Sidebar width in pixels (for content margin)
@@ -219,7 +266,12 @@ const KitchenDashboard = () => {
           orders={activeOrders}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
-          onRefresh={loadOrders}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          soundEnabled={soundEnabled}
+          onToggleSound={toggleSound}
+          onRefresh={() => loadOrders(true)}
+          refreshing={refreshing}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
         />
 
@@ -229,8 +281,8 @@ const KitchenDashboard = () => {
           {/* ── Orders ── */}
           {activeSection === 'orders' && (
             <div>
-              {/* Two Order Sections Switcher: Active Order & Paid Order */}
-              <div className="px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
+              {/* Two Order Sections Switcher + Mode & FIFO Sort Controls */}
+              <div className="px-4 sm:px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="inline-flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl shadow-sm">
                   <button
                     type="button"
@@ -277,16 +329,48 @@ const KitchenDashboard = () => {
                   </button>
                 </div>
 
-                <div className="text-xs font-medium text-slate-400">
-                  {orderSection === 'active'
-                    ? 'Paid orders automatically move to Paid Orders'
-                    : 'Showing completed & paid orders'}
+                {/* Mode Filter Pills + FIFO Sort */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full scrollbar-none">
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'dine_in', label: 'Dine In' },
+                      { id: 'delivery', label: 'Delivery' },
+                      { id: 'takeaway', label: 'Takeaway' },
+                      { id: 'pickup', label: 'Pickup' }
+                    ].map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setOrderTypeFilter(t.id)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shrink-0 ${
+                          orderTypeFilter === t.id
+                            ? 'bg-orange-50 text-orange-600 border border-orange-200'
+                            : 'text-slate-500 hover:text-slate-800 border border-transparent'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSortOrder((s) => (s === 'oldest' ? 'newest' : 'oldest'))}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors"
+                    title="Toggle ticket sort order"
+                  >
+                    <ArrowUpDown size={13} className="text-orange-500" />
+                    {sortOrder === 'oldest' ? 'Oldest First (FIFO)' : 'Newest First'}
+                  </button>
                 </div>
               </div>
 
               <KitchenOrdersGrid
                 orders={displayedOrders}
                 mode={orderSection}
+                hasFilters={hasActiveFilters}
+                onClearFilters={clearFilters}
                 onUpdateStatus={updateStatus}
                 onUpdateItemStatus={updateItemStatus}
               />

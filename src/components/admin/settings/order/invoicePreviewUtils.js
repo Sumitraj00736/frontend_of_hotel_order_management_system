@@ -172,7 +172,7 @@ export const buildInvoicePreviewData = ({
     grandTotal,
     inWords: amountToWords(grandTotal),
     paymentModeLabel: resolvePaymentModeLabel(summary.payments, summary.paymentMethod || order?.paymentMethod, summary.paymentStatus),
-    billedBy: order?.paidBy?.name || order?.createdBy?.name || 'N/A',
+    billedBy: summary.paidByName || order?.paidBy?.name || order?.createdBy?.name || 'N/A',
     kotNumber: order?.kotNo || 'N/A',
     assignLabel: assignedStaffName || order?.assignedStaff?.name || 'N/A',
     serviceDuration: computeServiceDuration(order?.createdAt),

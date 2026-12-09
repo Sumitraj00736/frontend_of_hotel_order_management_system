@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, ExternalLink, Download, Printer, QrCode } from 'lucide-react';
+import { escapeHtml } from '../../../../../../utils/security/escapeHtml.js';
 
 const buildQrImageUrl = (url, size = 260) =>
   url ? `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(url)}` : '';
@@ -40,10 +41,13 @@ export default function QrCodeCard({ url, labelTop, labelBottom }) {
     if (!qrImg) return;
     const win = window.open('', '_blank', 'width=420,height=560');
     if (!win) return;
+    const safeLabelTop = escapeHtml(labelTop || 'RestroX');
+    const safeLabelBottom = escapeHtml(labelBottom || 'Table');
+    const safeQrImg = escapeHtml(qrImg);
     win.document.write(`
       <html>
         <head>
-          <title>QR Card - ${labelBottom || 'Table'}</title>
+          <title>QR Card - ${safeLabelBottom}</title>
           <style>
             body { font-family: Inter, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #fff; }
             .tent { border: 2px solid #fc8019; border-radius: 20px; padding: 28px 32px; text-align: center; width: 300px; }
@@ -55,10 +59,10 @@ export default function QrCodeCard({ url, labelTop, labelBottom }) {
         </head>
         <body>
           <div class="tent">
-            <div class="brand">${labelTop || 'RestroX'}</div>
+            <div class="brand">${safeLabelTop}</div>
             <div class="sub">Scan to view menu &amp; order</div>
-            <img src="${qrImg}" alt="QR Code" />
-            <div class="table-name">${labelBottom || 'Table'}</div>
+            <img src="${safeQrImg}" alt="QR Code" />
+            <div class="table-name">${safeLabelBottom}</div>
           </div>
           <script>window.onload = () => { window.print(); }</script>
         </body>

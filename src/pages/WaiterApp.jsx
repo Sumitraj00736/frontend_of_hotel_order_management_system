@@ -6,7 +6,7 @@ import { createSocket } from '../api/socket.js';
 import { clearSession, getBranchPermissions, getBranchRole, getCurrentUser } from '../api/session.js';
 import { WAITER_ALLOWED_PERMISSIONS } from '../common/permissions.js';
 import { ensureNotificationPermission, pushSystemNotification } from '../utils/systemNotifications.js';
-import { getPushStatus, isPushSupported, subscribePush, getCurrentBrowserToken, sendTestPush } from '../utils/pushClient.js';
+import { getPushStatus, isPushSupported, subscribePush, getCurrentBrowserToken } from '../utils/pushClient.js';
 import { getMessagingInstance, onMessage } from '../utils/firebase.js';
 
 import WaiterSidebar from '../components/waiter/Sidebar/WaiterSidebar.jsx';
@@ -49,7 +49,6 @@ const WaiterApp = () => {
   const [showCheckout, setShowCheckout] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [orderViewMode, setOrderViewMode] = useState('myOrders');
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [checkoutOrderData, setCheckoutOrderData] = useState(null);
   const [addCategory, setAddCategory] = useState('all');
@@ -57,7 +56,6 @@ const WaiterApp = () => {
   const [customizeItem, setCustomizeItem] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [orderType, setOrderType] = useState('dine_in');
-  const [pushSupported, setPushSupported] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const initAttemptedRef = useRef(false);
   const lastAlertIdRef = useRef(null);
@@ -153,7 +151,7 @@ const WaiterApp = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 992);
   const [notificationFilters, setNotificationFilters] = useState({});
 
-  const loadData = async (ordersScope = 'mine') => {
+  const loadData = async (ordersScope = 'all') => {
     const fetchPromises = [
       api.get('/api/tables'),
       api.get('/api/menus'),
@@ -253,7 +251,7 @@ const WaiterApp = () => {
   }, [soundEnabled]);
 
   useEffect(() => {
-    loadData('mine');
+    loadData('all');
     loadNotifications();
     loadCustomers();
   }, []);
@@ -262,7 +260,7 @@ const WaiterApp = () => {
     if (activeSection === 'allOrders') {
       loadData('all');
     } else if (activeSection === 'myOrders' || activeSection === 'orders' || activeSection === 'dashboard') {
-      loadData('mine');
+      loadData('all');
     }
   }, [activeSection]);
 
@@ -358,7 +356,6 @@ const WaiterApp = () => {
       initAttemptedRef.current = true;
       console.log('[FCM] initPush attempted');
       const supported = await isPushSupported();
-      setPushSupported(Boolean(supported));
       if (!supported) return;
       try {
         const [status, browserToken] = await Promise.all([
@@ -528,14 +525,7 @@ const WaiterApp = () => {
 
   const cartTotal = cart.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
-  const currentUserId = currentUser?._id || currentUser?.id;
-  const filteredOrders = useMemo(() => {
-    if (orderViewMode === 'allOrders') return orders;
-    return orders.filter((o) => {
-      const creatorId = o.createdBy?._id || o.createdBy;
-      return creatorId === currentUserId || o.source === 'guest';
-    });
-  }, [orders, orderViewMode, currentUserId]);
+  const filteredOrders = orders;
 
   const handleInitCheckout = () => {
     if (orderType === 'dine_in' && !selectedTable) return alert('Select a table first');
@@ -621,7 +611,7 @@ const WaiterApp = () => {
     const paymentMethod = payload?.paymentMethod;
     if (!['cash', 'fonepay', 'card', 'bank'].includes(paymentMethod)) {
       alert('Invalid payment method. Use: cash, fonepay, card, bank');
-      return;
+      return false;
     }
     try {
       await api.post(`/api/bills/${payload.orderId}/pay`, {
@@ -631,10 +621,11 @@ const WaiterApp = () => {
         discountValue: payload.discountValue
       });
       alert('Order checked out successfully.');
-      loadData(orderViewMode === 'allOrders' ? 'all' : 'mine');
-      setCheckoutOrderData(null);
+      loadData('all');
+      return true;
     } catch (error) {
       alert(error.response?.data?.message || 'Checkout failed');
+      return false;
     }
   };
 
@@ -758,6 +749,7 @@ const WaiterApp = () => {
           onClose={() => setCheckoutOrderData(null)}
           onConfirm={confirmCheckoutOrder}
           onPrint={generateBill}
+          checkoutUser={currentUser}
         />
       )}
 
@@ -782,23 +774,8 @@ const WaiterApp = () => {
           />
         </div>
         
-        {/* Fixed Notifications & Diagnostics Overlay */}
+        {/* Notification toasts */}
         <div style={{ position: 'fixed', top: '15px', right: '15px', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
-          {pushSupported && (
-            <button 
-              className="btn btn-sm btn-info rounded-pill px-3 fw-bold shadow border-0 text-white"
-              style={{ fontSize: '12px' }}
-              onClick={async () => {
-                try {
-                  await sendTestPush();
-                } catch (err) {
-                  pushToast({ title: 'Test Failed', message: err.message, type: 'error' });
-                }
-              }}
-            >
-              Test Notification
-            </button>
-          )}
           <NotificationToasts notifications={toasts} />
         </div>
 

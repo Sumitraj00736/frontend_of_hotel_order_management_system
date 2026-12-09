@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Download, Printer, X } from 'lucide-react';
+import { escapeHtml } from '../../../../utils/security/escapeHtml.js';
 
 // ─── Currency to Words ────────────────────────────────────────────────────────
 const numberToWords = (num) => {
@@ -62,7 +63,7 @@ const ThermalReceiptModal = ({
     win.document.write(`<!DOCTYPE html>
 <html>
 <head>
-  <title>Invoice #${invoiceNo}</title>
+  <title>Invoice #${escapeHtml(invoiceNo)}</title>
   <style>
     @page { size: 80mm auto; margin: 0; }
     body { font-family: 'Courier New', monospace; width: 80mm; padding: 6mm; margin: 0; font-size: 11px; color: #000; }

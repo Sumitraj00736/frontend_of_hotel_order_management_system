@@ -234,3 +234,23 @@
     z-index: 50;
   }
 }
+
+/* Compact filter and search controls above the order cards. */
+.waiter-dashboard-wrapper .dashboard-header { padding: 0.8rem 1rem; }
+.waiter-dashboard-wrapper .header-main { gap: 1rem; }
+.waiter-dashboard-wrapper .tab-scroll-container { gap: 0.5rem; }
+.waiter-dashboard-wrapper .tab-pill { padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+.waiter-dashboard-wrapper .tab-badge { padding: 1px 6px; font-size: 0.68rem; }
+.waiter-dashboard-wrapper .search-wrapper { min-width: 240px; }
+.waiter-dashboard-wrapper .search-input { padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 0.82rem; }
+
+@media (max-width: 768px) {
+  .waiter-dashboard-wrapper .dashboard-header { padding: 0.65rem; }
+  .waiter-dashboard-wrapper .tab-pill { padding: 0.45rem 0.72rem; font-size: 0.76rem; }
+  .waiter-dashboard-wrapper .search-wrapper { min-width: 0; }
+}
+
+.waiter-dashboard-wrapper .dashboard-header { padding: 0.65rem 0.85rem; }
+.waiter-dashboard-wrapper .tab-pill { padding: 0.4rem 0.72rem; font-size: 0.73rem; }
+.waiter-dashboard-wrapper .tab-scroll-container { gap: 0.4rem; }
+.waiter-dashboard-wrapper .search-input { padding-top: 0.42rem; padding-bottom: 0.42rem; font-size: 0.76rem; }

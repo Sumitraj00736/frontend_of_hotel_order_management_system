@@ -1,8 +1,9 @@
 import axios from 'axios';
-import { clearSession, getToken, getBranchId, getBranches, setBranchId, getRefreshToken, getAuthProvider, getCurrentUser } from './session.js';
+import { clearSession, getToken, getBranchId, getBranches, setBranchId, getAuthProvider, getCurrentUser } from './session.js';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://hotel-order-management-system.onrender.com'
+  baseURL: import.meta.env.VITE_API_URL || 'https://hotel-order-management-system.onrender.com',
+  withCredentials: true
 });
 
 api.interceptors.request.use((config) => {
@@ -63,21 +64,18 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const refreshToken = getRefreshToken();
       const provider = getAuthProvider();
 
-      if (provider === 'backend' && refreshToken) {
+      if (provider === 'backend') {
         try {
-          const res = await axios.post(`${import.meta.env.VITE_API_URL || 'https://hotel-order-management-system.onrender.com'}/api/auth/refresh`, {
-            refreshToken
-          });
+          const res = await axios.post(`${import.meta.env.VITE_API_URL || 'https://hotel-order-management-system.onrender.com'}/api/auth/refresh`, {}, { withCredentials: true });
 
           if (res.status === 200) {
-            const { token, refreshToken: newRefreshToken } = res.data;
+            const { token } = res.data;
             const branches = getBranches();
             const user = getCurrentUser();
             
-            saveSession(token, user, branches, 'backend', newRefreshToken);
+            saveSession(token, user, branches, 'backend');
             processQueue(null, token);
 
             originalRequest.headers.Authorization = `Bearer ${token}`;

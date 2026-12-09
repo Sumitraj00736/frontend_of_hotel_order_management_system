@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutGrid, Search, Star, Plus, X, ChevronRight } from 'lucide-react';
+import { LayoutGrid, Search, Star, Plus, X, List, Grid2X2 } from 'lucide-react';
 import './MenuSection.css';
 
 
@@ -15,12 +15,14 @@ const MenuSection = ({
   filteredMenus,
   onAdd,
   onCustomize,
-  onClose
+  onClose,
+  allowViewToggle = false
 }) => {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [menuView, setMenuView] = useState('grid');
 
   return (
-    <div className="menu-section-container">
+    <div className={`menu-section-container ${allowViewToggle ? `waiter-menu-view waiter-menu-view-${menuView}` : ''}`}>
       {/* Header Section */}
       <header className="menu-header">
         <div className="header-top">
@@ -121,10 +123,22 @@ const MenuSection = ({
           <span className="current-cat-label">
             {addCategory === 'all' ? 'All Items' : addCategory}
           </span>
-          <span className="item-count">{filteredMenus.length} items</span>
+          <div className="menu-content-actions">
+            <span className="item-count">{filteredMenus.length} items</span>
+            {allowViewToggle && (
+              <div className="menu-view-toggle" role="group" aria-label="Menu layout">
+                <button type="button" className={menuView === 'grid' ? 'active' : ''} aria-label="Grid view" title="Grid view" onClick={() => setMenuView('grid')}>
+                  <Grid2X2 size={15} />
+                </button>
+                <button type="button" className={menuView === 'list' ? 'active' : ''} aria-label="List view" title="List view" onClick={() => setMenuView('list')}>
+                  <List size={16} />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="menu-grid">
+        <div className={`menu-grid ${allowViewToggle ? `menu-grid-${menuView}` : ''}`}>
           {filteredMenus.map((m) => {
             const variantCount = m.variants?.length || 0;
             const minPrice = variantCount ? Math.min(...m.variants.map((v) => v.price)) : m.price;

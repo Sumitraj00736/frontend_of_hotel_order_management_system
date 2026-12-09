@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import NotificationPage from '../components/admin/notifications/NotificationPage.jsx';
+import { escapeHtml } from '../utils/security/escapeHtml.js';
 import { createSocket } from '../api/socket.js';
 import AdminSidebar from '../components/admin/sidebar/AdminSidebar.jsx';
 import { clearSession, getBranchId, getBranches, getCurrentUser, hasPermission, setBranchId } from '../api/session.js';
@@ -1109,10 +1110,11 @@ const AdminDashboard = () => {
     try {
       const res = await api.get(`/api/bills/${orderId}`);
       const bill = res.data;
+      const e = escapeHtml;
       const html = `
         <html>
           <head>
-            <title>${type === 'kot' ? 'KOT' : 'Invoice'} - ${bill.orderType === 'delivery' ? 'Delivery' : bill.orderType === 'takeaway' ? 'Takeaway' : `Table ${bill.tableNumber}`}</title>
+            <title>${e(type === 'kot' ? 'KOT' : 'Invoice')} - ${e(bill.orderType === 'delivery' ? 'Delivery' : bill.orderType === 'takeaway' ? 'Takeaway' : `Table ${bill.tableNumber}`)}</title>
             <style>
               body { font-family: sans-serif; padding: 20px; line-height: 1.4; }
               h2 { margin-bottom: 5px; text-transform: uppercase; }
@@ -1124,20 +1126,20 @@ const AdminDashboard = () => {
             </style>
           </head>
           <body>
-            <h2>${type === 'kot' ? 'KITCHEN ORDER TICKET' : (bill.orderType === 'delivery' ? 'DELIVERY INVOICE' : bill.orderType === 'takeaway' ? 'TAKEAWAY INVOICE' : `Bill for Table ${bill.tableNumber}`)}</h2>
-            <p><strong>Order ID:</strong> ${bill.invoiceNo || bill.kotNo || bill.orderId}</p>
-            <p><strong>Time:</strong> ${new Date(bill.createdAt).toLocaleString()}</p>
+            <h2>${e(type === 'kot' ? 'KITCHEN ORDER TICKET' : (bill.orderType === 'delivery' ? 'DELIVERY INVOICE' : bill.orderType === 'takeaway' ? 'TAKEAWAY INVOICE' : `Bill for Table ${bill.tableNumber}`))}</h2>
+            <p><strong>Order ID:</strong> ${e(bill.invoiceNo || bill.kotNo || bill.orderId)}</p>
+            <p><strong>Time:</strong> ${e(new Date(bill.createdAt).toLocaleString())}</p>
             
             ${bill.orderType === 'delivery' || bill.orderType === 'takeaway' ? `
               <div class="customer-info">
-                <p style="margin: 2px 0;"><strong>Customer:</strong> ${bill.customerName || 'Walk-in Customer'}</p>
-                ${bill.customerPhone ? `<p style="margin: 2px 0;"><strong>Number:</strong> ${bill.customerPhone}</p>` : ''}
-                ${bill.deliveryAddress ? `<p style="margin: 2px 0;"><strong>Address:</strong> ${bill.deliveryAddress}</p>` : ''}
-                ${bill.deliveryPlatform ? `<p style="margin: 2px 0;"><strong>Platform:</strong> ${bill.deliveryPlatform}</p>` : ''}
+                <p style="margin: 2px 0;"><strong>Customer:</strong> ${e(bill.customerName || 'Walk-in Customer')}</p>
+                ${bill.customerPhone ? `<p style="margin: 2px 0;"><strong>Number:</strong> ${e(bill.customerPhone)}</p>` : ''}
+                ${bill.deliveryAddress ? `<p style="margin: 2px 0;"><strong>Address:</strong> ${e(bill.deliveryAddress)}</p>` : ''}
+                ${bill.deliveryPlatform ? `<p style="margin: 2px 0;"><strong>Platform:</strong> ${e(bill.deliveryPlatform)}</p>` : ''}
               </div>
             ` : `
-              <p><strong>Table:</strong> ${bill.tableNumber || 'N/A'}</p>
-              <p><strong>Waiter:</strong> ${bill.waiter || 'N/A'}</p>
+              <p><strong>Table:</strong> ${e(bill.tableNumber || 'N/A')}</p>
+              <p><strong>Waiter:</strong> ${e(bill.waiter || 'N/A')}</p>
             `}
             
             <hr />
@@ -1145,8 +1147,8 @@ const AdminDashboard = () => {
               ${bill.items
                 .map((item) => `
                   <li>
-                    <span>${item.name} x ${item.quantity}</span>
-                    ${type !== 'kot' ? `<span>NPR ${item.price.toFixed(2)}</span>` : ''}
+                    <span>${e(item.name)} x ${e(item.quantity)}</span>
+                    ${type !== 'kot' ? `<span>NPR ${e(Number(item.price).toFixed(2))}</span>` : ''}
                   </li>
                 `)
                 .join('')}
@@ -1155,7 +1157,7 @@ const AdminDashboard = () => {
             ${type !== 'kot' ? `
               <div class="total-row">
                 <span>Total:</span>
-                <span>NPR ${bill.totalAmount.toFixed(2)}</span>
+                <span>NPR ${e(Number(bill.totalAmount).toFixed(2))}</span>
               </div>
             ` : ''}
             

@@ -46,12 +46,31 @@ const WaiterPOSDashboard = ({
     { id: 'takeaway', label: 'Takeaway', icon: <ShoppingBag size={16} /> },
     { id: 'pickup', label: 'Pick up', icon: <ShoppingCart size={16} /> },
   ];
+  const cartItemCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const selectedTableDetails = tables.find((table) => table._id === selectedTable);
+  const orderTargetName = orderType === 'dine_in' && selectedTableDetails
+    ? `Table ${selectedTableDetails.tableNumber}`
+    : orderType === 'delivery'
+      ? 'Delivery'
+      : orderType === 'takeaway'
+        ? 'Takeaway'
+        : orderType === 'pickup'
+          ? 'Pick up'
+          : 'Walk-in';
 
   return (
     <div className="pos-dashboard-container">
       {/* Main Menu Section */}
       <main className="pos-main-content">
         <header className="pos-top-bar">
+          <div className="pos-workspace-heading">
+            <div className="pos-workspace-icon"><ShoppingCart size={19} /></div>
+            <div className="pos-workspace-copy">
+              <span className="pos-workspace-eyebrow">ORDER WORKSPACE</span>
+              <h1>Build an order</h1>
+              <p>Choose a service, then add dishes to the ticket.</p>
+            </div>
+          </div>
           <div className="order-type-nav">
             {orderTypes.map((type) => (
               <button
@@ -64,11 +83,17 @@ const WaiterPOSDashboard = ({
               </button>
             ))}
           </div>
+          <div className="pos-cart-count" aria-live="polite">
+            <ShoppingCart size={15} />
+            <span>{cartItemCount} {cartItemCount === 1 ? 'item' : 'items'}</span>
+          </div>
         </header>
 
         <div className="pos-menu-wrapper">
           {canViewMenu ? (
             <MenuSection
+              allowViewToggle
+              orderTargetName={orderTargetName}
               addSubMenu={addSubMenu}
               menuSubMenus={menuSubMenus}
               addSearch={search}

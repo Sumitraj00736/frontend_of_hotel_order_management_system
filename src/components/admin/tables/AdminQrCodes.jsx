@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   MapPin
 } from 'lucide-react';
+import { escapeHtml } from '../../../utils/security/escapeHtml.js';
 
 const getQrUrl = (t) => {
   const data = encodeURIComponent(t.url || '');
@@ -39,12 +40,15 @@ const downloadQrPng = async (url, fileName) => {
 const printQrCard = (t) => {
   const qrUrl = getQrUrl(t);
   const title = t.name || `Table ${t.tableNumber}`;
+  const safeTitle = escapeHtml(title);
+  const safeType = escapeHtml(t.type || '');
+  const safeQrUrl = escapeHtml(qrUrl);
   const win = window.open('', '_blank', 'width=420,height=560');
   if (!win) return;
   win.document.write(`
     <html>
       <head>
-        <title>QR Card - ${title}</title>
+        <title>QR Card - ${safeTitle}</title>
         <style>
           body { font-family: Inter, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #fff; }
           .tent { border: 2px solid #fc8019; border-radius: 22px; padding: 28px 32px; text-align: center; width: 300px; }
@@ -59,9 +63,9 @@ const printQrCard = (t) => {
         <div class="tent">
           <div class="brand">Scan &amp; Order</div>
           <div class="sub">Point your camera to view menu</div>
-          <img src="${qrUrl}" alt="QR Code" />
-          <div class="table-name">${title}</div>
-          ${t.type ? `<div class="meta">${t.type}</div>` : ''}
+          <img src="${safeQrUrl}" alt="QR Code" />
+          <div class="table-name">${safeTitle}</div>
+          ${t.type ? `<div class="meta">${safeType}</div>` : ''}
         </div>
         <script>window.onload = () => { window.print(); }</script>
       </body>

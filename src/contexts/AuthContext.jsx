@@ -18,8 +18,7 @@ import {
   getBranches,
   getCurrentUser,
   getToken,
-  saveSession,
-  getRefreshToken
+  saveSession
 } from '../api/session.js';
 
 const AuthContext = createContext();
@@ -40,10 +39,10 @@ export const AuthProvider = ({ children }) => {
       const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
         identifier: email,
         password
-      });
+      }, { withCredentials: true });
       const payload = response.data;
       setUserData(payload);
-      saveSession(payload.token, payload.user, payload.branches, 'backend', payload.refreshToken);
+      saveSession(payload.token, payload.user, payload.branches, 'backend');
       return payload;
     } catch (err) {
       // Only fall back to Firebase if it's an auth failure; otherwise rethrow.
@@ -74,7 +73,8 @@ export const AuthProvider = ({ children }) => {
         password, // Added this field
         firebaseUid: firebaseUser.uid
       }, {
-        headers: { Authorization: `Bearer ${idToken}` }
+        headers: { Authorization: `Bearer ${idToken}` },
+        withCredentials: true
       });
 
       const payload = { ...response.data, token: idToken };

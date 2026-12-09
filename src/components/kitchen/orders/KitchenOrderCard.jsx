@@ -3,7 +3,7 @@
  * Enhanced kitchen ticket card with order type, urgency timer,
  * item variants/notes, active stage highlighting, and paid state.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChefHat,
   Flame,
@@ -76,6 +76,12 @@ const ITEM_STATUS_BADGE = {
 const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
   const [updatingStatus, setUpdatingStatus] = useState(null);
   const [updatingItemKey, setUpdatingItemKey] = useState(null);
+  const [nowTs, setNowTs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const isPaid = order?.status === 'paid' || order?.paymentStatus === 'paid';
   const displayStatus = isPaid ? 'paid' : order.status;
@@ -86,7 +92,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
     minute: '2-digit',
   });
 
-  const elapsedMin = Math.max(0, Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000));
+  const elapsedMin = Math.max(0, Math.floor((nowTs - new Date(order.createdAt).getTime()) / 60000));
   const isUrgent = !isPaid && order.status !== 'served' && elapsedMin >= 20;
 
   const chefName = order.kitchenAssigned?.name || null;
@@ -95,6 +101,11 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
 
   const items = order.items || [];
   const totalQty = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const completedItems = items.filter((it) => {
+    const st = it.kitchenStatus || (isPaid ? 'served' : 'pending');
+    return st === 'ready' || st === 'served';
+  }).length;
+  const progressPct = items.length ? Math.round((completedItems / items.length) * 100) : 0;
   const totalAmt = order.finalAmount || order.totalAmount || 0;
 
   const handleAction = async (status) => {
@@ -124,13 +135,14 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
       animate={{ y: 0, opacity: 1 }}
       exit={{ scale: 0.96, opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className={`relative rounded-2xl bg-white border overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-all duration-200 ${
+      className={`relative w-full rounded-2xl bg-white border overflow-hidden flex flex-col shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 ${
         isUrgent
           ? 'border-rose-300 ring-1 ring-rose-200'
           : isPaid
           ? 'border-emerald-200/80'
           : 'border-slate-200/90 hover:border-orange-300'
       }`}
+      style={{ maxWidth: 620 }}
     >
       {/* ─── Status accent top strip ─── */}
       <div className={`h-1.5 w-full bg-gradient-to-r ${accent} shrink-0`} />
@@ -173,13 +185,13 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                     elapsedMin >= 20
-                      ? 'bg-rose-100 text-rose-700'
+                      ? 'bg-rose-100 text-rose-700 animate-pulse'
                       : elapsedMin >= 10
                       ? 'bg-amber-100 text-amber-700'
                       : 'bg-slate-100 text-slate-500'
                   }`}
                 >
-                  {elapsedMin}m
+                  {elapsedMin >= 20 ? `URGENT · ${elapsedMin}m` : `${elapsedMin}m`}
                 </span>
               )}
             </div>
@@ -214,13 +226,29 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
       )}
 
       {/* ─── Items List ─── */}
-      <div className="flex-1 px-4 py-3 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-          <span>Items · {items.length}</span>
-          <span>{totalQty} Qty</span>
+      <div className="flex-1 px-4 py-3 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          <span>Items · {items.length} ({totalQty} qty)</span>
+          {!isPaid && items.length > 0 && (
+            <span className={completedItems === items.length ? 'text-emerald-600' : 'text-orange-600'}>
+              {completedItems}/{items.length} ready
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-col divide-y divide-dashed divide-slate-100 max-h-[260px] overflow-y-auto pr-0.5">
+        {/* Item completion progress bar */}
+        {!isPaid && items.length > 0 && (
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                completedItems === items.length ? 'bg-emerald-500' : 'bg-orange-500'
+              }`}
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
+
+        <div className="flex flex-col divide-y divide-dashed divide-slate-100 max-h-[340px] overflow-y-auto pr-1 overscroll-contain">
           {items.map((item, idx) => {
             const itemKey = item._id || idx;
             const itemStatus = item.kitchenStatus || (isPaid ? 'served' : order.status === 'cancelled' ? 'pending' : 'pending');
@@ -252,7 +280,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
 
                 {/* Per-item quick status controls */}
                 {!isPaid && onUpdateItemStatus && (
-                  <div className="flex items-center gap-1 pl-8">
+                  <div className="flex items-center gap-1.5 pl-8">
                     {[
                       { status: 'preparing', label: 'Prep', cls: 'text-blue-700 border-blue-200 hover:bg-blue-50', activeCls: 'bg-blue-600 text-white border-blue-600' },
                       { status: 'ready', label: 'Ready', cls: 'text-amber-700 border-amber-200 hover:bg-amber-50', activeCls: 'bg-amber-500 text-white border-amber-500' },
@@ -266,7 +294,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
                           type="button"
                           disabled={Boolean(updatingItemKey) || isCurrent}
                           onClick={() => handleItemAction(itemKey, btn.status)}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors ${
+                          className={`min-w-14 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                             isCurrent ? btn.activeCls : `bg-white ${btn.cls}`
                           } ${isBusy ? 'opacity-60' : ''}`}
                         >
