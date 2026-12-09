@@ -1229,3 +1229,106 @@
 .waiter-checkout-panel .items-table th,
 .waiter-checkout-panel .items-table td { padding: 8px 10px; }
 .waiter-checkout-confirm { min-height: 48px; font-size: 14px; }
+
+/* Match Admin's orange brand palette across the full waiter experience. */
+.staff-app-shell {
+  --primary-color: #fc8019;
+  --primary-hover: #e67316;
+  --primary: #fc8019;
+  --primary-dark: #e67316;
+  --primary-light: #fff0e6;
+  --accent: #fc8019;
+  --pos-primary: #fc8019;
+  --pos-primary-dark: #e67316;
+  --text-dark: #282c3f;
+  --text-main: #282c3f;
+  --primary-orange: #fc8019;
+}
+
+.staff-app-shell .waiter-sidebar .nav-item.active,
+.staff-app-shell .nav-type-btn.active,
+.staff-app-shell .tab-btn.active,
+.staff-app-shell .tab-pill.active,
+.staff-app-shell .category-tab.active {
+  background: #fc8019;
+  border-color: #fc8019;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(252, 128, 25, 0.2);
+}
+
+.staff-app-shell .menu-view-toggle button.active { background: #fff; color: #fc8019; }
+.staff-app-shell .waiter-sidebar .brand-logo,
+.staff-app-shell .mobile-branch-logo,
+.staff-app-shell .mobile-admin-brand-mark {
+  background: linear-gradient(135deg, #fc8019, #ff9a3d);
+  color: #fff;
+}
+
+.staff-app-shell .menu-add-btn,
+.staff-app-shell .waiter-order-checkout,
+.staff-app-shell .waiter-checkout-confirm,
+.staff-app-shell .mobile-fab-cart {
+  background: linear-gradient(110deg, #fc8019, #f36f10);
+  color: #fff;
+}
+
+.staff-app-shell .waiter-order-card::before { background: linear-gradient(90deg, #ffad32, #fc8019); }
+.staff-app-shell .waiter-order-meta svg:first-child,
+.staff-app-shell .waiter-order-more,
+.staff-app-shell .waiter-order-icon-action:hover,
+.staff-app-shell .menu-grid-list .quick-add-btn { color: #fc8019; }
+.staff-app-shell .waiter-order-status { background: #fff0e6; border-color: #ffd0a8; color: #c6530d; }
+.staff-app-shell .waiter-order-icon-action:hover { background: #fff0e6; border-color: #ffc18f; }
+.staff-app-shell .pos-cart-header .header-icon-box,
+.staff-app-shell .menu-img-placeholder { background: #fff0e6; color: #fc8019; }
+.staff-app-shell .place-order-btn { background: #fc8019 !important; border-color: #e67316; color: #fff !important; }
+.staff-app-shell .place-order-btn:hover,
+.staff-app-shell .waiter-order-checkout:hover,
+.staff-app-shell .waiter-checkout-confirm:hover { filter: brightness(0.96); }
+
+.waiter-checkout-panel .waiter-checkout-confirm { background: #fc8019; }
+
+.staff-app-shell .mobile-branch-trigger {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.staff-app-shell .mobile-branch-trigger:focus-visible { outline-offset: 3px; }
+
+/* Clear keyboard focus and honor reduced-motion preferences. */
+.staff-app-shell :is(button, input, select, textarea, a):focus-visible,
+.waiter-checkout-panel :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid #a94300;
+  outline-offset: 2px;
+}
+
+.staff-app-shell .nav-type-btn:active,
+.staff-app-shell .category-tab:active,
+.staff-app-shell .waiter-order-checkout:active,
+.staff-app-shell .place-order-btn:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-app-shell *,
+  .staff-app-shell *::before,
+  .staff-app-shell *::after,
+  .waiter-checkout-panel *,
+  .waiter-checkout-panel *::before,
+  .waiter-checkout-panel *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

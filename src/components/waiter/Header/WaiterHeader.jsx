@@ -16,43 +16,44 @@ const WaiterHeader = ({ user, onLogout }) => {
   return (
     <header className="mobile-admin-topbar">
       <div className="mobile-admin-header-row">
-        <div
-          className="mobile-branch-branding"
-          onClick={() => setBranchOpen((prev) => !prev)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              setBranchOpen((prev) => !prev);
-            }
-          }}
-        >
-          <div className="mobile-branch-logo">{displayName.charAt(0).toUpperCase()}</div>
-          <div className="mobile-branch-info">
-            <div className="mobile-branch-name">
-              {displayName}
-              <ChevronDown size={12} className={`mobile-branch-chevron ${branchOpen ? 'open' : ''}`} />
+        <div className="mobile-branch-branding">
+          <button
+            type="button"
+            className="mobile-branch-trigger"
+            aria-expanded={branchOpen}
+            aria-haspopup="listbox"
+            onClick={() => setBranchOpen((prev) => !prev)}
+          >
+            <div className="mobile-branch-logo">{displayName.charAt(0).toUpperCase()}</div>
+            <div className="mobile-branch-info">
+              <span className="mobile-branch-name">
+                {displayName}
+                <ChevronDown size={12} className={`mobile-branch-chevron ${branchOpen ? 'open' : ''}`} />
+              </span>
+              <span className="mobile-branch-meta-row">
+                <span className="mobile-branch-badge">Waiter</span>
+                <span className="mobile-branch-live">
+                  <span className="mobile-live-dot" />
+                  Live
+                </span>
+              </span>
             </div>
-            <div className="mobile-branch-meta-row">
-              <div className="mobile-branch-badge">Waiter</div>
-              <div className="mobile-branch-live">
-                <span className="mobile-live-dot" />
-                Live
-              </div>
-            </div>
-          </div>
+          </button>
           {branchOpen && (
-            <div className="mobile-branch-dropdown">
+            <div className="mobile-branch-dropdown" role="listbox" aria-label="Choose branch">
               {branches.map((branch) => {
                 const branchId = branch.branchId || branch._id;
                 return (
                   <button
                     key={branchId}
+                    type="button"
+                    role="option"
+                    aria-selected={activeBranchId === branchId}
                     className={`mobile-branch-option ${activeBranchId === branchId ? 'active' : ''}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
+                    onClick={() => {
                       setBranchId(branchId);
                       setBranchOpen(false);
+                      window.location.reload();
                     }}
                   >
                     {branch.branchName || branch.name || branch.code || 'Branch'}

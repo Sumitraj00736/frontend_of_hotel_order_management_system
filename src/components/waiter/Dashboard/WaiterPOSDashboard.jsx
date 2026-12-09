@@ -75,7 +75,9 @@ const WaiterPOSDashboard = ({
             {orderTypes.map((type) => (
               <button
                 key={type.id}
+                type="button"
                 className={`nav-type-btn ${orderType === type.id ? 'active' : ''}`}
+                aria-pressed={orderType === type.id}
                 onClick={() => setOrderType(type.id)}
               >
                 {type.icon}
@@ -83,7 +85,7 @@ const WaiterPOSDashboard = ({
               </button>
             ))}
           </div>
-          <div className="pos-cart-count" aria-live="polite">
+          <div className="pos-cart-count" role="status" aria-live="polite" aria-atomic="true">
             <ShoppingCart size={15} />
             <span>{cartItemCount} {cartItemCount === 1 ? 'item' : 'items'}</span>
           </div>

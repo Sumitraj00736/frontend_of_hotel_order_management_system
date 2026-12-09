@@ -84,6 +84,10 @@
   align-items: center;
   gap: 10px;
   cursor: pointer;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 
 .sidebar-closed .branch-info, 
@@ -156,7 +160,7 @@
   transition: all var(--transition-speed) ease;
 }
 
-.sidebar-footer:hover .profile-menu {
+.profile-menu.open {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);

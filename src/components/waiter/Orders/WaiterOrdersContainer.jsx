@@ -38,9 +38,9 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout }) => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       filtered = filtered.filter(o => {
-        const matchDish = (o.items || []).some(i => (i.name || '').toLowerCase().includes(q));
+        const matchDish = (o.items || []).some(i => (i.menuItem?.name || i.name || '').toLowerCase().includes(q));
         const matchCustomer = (o.customerName || '').toLowerCase().includes(q);
-        const matchTable = (o.tableNo || '').toString().includes(q);
+        const matchTable = (o.table?.tableNumber ?? o.tableNo ?? '').toString().includes(q);
         return matchDish || matchCustomer || matchTable;
       });
     }
@@ -59,7 +59,9 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout }) => {
             {['recent', 'dine_in', 'delivery', 'takeaway', 'pickup'].map(tab => (
               <button
                 key={tab}
+                type="button"
                 className={`tab-pill ${activeTab === tab ? 'active' : ''}`}
+                aria-pressed={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
               >
                 {tab.replace('_', ' ')}
@@ -68,8 +70,11 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout }) => {
             ))}
 
             <div className="more-options-dropdown">
-              <button 
+              <button
+                type="button"
                 className={`tab-pill more-btn ${['paid', 'cancelled'].includes(activeTab) ? 'active-special' : ''}`}
+                aria-expanded={showMoreMenu}
+                aria-haspopup="menu"
                 onClick={(e) => { e.stopPropagation(); setShowMoreMenu(!showMoreMenu); }}
               >
                 <Filter size={16} />
@@ -80,13 +85,13 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout }) => {
               </button>
 
               {showMoreMenu && (
-                <div className="dropdown-menu-custom">
-                  <div className="dropdown-item text-success" onClick={() => { setActiveTab('paid'); setShowMoreMenu(false); }}>
+                <div className="dropdown-menu-custom" role="menu">
+                  <button type="button" className="dropdown-item text-success" role="menuitem" onClick={() => { setActiveTab('paid'); setShowMoreMenu(false); }}>
                     Paid Orders
-                  </div>
-                  <div className="dropdown-item text-danger" onClick={() => { setActiveTab('cancelled'); setShowMoreMenu(false); }}>
+                  </button>
+                  <button type="button" className="dropdown-item text-danger" role="menuitem" onClick={() => { setActiveTab('cancelled'); setShowMoreMenu(false); }}>
                     Cancelled Orders
-                  </div>
+                  </button>
                 </div>
               )}
             </div>
@@ -97,11 +102,12 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout }) => {
             <input
               type="text"
               className="search-input"
+              aria-label="Search orders by table, dish, or customer"
               placeholder="Search table, dish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            {searchQuery && <X className="clear-search" size={16} onClick={() => setSearchQuery('')} />}
+            {searchQuery && <button type="button" className="clear-search" aria-label="Clear order search" onClick={() => setSearchQuery('')}><X size={16} /></button>}
           </div>
         </div>
       </div>

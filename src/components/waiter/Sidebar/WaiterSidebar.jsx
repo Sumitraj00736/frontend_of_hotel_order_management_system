@@ -46,7 +46,7 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
           <div className="brand-logo">M</div>
           <h2 className="brand-name">mero<span>restro</span></h2>
         </div>
-        <button className="toggle-trigger" onClick={onToggleSidebar}>
+        <button type="button" className="toggle-trigger" aria-label={isOpen ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={isOpen} onClick={onToggleSidebar}>
           {isOpen ? <ChevronDown style={{ transform: 'rotate(90deg)' }} /> : <ChevronRight />}
         </button>
       </div>
@@ -54,21 +54,24 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
       <div className="sidebar-content">
         {/* Branch Selector */}
         <div className="branch-selector">
-          <div className="branch-current" onClick={() => isOpen && setBranchOpen(!branchOpen)}>
+          <button type="button" className="branch-current" aria-expanded={branchOpen} aria-haspopup="listbox" onClick={() => isOpen && setBranchOpen((open) => !open)}>
             <MapPin size={18} className="branch-icon" />
             <div className="branch-info">
               <span className="branch-name-text">{restaurantName}</span>
-              <span className="branch-status">Premium Trial</span>
+              <span className="branch-status">Active branch</span>
             </div>
             {isOpen && <ChevronDown size={14} className={`chevron ${branchOpen ? 'rotated' : ''}`} />}
-          </div>
+          </button>
           
           {branchOpen && isOpen && (
-            <div className="branch-dropdown">
+            <div className="branch-dropdown" role="listbox" aria-label="Choose branch">
               {branches.map((b) => (
                 <button
                   key={b.branchId || b._id}
-                  className={`branch-option ${activeBranch?.branchId === (b.branchId || b._id) ? 'active' : ''}`}
+                  type="button"
+                  role="option"
+                  aria-selected={(activeBranch?.branchId || activeBranch?._id) === (b.branchId || b._id)}
+                  className={`branch-option ${(activeBranch?.branchId || activeBranch?._id) === (b.branchId || b._id) ? 'active' : ''}`}
                   onClick={() => {
                     setBranchId(b.branchId || b._id);
                     window.location.reload();
@@ -88,7 +91,10 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
             return (
               <button
                 key={id}
+                type="button"
                 className={`nav-item ${activeSection === id ? 'active' : ''}`}
+                aria-current={activeSection === id ? 'page' : undefined}
+                aria-label={id === 'notifications' && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : id}
                 onClick={() => onSelect?.(id)}
               >
                 <div className="icon-wrapper">
@@ -107,7 +113,7 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
       {/* Footer Profile */}
       <div className="sidebar-footer">
         <div className="user-profile">
-          <button className="profile-toggle" onClick={() => setProfileOpen(!profileOpen)}>
+          <button type="button" className="profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((open) => !open)}>
             <div className="user-avatar">
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </div>
@@ -117,7 +123,7 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
             </div>
           </button>
           
-          <div className="profile-menu">
+          <div className={`profile-menu ${profileOpen ? 'open' : ''}`}>
             <button onClick={() => onSelect?.('profile')}>
               <UserRound size={16} /> Profile Settings
             </button>
