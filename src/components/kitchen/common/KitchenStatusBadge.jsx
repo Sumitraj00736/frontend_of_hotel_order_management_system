@@ -9,7 +9,7 @@ const STATUS_STYLES = {
   preparing: 'bg-blue-50    text-blue-700   border-blue-200',
   ready:     'bg-amber-50   text-amber-700  border-amber-200',
   served:    'bg-emerald-50 text-emerald-700 border-emerald-200',
-  paid:      'bg-orange-100 text-orange-700 border-orange-300',
+  paid:      'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
 const STATUS_DOTS = {
@@ -17,7 +17,7 @@ const STATUS_DOTS = {
   preparing: 'bg-blue-500   animate-pulse',
   ready:     'bg-amber-500  animate-pulse',
   served:    'bg-emerald-500',
-  paid:      'bg-orange-500',
+  paid:      'bg-emerald-500',
 };
 
 const KitchenStatusBadge = ({ status }) => {

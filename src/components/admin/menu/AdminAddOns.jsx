@@ -11,7 +11,7 @@ import {
   Upload, 
   Loader2, 
   X,
-  ChevronRight
+  Sparkles
 } from 'lucide-react';
 import SearchInput from '../../ui/SearchInput.jsx';
 import IconButton from '../../ui/IconButton.jsx';
@@ -22,13 +22,29 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh })
   const [editId, setEditId] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [showFilters, setShowFilters] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
 
-  // Search Logic
-  const filtered = useMemo(
-    () => addOns.filter((a) => a.name.toLowerCase().includes(search.toLowerCase())),
-    [addOns, search]
-  );
+  const uniqueTypes = useMemo(() => {
+    return [...new Set(addOns.map((a) => String(a.type || '').trim()).filter(Boolean))];
+  }, [addOns]);
+
+  // Search & Filter Logic
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return addOns.filter((a) => {
+      if (statusFilter === 'active' && !a.active) return false;
+      if (statusFilter === 'inactive' && a.active) return false;
+      if (typeFilter !== 'all' && String(a.type || '').trim() !== typeFilter) return false;
+      if (!q) return true;
+      return (
+        String(a.name || '').toLowerCase().includes(q) ||
+        String(a.type || '').toLowerCase().includes(q)
+      );
+    });
+  }, [addOns, search, statusFilter, typeFilter]);
 
   // Calculate usage frequency from menus
   const usedMap = useMemo(() => {
@@ -91,29 +107,78 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh })
   return (
     <div className="addons-page">
       {/* Header Section */}
-      <div className="addons-header">
-        <div className="header-info">
-          <h2>Add-Ons & Extras</h2>
-          <p className="breadcrumb">Dashboard <ChevronRight size={12} /> Menu <ChevronRight size={12} /> Add-Ons</p>
+      <div className="addons-header-card">
+        <div className="addons-header-left">
+          <div className="addons-header-icon">
+            <Sparkles size={21} />
+          </div>
+          <div>
+            <div className="addons-title-row">
+              <h2>Add-Ons &amp; Extras</h2>
+              <span className="addons-count-pill">{stats.total} Total</span>
+            </div>
+            <p className="addons-subtitle">Manage toppings, sides, and extra customization options</p>
+          </div>
         </div>
+
         <div className="addons-actions">
           <SearchInput value={search} onChange={setSearch} className="addons-search" />
-          <button className="btn-filter"><SlidersHorizontal size={16} /> Filter</button>
-          <button className="btn-add" onClick={startAdd}>
-            <Plus size={18} /> Add New <span className="btn-badge">N</span>
+          <button
+            type="button"
+            className={`btn-filter ${showFilters ? 'active' : ''}`}
+            onClick={() => setShowFilters((v) => !v)}
+          >
+            <SlidersHorizontal size={15} /> Filter
           </button>
-          <IconButton onClick={onRefresh} title="Refresh"><RefreshCw size={18} /></IconButton>
+          <button type="button" className="btn-add" onClick={startAdd}>
+            <Plus size={16} /> Add New
+          </button>
+          <IconButton onClick={onRefresh} title="Refresh"><RefreshCw size={16} /></IconButton>
         </div>
       </div>
+
+      {showFilters && (
+        <div className="addons-filter-bar">
+          <div className="addons-filter-pills">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'active', label: 'Active' },
+              { key: 'inactive', label: 'Inactive' }
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`addons-filter-pill ${statusFilter === item.key ? 'active' : ''}`}
+                onClick={() => setStatusFilter(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <select
+            className="addons-select"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by add-on type"
+          >
+            <option value="all">All Types</option>
+            {uniqueTypes.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="addons-stats-grid">
         <StatCard 
           label="Total Add-Ons" 
           mainVal={stats.total} 
-          limit="/250" 
           subText={`${stats.active} Items Active`} 
-          progress={(stats.active / stats.total) * 100} 
+          progress={stats.total ? Math.round((stats.active / stats.total) * 100) : 0} 
         />
         <StatCard 
           label="Most Popular" 

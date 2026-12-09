@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, Edit2, Trash2, RefreshCw, Users } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, RefreshCw, Users, ArrowDownLeft, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
 import api from '../../../api/client.js';
 import SupplierFormModal from './SupplierFormModal.jsx';
 
@@ -66,106 +66,118 @@ const SuppliersTab = () => {
   const openEdit = (s) => { setEditingSupplier(s); setShowModal(true); };
 
   return (
-    <div className="animate-in" style={{ '--primary-theme': MAIN_COLOR }}>
+    <div className="animate-in flex flex-col gap-4">
       {/* KPI Cards */}
-      <div className="row g-3 mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: 'To Receive', amount: summary.toReceive, color: '#16a34a', bg: '#f0fdf4', icon: '↓' },
-          { label: 'To Pay', amount: summary.toPay, color: '#dc2626', bg: '#fef2f2', icon: '↑' },
-          { label: 'Net To Receive', amount: summary.netToReceive, color: MAIN_COLOR, bg: `${MAIN_COLOR}10`, icon: '⇄' }
-        ].map(card => (
-          <div key={card.label} className="col-md-4">
-            <div className="p-3 rounded-3 d-flex flex-column gap-1 border shadow-sm" style={{ background: card.bg, borderColor: `${card.color}33` }}>
-              <div className="d-flex align-items-center gap-2">
-                <span className="fw-bold text-white rounded px-2 py-1" style={{ background: card.color, fontSize: '12px' }}>{card.icon}</span>
-                <span className="fw-semibold text-dark">{card.label}</span>
+          { label: 'To Receive', amount: summary.toReceive, icon: ArrowDownLeft, cls: 'bg-emerald-soft' },
+          { label: 'To Pay', amount: summary.toPay, icon: ArrowUpRight, cls: 'bg-red-soft' },
+          { label: 'Net Balance', amount: summary.netToReceive, icon: ArrowLeftRight, cls: 'bg-amber-soft' }
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.label} className="inv-supplier-kpi">
+              <div className={`stat-icon ${card.cls}`}>
+                <Icon size={20} />
               </div>
-              <div className="fw-bold fs-5">Rs {(card.amount || 0).toLocaleString()}</div>
+              <div className="stat-info">
+                <div className="label">{card.label}</div>
+                <div className="value">Rs {(card.amount || 0).toLocaleString()}</div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Toolbar */}
-      <div className="d-flex justify-content-between align-items-center mb-3 gap-2">
-        <div className="position-relative" style={{ maxWidth: 280, flex: 1 }}>
-          <Search size={14} className="position-absolute text-muted" style={{ left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+      <div className="search-filter-bar">
+        <div className="search-input-wrapper">
+          <i><Search size={16} /></i>
           <input
-            className="form-control form-control-sm ps-4 rounded-pill border-2"
-            placeholder="Search suppliers..."
-            style={{ borderColor: '#eee' }}
+            type="text"
+            className="search-input"
+            placeholder="Search suppliers by name, phone, or email..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="d-flex gap-2">
-          <button className="btn btn-outline-secondary btn-sm rounded-pill px-3" onClick={loadSuppliers}>
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+            onClick={loadSuppliers}
+            title="Refresh suppliers"
+          >
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </button>
-          <button 
-            className="btn btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1 text-white border-0" 
-            style={{ backgroundColor: MAIN_COLOR }}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
             onClick={openAdd}
           >
-            <Plus size={14} /> Add New
+            <Plus size={14} /> Add Supplier
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="table-glass shadow-sm rounded-3 overflow-hidden border">
-        <table className="mb-0">
-          <thead style={{ backgroundColor: '#f8f9fa' }}>
+      <div className="table-glass overflow-x-auto">
+        <table>
+          <thead>
             <tr>
-              <th className="py-3 px-4">SN</th>
+              <th>SN</th>
               <th>Supplier</th>
               <th>Phone</th>
               <th>DOB</th>
               <th>Due Amount</th>
               <th>Email</th>
-              <th className="text-end px-4">Actions</th>
+              <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={7} className="text-center py-5"><RefreshCw size={24} className="animate-spin" style={{ color: MAIN_COLOR }} /></td></tr>
+              <tr><td colSpan={7} className="text-center py-10"><RefreshCw size={24} className="animate-spin mx-auto" style={{ color: MAIN_COLOR }} /></td></tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center py-5">
-                  <div className="d-flex flex-column align-items-center gap-2">
-                    <div className="rounded-circle d-flex align-items-center justify-content-center" style={{ width: 64, height: 64, background: `${MAIN_COLOR}15` }}>
-                      <Users size={28} style={{ color: MAIN_COLOR }} />
+                <td colSpan={7} className="text-center py-12">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: `${MAIN_COLOR}15` }}>
+                      <Users size={24} style={{ color: MAIN_COLOR }} />
                     </div>
-                    <div className="fw-bold text-dark">No suppliers found</div>
-                    <button className="btn btn-sm px-4 rounded-pill fw-bold text-white mt-2 border-0" style={{ backgroundColor: MAIN_COLOR }} onClick={openAdd}>
-                      <Plus size={14} className="me-1" /> Add Your First Supplier
+                    <div className="font-bold text-slate-800">No suppliers found</div>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 mt-1"
+                      onClick={openAdd}
+                    >
+                      <Plus size={14} /> Add Your First Supplier
                     </button>
                   </div>
                 </td>
               </tr>
             )}
             {!loading && filtered.map((s, idx) => (
-              <tr key={s._id} className="align-middle">
-                <td className="text-muted px-4">{idx + 1}</td>
-                <td className="fw-bold text-dark">{s.name}</td>
+              <tr key={s._id}>
+                <td className="text-slate-400 font-semibold">{idx + 1}</td>
+                <td className="font-bold">{s.name}</td>
                 <td>{s.phone || '—'}</td>
                 <td>{s.dob ? new Date(s.dob).toLocaleDateString() : '—'}</td>
                 <td>
-                  <span className={`fw-bold ${(s.dueAmount || 0) >= 0 ? 'text-danger' : 'text-success'}`}>
+                  <span className={`font-bold ${(s.dueAmount || 0) >= 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                     Rs {Math.abs(s.dueAmount || 0).toLocaleString()}
-                    <span className="text-muted fw-normal ms-1" style={{ fontSize: '10px', textTransform: 'uppercase' }}>
+                    <span className="text-slate-400 font-normal ml-1.5 text-[10px] uppercase">
                       {(s.dueAmount || 0) >= 0 ? 'payable' : 'receivable'}
                     </span>
                   </span>
                 </td>
-                <td className="text-muted">{s.email || '—'}</td>
-                <td className="text-end px-4">
-                  <div className="d-flex justify-content-end gap-2">
-                    <button className="btn-icon shadow-sm" onClick={() => openEdit(s)} style={{ color: MAIN_COLOR }}>
+                <td className="text-slate-500">{s.email || '—'}</td>
+                <td>
+                  <div className="flex justify-end gap-2">
+                    <button type="button" className="btn-icon" onClick={() => openEdit(s)}>
                       <Edit2 size={14} />
                     </button>
-                    <button className="btn-icon delete shadow-sm" onClick={() => handleDelete(s._id)}>
+                    <button type="button" className="btn-icon delete" onClick={() => handleDelete(s._id)}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -183,23 +195,6 @@ const SuppliersTab = () => {
         initialData={editingSupplier}
         themeColor={MAIN_COLOR}
       />
-
-      <style jsx>{`
-        .table-glass { background: white; }
-        table { width: 100%; border-collapse: collapse; }
-        th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; border-bottom: 1px solid #eee; }
-        td { padding: 12px 10px; border-bottom: 1px solid #f8f9fa; font-size: 14px; }
-        tr:hover { background-color: #fff9f5; }
-        .btn-icon { 
-          width: 32px; height: 32px; border-radius: 8px; border: 1px solid #eee; 
-          background: white; display: flex; align-items: center; justify-content: center;
-          transition: all 0.2s;
-        }
-        .btn-icon:hover { border-color: var(--primary-theme); background: var(--primary-theme); color: white !important; }
-        .btn-icon.delete:hover { border-color: #dc2626; background: #dc2626; color: white !important; }
-        .animate-spin { animation: spin 1s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      `}</style>
     </div>
   );
 };

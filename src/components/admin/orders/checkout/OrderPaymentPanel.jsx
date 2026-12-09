@@ -9,7 +9,7 @@ const PAYMENT_TYPES = [
 ];
 
 const OrderPaymentPanel = ({ payments, onUpdatePayments, totalToPay }) => {
-  const selectedType = payments[0]?.type || 'cash';
+  const selectedType = payments[0]?.type || '';
 
   const handleTypeSelect = (type) => {
     // Amount is always fixed = total, no manual editing
@@ -19,11 +19,18 @@ const OrderPaymentPanel = ({ payments, onUpdatePayments, totalToPay }) => {
   return (
     <div className="rounded-xl border border-gray-100 bg-white shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-        <CreditCard size={14} className="text-primary" />
-        <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-          Payment Method
-        </span>
+      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50">
+        <div className="flex items-center gap-2">
+          <CreditCard size={14} className="text-primary" />
+          <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+            Payment Method
+          </span>
+        </div>
+        {!selectedType && (
+          <span className="text-[11px] font-medium text-amber-600">
+            Required
+          </span>
+        )}
       </div>
 
       {/* Type selector grid */}

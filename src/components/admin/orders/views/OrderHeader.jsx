@@ -1,11 +1,25 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { UtensilsCrossed, Bike, ShoppingBag, ShoppingCart, ChevronDown, MoreVertical, Search, X } from 'lucide-react';
+import {
+  UtensilsCrossed,
+  Bike,
+  ShoppingBag,
+  ShoppingCart,
+  ChevronDown,
+  MoreVertical,
+  Search,
+  X,
+  ClipboardList,
+  Plus,
+  CheckCircle2,
+  Ban,
+  Layers
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange, searchTerm, onSearchChange }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
+  const [isSearching, setIsSearching] = useState(Boolean(searchTerm));
 
   const dropdownRef = useRef(null);
   const moreMenuRef = useRef(null);
@@ -24,27 +38,38 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
   }, []);
 
   const orderTypes = [
-    { id: 'dine_in', label: 'Dine In Order', icon: <UtensilsCrossed size={16} className="text-orange-500" /> },
-    { id: 'delivery', label: 'Delivery Order', icon: <Bike size={16} className="text-orange-500" /> },
-    { id: 'takeaway', label: 'Take Away', icon: <ShoppingBag size={16} className="text-orange-500" /> },
-    { id: 'pickup', label: 'Pick Up', icon: <ShoppingCart size={16} className="text-orange-500" /> }
+    { id: 'dine_in', label: 'Dine In Order', desc: 'Assign to a dining table', icon: <UtensilsCrossed size={16} className="text-orange-500" /> },
+    { id: 'delivery', label: 'Delivery Order', desc: 'Dispatch to an address', icon: <Bike size={16} className="text-orange-500" /> },
+    { id: 'takeaway', label: 'Take Away', desc: 'Packaged counter order', icon: <ShoppingBag size={16} className="text-orange-500" /> },
+    { id: 'pickup', label: 'Pick Up', desc: 'Customer self-pickup', icon: <ShoppingCart size={16} className="text-orange-500" /> }
   ];
 
   return (
-    <div className="relative z-[1200] bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl p-6 shadow-sm mb-6 transition-all duration-300">
+    <div className="relative z-30 bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-sm transition-all">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Title and Subtitle */}
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            {title || 'Orders'}
-          </h1>
-          <p className="text-sm font-medium text-slate-500 mt-1">
-            Real-time order tracking & administration
-          </p>
+        {/* Title, Icon Badge & Live Count */}
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+            <ClipboardList size={21} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl font-extrabold text-slate-900 tracking-tight m-0">
+                {title || 'Orders'}
+              </h1>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-200/70">
+                <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse" />
+                {countLabel || '0 Orders'}
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500 mt-0.5 mb-0">
+              Real-time order tracking, KOT dispatch &amp; billing
+            </p>
+          </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center flex-wrap gap-2 md:self-center">
+        {/* Action Controls - Uniform h-10 height */}
+        <div className="flex items-center flex-wrap gap-2">
           {/* Search Input Container */}
           <div className="relative flex items-center">
             <AnimatePresence>
@@ -55,31 +80,35 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
                   exit={{ width: 0, opacity: 0 }}
                   className="relative flex items-center"
                 >
-                  <Search size={16} className="absolute left-3 text-slate-400 pointer-events-none" />
+                  <Search size={15} className="absolute left-3 text-slate-400 pointer-events-none" />
                   <input
                     autoFocus
                     type="text"
-                    className="w-full bg-slate-50 text-slate-800 text-xs font-semibold pl-9 pr-8 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
-                    placeholder="Search orders..."
+                    className="w-full h-10 bg-slate-50 text-slate-800 text-xs font-semibold pl-9 pr-8 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                    placeholder="Search table, guest, #..."
                     value={searchTerm}
                     onChange={(e) => onSearchChange(e.target.value)}
                   />
                   <button
-                    className="absolute right-2 text-slate-400 hover:text-slate-600 p-1"
+                    type="button"
+                    className="absolute right-2 text-slate-400 hover:text-slate-600 p-1 rounded-md"
                     onClick={() => { setIsSearching(false); onSearchChange(''); }}
+                    aria-label="Clear search"
                   >
                     <X size={14} />
                   </button>
                 </motion.div>
               ) : (
                 <motion.button
-                  initial={{ scale: 0.8, opacity: 0 }}
+                  type="button"
+                  initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="p-2 bg-slate-50 border border-slate-100 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors"
+                  className="h-10 w-10 flex items-center justify-center bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 rounded-xl text-slate-600 transition-colors"
                   onClick={() => setIsSearching(true)}
                   title="Search Orders"
+                  aria-label="Search Orders"
                 >
-                  <Search size={18} />
+                  <Search size={17} />
                 </motion.button>
               )}
             </AnimatePresence>
@@ -88,40 +117,47 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
           {/* Create Order Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
-              className={`flex items-center gap-2 px-4 py-3 border rounded-2xl text-sm font-semibold transition-all shadow-sm ${
-                showDropdown 
-                  ? 'bg-orange-500 border-orange-500 text-white' 
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              type="button"
+              className={`h-10 flex items-center gap-2 px-4 border rounded-xl text-xs font-bold transition-all shadow-sm ${
+                showDropdown
+                  ? 'bg-orange-500 border-orange-500 text-white'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
               }`}
               onClick={() => setShowDropdown(!showDropdown)}
             >
-              Create Order
+              <span>Create Order</span>
               <ChevronDown size={14} className={`transition-transform duration-200 ${showDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             <AnimatePresence>
               {showDropdown && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="absolute right-0 top-full mt-3 z-[2000] bg-white rounded-[28px] shadow-[0_28px_80px_rgba(15,23,42,0.08)] border border-slate-200 p-4 w-[280px]"
+                  exit={{ opacity: 0, y: 8 }}
+                  className="absolute right-0 top-full mt-2 z-50 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 w-[265px]"
                 >
-                  <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.26em] mb-3">Select Order Mode</h4>
-                  <div className="space-y-2">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-2">
+                    Select Order Mode
+                  </div>
+                  <div className="space-y-1.5">
                     {orderTypes.map((type) => (
                       <button
+                        type="button"
                         key={type.id}
-                        className="flex items-center gap-3 w-full text-left rounded-[22px] px-3 py-3 text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors"
+                        className="flex items-center gap-3 w-full text-left rounded-xl px-2.5 py-2.5 text-slate-700 hover:bg-orange-50/70 transition-colors group"
                         onClick={() => {
                           setShowDropdown(false);
                           onNewOrder?.(type.id);
                         }}
                       >
-                        <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-orange-50 text-orange-500">
+                        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-orange-50 border border-orange-100 group-hover:bg-white transition-colors shrink-0">
                           {type.icon}
                         </div>
-                        <span>{type.label}</span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-800">{type.label}</div>
+                          <div className="text-[11px] text-slate-400 truncate">{type.desc}</div>
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -132,72 +168,64 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
 
           {/* Add Table Button */}
           <button
-            className="relative overflow-hidden font-bold rounded-lg text-xs px-4 py-2 shadow-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 transition-all duration-150"
+            type="button"
+            className="h-10 inline-flex items-center gap-1.5 font-bold rounded-xl text-xs px-4 shadow-sm shadow-orange-500/20 text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 transition-all"
             onClick={() => onAddTable?.()}
           >
-            + Add Table
+            <Plus size={15} />
+            Add Table
           </button>
 
           {/* More Action Menu */}
           <div className="relative" ref={moreMenuRef}>
             <button
-              className="p-2 bg-slate-50 border border-slate-100 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors"
+              type="button"
+              className="h-10 w-10 flex items-center justify-center bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors"
               onClick={() => setShowMoreMenu(!showMoreMenu)}
+              aria-label="More order views"
             >
-              <MoreVertical size={18} />
+              <MoreVertical size={17} />
             </button>
 
             <AnimatePresence>
               {showMoreMenu && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-slate-100 py-1 w-44 z-[1050]"
+                  exit={{ opacity: 0, y: 8 }}
+                  className="absolute right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 w-48 z-50"
                 >
-                  <div className="px-3 py-1.5 font-extrabold text-slate-400 text-xxs uppercase tracking-wider border-b border-slate-50 mb-1">
-                    View Records
+                  <div className="px-2.5 py-1.5 font-bold text-slate-400 text-[10px] uppercase tracking-wider border-b border-slate-100 mb-1">
+                    Order Records
                   </div>
                   <button
-                    className="flex w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
+                    type="button"
+                    className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
                     onClick={() => { onFilterChange?.('paid'); setShowMoreMenu(false); }}
                   >
-                    💰 Paid Orders
+                    <CheckCircle2 size={14} className="text-emerald-500" />
+                    Paid Orders
                   </button>
                   <button
-                    className="flex w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
+                    type="button"
+                    className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
                     onClick={() => { onFilterChange?.('cancelled'); setShowMoreMenu(false); }}
                   >
-                    🚫 Cancelled Orders
+                    <Ban size={14} className="text-rose-500" />
+                    Cancelled Orders
                   </button>
                   <button
-                    className="flex w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
+                    type="button"
+                    className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition-colors"
                     onClick={() => { onFilterChange?.('all'); setShowMoreMenu(false); }}
                   >
-                    📑 All Orders
+                    <Layers size={14} className="text-slate-500" />
+                    All Orders
                   </button>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
-      </div>
-
-      {/* Footer Stats Aligned Horizontally */}
-      <div className="flex flex-wrap items-center gap-6 border-t border-slate-100 pt-4 mt-4">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-          <span className="text-xs font-semibold text-slate-600">
-            <strong className="text-slate-800 font-extrabold">{countLabel || '0 Orders'}</strong>
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-          <span className="text-xs font-semibold text-slate-600">Active Sessions</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
-          <span className="text-xs font-semibold text-slate-600">Kitchen Queue</span>
         </div>
       </div>
     </div>

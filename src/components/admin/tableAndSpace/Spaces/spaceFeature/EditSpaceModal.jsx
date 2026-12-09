@@ -6,6 +6,7 @@ export default function EditSpaceModal({ open, onClose, space, onSaved }) {
   const [type, setType] = useState('');
   const [capacity, setCapacity] = useState('');
   const [charge, setCharge] = useState('');
+  const [active, setActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
 
@@ -15,6 +16,7 @@ export default function EditSpaceModal({ open, onClose, space, onSaved }) {
     setType(space.type || '');
     setCapacity(space.capacity ?? '');
     setCharge(space.charge ?? '');
+    setActive(space.active !== false);
   }, [open, space]);
 
   if (!open || !space) return null;
@@ -27,7 +29,8 @@ export default function EditSpaceModal({ open, onClose, space, onSaved }) {
         name,
         type,
         capacity: capacity !== '' ? Number(capacity) : undefined,
-        charge: charge !== '' ? Number(charge) : undefined
+        charge: charge !== '' ? Number(charge) : undefined,
+        active
       });
       onSaved?.();
       onClose?.();
@@ -39,39 +42,50 @@ export default function EditSpaceModal({ open, onClose, space, onSaved }) {
   };
 
   return (
-    <div className="modal-overlay fullscreen" onClick={onClose}>
-      <div className="modal-panel fullscreen small animate-in" onClick={(e) => e.stopPropagation()}>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5>Edit Space</h5>
-          <button className="btn btn-outline-light" onClick={onClose}>
+    <div className="tables-modal-backdrop" onClick={onClose}>
+      <div className="tables-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="tables-modal-header">
+          <div>
+            <h5>Edit Space</h5>
+            <p className="text-muted small">Update space details, capacity, and availability.</p>
+          </div>
+          <button type="button" className="btn btn-outline-light" onClick={onClose}>
             Close
           </button>
         </div>
-        <div className="row g-3">
-          <div className="col-6">
-            <label className="form-label">Name</label>
+
+        <div className="tables-modal-grid">
+          <div>
+            <label className="form-label">Space Name</label>
             <input className="form-control" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <div className="col-6">
+          <div>
             <label className="form-label">Type</label>
-            <input className="form-control" value={type} onChange={(e) => setType(e.target.value)} />
+            <input className="form-control" value={type} onChange={(e) => setType(e.target.value)} placeholder="e.g. VIP, Rooftop" />
           </div>
-          <div className="col-6">
+          <div>
             <label className="form-label">Capacity</label>
-            <input className="form-control" value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+            <input className="form-control" inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value)} />
           </div>
-          <div className="col-6">
+          <div>
             <label className="form-label">Charge</label>
-            <input className="form-control" value={charge} onChange={(e) => setCharge(e.target.value)} />
+            <input className="form-control" inputMode="decimal" value={charge} onChange={(e) => setCharge(e.target.value)} />
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-sm text-slate-700">
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+              <span>Active (available for table assignments)</span>
+            </label>
           </div>
         </div>
-        {err && <div style={{ color: '#b91c1c', fontSize: 13, marginTop: 10 }}>{err}</div>}
-        <div className="d-flex justify-content-end gap-2 mt-3">
-          <button className="btn btn-outline-light" onClick={onClose}>
+
+        {err && <div style={{ color: '#b91c1c', fontSize: 13 }}>{err}</div>}
+        <div className="tables-modal-actions">
+          <button type="button" className="btn btn-outline-light" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={save} disabled={saving || !name.trim()}>
-            {saving ? 'Saving…' : 'Save'}
+          <button type="button" className="btn btn-primary" onClick={save} disabled={saving || !name.trim()}>
+            {saving ? 'Saving…' : 'Save Space'}
           </button>
         </div>
       </div>

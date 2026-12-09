@@ -173,6 +173,10 @@ const AdminDashboard = () => {
   const [ordersLimit, setOrdersLimit] = useState(12);
   const [ordersTotal, setOrdersTotal] = useState(0);
   const [ordersFilter, setOrdersFilter] = useState('active');
+  const ordersFilterRef = useRef(ordersFilter);
+  useEffect(() => {
+    ordersFilterRef.current = ordersFilter;
+  }, [ordersFilter]);
   const [orderTypeFilter, setOrderTypeFilter] = useState('');
   const [orderDashboardData, setOrderDashboardData] = useState(null);
   const [overviewDashboardData, setOverviewDashboardData] = useState(null);
@@ -637,20 +641,36 @@ const AdminDashboard = () => {
 
     socket.on('notify', (payload) => {
       setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 50));
+      if (payload.type === 'waiter:request') {
+        pushToast({
+          id: payload.id || `waiter-req-${Date.now()}`,
+          title: 'Waiter Requested',
+          message: payload.message || `Table ${payload.tableNumber || ''} is requesting a waiter.`,
+          type: 'info'
+        });
+        pushSystemNotification({
+          title: 'Waiter Requested',
+          body: payload.message || `Table ${payload.tableNumber || ''} is requesting a waiter.`,
+          tag: `waiter-request-${payload.tableNumber || 'table'}`
+        });
+      }
       if (payload.type === 'order:paid') {
         pushSystemNotification({
           title: 'Order Checkout Completed',
           body: payload.message || 'An order has been checked out.',
           tag: 'order-paid'
         });
-      }
-      if (payload.type === 'order:paid') {
         loadOverviewOnly();
       }
     });
 
     socket.on('orders:new', (order) => {
-      setOrders((prev) => [order, ...prev]);
+      setOrders((prev) => {
+        if (prev.some((o) => o._id === order._id)) return prev;
+        const currentFilter = ordersFilterRef.current;
+        if (currentFilter === 'paid' || currentFilter === 'cancelled') return prev;
+        return [order, ...prev];
+      });
       
       const tableLabel = order?.table?.tableNumber ? `Table ${order.table.tableNumber}` : 'Takeaway';
       pushToast({
@@ -669,7 +689,26 @@ const AdminDashboard = () => {
     });
 
     socket.on('orders:update', (order) => {
-      setOrders((prev) => prev.map((o) => (o._id === order._id ? order : o)));
+      setOrders((prev) => {
+        const exists = prev.some((o) => o._id === order._id);
+        const currentFilter = ordersFilterRef.current;
+        const isPaid = order?.status === 'paid' || order?.paymentStatus === 'paid';
+        const isCancelled = order?.status === 'cancelled';
+
+        if (currentFilter === 'active' && (isPaid || isCancelled)) {
+          return prev.filter((o) => o._id !== order._id);
+        }
+        if (currentFilter === 'paid' && !isPaid) {
+          return prev.filter((o) => o._id !== order._id);
+        }
+        if (currentFilter === 'cancelled' && !isCancelled) {
+          return prev.filter((o) => o._id !== order._id);
+        }
+        if (exists) {
+          return prev.map((o) => (o._id === order._id ? order : o));
+        }
+        return [order, ...prev];
+      });
       loadOverviewOnly();
     });
 

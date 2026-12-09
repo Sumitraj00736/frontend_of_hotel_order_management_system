@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { Flame, CheckCircle2 } from 'lucide-react';
 import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
@@ -15,6 +16,7 @@ const MOBILE_BREAKPOINT = 992;
 
 const KitchenDashboard = () => {
   const [orders,              setOrders]              = useState([]);
+  const [orderSection,        setOrderSection]        = useState('active'); // 'active' | 'paid'
   const [statusFilter,        setStatusFilter]        = useState('');
   const [notifications,       setNotifications]       = useState([]);
   const [profile,             setProfile]             = useState(null);
@@ -52,8 +54,7 @@ const KitchenDashboard = () => {
 
   /* ─── Data fetching ─── */
   const loadOrders = async () => {
-    const params = statusFilter ? { status: statusFilter } : undefined;
-    const res    = await api.get('/api/orders', { params });
+    const res     = await api.get('/api/orders');
     const payload = res.data;
     setOrders(Array.isArray(payload?.data) ? payload.data : payload);
   };
@@ -119,7 +120,7 @@ const KitchenDashboard = () => {
   }, [soundEnabled]);
 
   /* ─── Data loads ─── */
-  useEffect(() => { loadOrders(); loadNotifications(); }, [statusFilter]);
+  useEffect(() => { loadOrders(); loadNotifications(); }, []);
   useEffect(() => { loadNotifications(notificationFilters); }, [notificationFilters]);
   useEffect(() => { if (activeSection === 'profile') loadProfile(); }, [activeSection]);
 
@@ -134,12 +135,16 @@ const KitchenDashboard = () => {
       pushToast({ id: `socket-connect-${error?.message}`, title: 'Realtime disconnected', message: error?.message, type: 'error', sound: false, duration: 4500 })
     );
     socket.on('orders:new', (order) => {
-      setOrders((prev) => [order, ...prev]);
+      setOrders((prev) => (prev.some((o) => o._id === order._id) ? prev : [order, ...prev]));
       const label = order?.table?.tableNumber ? `Table ${order.table.tableNumber}` : 'Takeaway';
       pushToast({ id: order._id, title: 'New Order Received', message: `${label} has a new order.`, type: 'success' });
     });
     socket.on('orders:update', (order) =>
-      setOrders((prev) => prev.map((o) => (o._id === order._id ? order : o)))
+      setOrders((prev) =>
+        prev.some((o) => o._id === order._id)
+          ? prev.map((o) => (o._id === order._id ? order : o))
+          : [order, ...prev]
+      )
     );
     socket.on('notify', (payload) => {
       setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 50));
@@ -154,12 +159,35 @@ const KitchenDashboard = () => {
     await api.patch(`/api/orders/${orderId}/status`, { status });
   };
 
+  const updateItemStatus = async (orderId, itemKey, status) => {
+    await api.patch(`/api/orders/${orderId}/items/${itemKey}/status`, { status });
+  };
+
   const markAllRead = async () => {
     await api.patch('/api/notifications/read/all');
     loadNotifications();
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const isPaidOrder = (order) => order?.status === 'paid' || order?.paymentStatus === 'paid';
+
+  const activeOrders = useMemo(
+    () => orders.filter((o) => !isPaidOrder(o) && o.status !== 'cancelled'),
+    [orders]
+  );
+
+  const paidOrders = useMemo(
+    () => orders.filter((o) => isPaidOrder(o)),
+    [orders]
+  );
+
+  const displayedActiveOrders = useMemo(() => {
+    if (!statusFilter) return activeOrders;
+    return activeOrders.filter((o) => o.status === statusFilter);
+  }, [activeOrders, statusFilter]);
+
+  const displayedOrders = orderSection === 'paid' ? paidOrders : displayedActiveOrders;
 
   /* ─── Layout ─── */
   // Sidebar width in pixels (for content margin)
@@ -187,7 +215,8 @@ const KitchenDashboard = () => {
         <KitchenHeader
           isMobile={isMobile}
           activeSection={activeSection}
-          orders={orders}
+          orderSection={orderSection}
+          orders={activeOrders}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           onRefresh={loadOrders}
@@ -199,10 +228,69 @@ const KitchenDashboard = () => {
 
           {/* ── Orders ── */}
           {activeSection === 'orders' && (
-            <KitchenOrdersGrid
-              orders={orders}
-              onUpdateStatus={updateStatus}
-            />
+            <div>
+              {/* Two Order Sections Switcher: Active Order & Paid Order */}
+              <div className="px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setOrderSection('active')}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      orderSection === 'active'
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Flame size={14} />
+                    <span>Active Orders</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        orderSection === 'active'
+                          ? 'bg-white/25 text-white'
+                          : 'bg-orange-50 text-orange-600'
+                      }`}
+                    >
+                      {activeOrders.length}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setOrderSection('paid')}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      orderSection === 'paid'
+                        ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <CheckCircle2 size={14} />
+                    <span>Paid Orders</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        orderSection === 'paid'
+                          ? 'bg-white/25 text-white'
+                          : 'bg-emerald-50 text-emerald-600'
+                      }`}
+                    >
+                      {paidOrders.length}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="text-xs font-medium text-slate-400">
+                  {orderSection === 'active'
+                    ? 'Paid orders automatically move to Paid Orders'
+                    : 'Showing completed & paid orders'}
+                </div>
+              </div>
+
+              <KitchenOrdersGrid
+                orders={displayedOrders}
+                mode={orderSection}
+                onUpdateStatus={updateStatus}
+                onUpdateItemStatus={updateItemStatus}
+              />
+            </div>
           )}
 
           {/* ── Notifications ── */}

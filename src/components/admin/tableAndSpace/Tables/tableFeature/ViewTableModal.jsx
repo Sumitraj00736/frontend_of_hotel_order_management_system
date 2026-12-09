@@ -1,115 +1,138 @@
 import React, { useMemo, useState } from 'react';
-import { X, Copy, ExternalLink, Pencil } from 'lucide-react';
+import { X, Copy, Check, ExternalLink, Pencil } from 'lucide-react';
 import QrCodeCard from './qr/QrCodeCard.jsx';
 
 export default function ViewTableModal({ open, onClose, table, qrMeta, onEdit }) {
   const [tab, setTab] = useState('qr');
+  const [copied, setCopied] = useState(false);
+
+  const url = useMemo(() => {
+    if (!table?._id) return '';
+    const item = qrMeta?.items?.find((i) => String(i.tableId) === String(table._id));
+    return item?.url || '';
+  }, [qrMeta, table?._id]);
+
   if (!open || !table) return null;
 
   const typeName =
     table.tableTypeId?.name || (typeof table.type === 'string' ? table.type : '') || 'Table';
   const title = `${typeName} - ${table.name || `Table ${table.tableNumber}`}`;
-
-  const url = useMemo(() => {
-    const item = qrMeta?.items?.find((i) => String(i.tableId) === String(table._id));
-    return item?.url || '';
-  }, [qrMeta, table._id]);
+  const isOccupied = table.status === 'occupied';
 
   const copy = async () => {
     if (!url) return;
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   };
 
   return (
     <div className="tables-modal-backdrop" onClick={onClose}>
       <div className="tables-modal" style={{ width: 'min(820px, 100%)' }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+        <div className="tables-modal-header">
           <div>
-            <h5 style={{ marginBottom: 6 }}>{title}</h5>
-            <div className="text-muted small">Table Capacity&nbsp; {table.capacity ?? '-'} &nbsp;•&nbsp; Status&nbsp; {table.status}</div>
+            <h5>{title}</h5>
+            <p className="text-muted small mb-0">
+              Capacity: {table.capacity ?? '-'} &nbsp;•&nbsp; Space: {table.spaceId?.name || 'Unassigned'}
+            </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn btn-outline-light" onClick={onEdit}>
-              <Pencil size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} />
+            <button type="button" className="ts-icon-btn" onClick={onEdit}>
+              <Pencil size={15} />
               Edit
             </button>
-            <button type="button" className="btn btn-outline-light" onClick={onClose} aria-label="Close">
-              <X size={18} />
+            <button type="button" className="ts-icon-btn" onClick={onClose} aria-label="Close">
+              <X size={17} />
             </button>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e2e8f0', borderRadius: 14, padding: 14, background: '#fff' }}>
-          <div className="row g-2">
-            <div className="col-6">
-              <div className="text-muted small">Table Capacity</div>
-              <div style={{ fontWeight: 700 }}>{table.capacity ?? '-'}</div>
+        <div className="ts-detail-box">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <div className="ts-card-meta-label">Table Capacity</div>
+              <div className="ts-card-meta-val">{table.capacity != null ? `${table.capacity} seats` : '-'}</div>
             </div>
-            <div className="col-6">
-              <div className="text-muted small">Table Type</div>
-              <div style={{ fontWeight: 700 }}>{typeName}</div>
+            <div>
+              <div className="ts-card-meta-label">Table Type</div>
+              <div className="ts-card-meta-val">{typeName}</div>
             </div>
-            <div className="col-6">
-              <div className="text-muted small">Space</div>
-              <div style={{ fontWeight: 700 }}>{table.spaceId?.name || '-'}</div>
+            <div>
+              <div className="ts-card-meta-label">Space</div>
+              <div className="ts-card-meta-val">{table.spaceId?.name || '-'}</div>
             </div>
-            <div className="col-6">
-              <div className="text-muted small">Table Status</div>
-              <div style={{ fontWeight: 700, color: table.status === 'occupied' ? '#f59e0b' : '#16a34a' }}>
-                {table.status === 'occupied' ? 'Occupied' : 'Open'}
+            <div>
+              <div className="ts-card-meta-label">Table Status</div>
+              <div className="mt-1">
+                <span className={`ts-status-pill ${isOccupied ? 'occupied' : 'open'}`}>
+                  <span className="ts-status-dot" />
+                  {isOccupied ? 'Occupied' : 'Open'}
+                </span>
               </div>
             </div>
-            <div className="col-6">
-              <div className="text-muted small">Charge</div>
-              <div style={{ fontWeight: 700 }}>{table.charge ?? '-'}</div>
+            <div>
+              <div className="ts-card-meta-label">Charge</div>
+              <div className="ts-card-meta-val">{table.charge != null && table.charge !== '' ? `Rs. ${table.charge}` : 'Free'}</div>
             </div>
-            <div className="col-6">
-              <div className="text-muted small">Available</div>
-              <div style={{ fontWeight: 700 }}>{table.active === false ? 'No' : 'Yes'}</div>
+            <div>
+              <div className="ts-card-meta-label">Availability</div>
+              <div className="mt-1">
+                <span className={`ts-status-pill ${table.active === false ? 'inactive' : 'active'}`}>
+                  <span className="ts-status-dot" />
+                  {table.active === false ? 'Inactive' : 'Active'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div style={{ marginTop: 14 }}>
-          <div className="text-muted small" style={{ marginBottom: 8 }}>
+        <div>
+          <div className="ts-card-meta-label" style={{ marginBottom: 8 }}>
             Share table link
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <input className="form-control" value={url} readOnly style={{ minWidth: 320, flex: 1 }} />
-            <button type="button" className="btn btn-outline-light" onClick={copy} disabled={!url}>
-              <Copy size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} />
-              Copy
+            <input className="ts-search-input" value={url} readOnly style={{ minWidth: 260, flex: 1, paddingLeft: 14 }} />
+            <button type="button" className="ts-icon-btn" onClick={copy} disabled={!url}>
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? 'Copied' : 'Copy'}
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => window.open(url, '_blank')} disabled={!url}>
-              <ExternalLink size={16} style={{ marginRight: 6, verticalAlign: 'middle' }} />
+            <button
+              type="button"
+              className="ts-add-btn"
+              onClick={() => window.open(url, '_blank')}
+              disabled={!url}
+            >
+              <ExternalLink size={15} />
               Open Link
             </button>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+        <div style={{ display: 'flex', gap: 8 }}>
           <button
             type="button"
-            className={`btn ${tab === 'qr' ? 'btn-primary' : 'btn-outline-light'}`}
+            className={`ts-filter-pill ${tab === 'qr' ? 'active' : ''}`}
             onClick={() => setTab('qr')}
           >
             QR Code
           </button>
           <button
             type="button"
-            className={`btn ${tab === 'activity' ? 'btn-primary' : 'btn-outline-light'}`}
+            className={`ts-filter-pill ${tab === 'activity' ? 'active' : ''}`}
             onClick={() => setTab('activity')}
           >
             Activity
           </button>
         </div>
 
-        <div style={{ marginTop: 12 }}>
+        <div>
           {tab === 'qr' ? (
             <QrCodeCard url={url} labelTop="RestroX" labelBottom={table.name || `Table ${table.tableNumber}`} />
           ) : (
-            <div style={{ padding: 18, border: '1px solid #e2e8f0', borderRadius: 14, background: '#fff' }}>
-              <div className="text-muted">No activity yet.</div>
+            <div className="ts-detail-box">
+              <div className="text-muted small">No recent activity recorded for this table.</div>
             </div>
           )}
         </div>

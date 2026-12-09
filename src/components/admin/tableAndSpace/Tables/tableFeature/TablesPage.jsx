@@ -1,5 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import {
+  Search,
+  X,
+  Plus,
+  UtensilsCrossed,
+  LayoutGrid,
+  List,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  Users,
+  MapPin,
+  Eye,
+  Pencil,
+  Trash2
+} from 'lucide-react';
 import { fetchTables, freeTable, moveToTrash } from './tablesApi.js';
 import CreateTableModal from './CreateTableModal.jsx';
 import EditTableModal from './EditTableModal.jsx';
@@ -24,6 +39,9 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
   const [rows, setRows] = useState(initialTables);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [spaceFilter, setSpaceFilter] = useState('all');
+  const [viewMode, setViewMode] = useState('list');
   const [showAdd, setShowAdd] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -52,18 +70,35 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const counts = useMemo(() => {
+    return {
+      all: rows.length,
+      open: rows.filter((t) => t.status !== 'occupied' && t.active !== false).length,
+      occupied: rows.filter((t) => t.status === 'occupied').length,
+      inactive: rows.filter((t) => t.active === false).length
+    };
+  }, [rows]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
     return rows.filter((t) => {
+      if (statusFilter === 'open' && (t.status === 'occupied' || t.active === false)) return false;
+      if (statusFilter === 'occupied' && t.status !== 'occupied') return false;
+      if (statusFilter === 'inactive' && t.active !== false) return false;
+      if (spaceFilter !== 'all') {
+        const sid = t.spaceId?._id || t.spaceId || '';
+        if (String(sid) !== String(spaceFilter)) return false;
+      }
+      if (!q) return true;
       const name = (t.name || `Table ${t.tableNumber}`).toLowerCase();
       const type = (t.tableTypeId?.name || t.type || '').toLowerCase();
       const space = (t.spaceId?.name || '').toLowerCase();
-      return name.includes(q) || type.includes(q) || space.includes(q);
+      const num = String(t.tableNumber || '').toLowerCase();
+      return name.includes(q) || type.includes(q) || space.includes(q) || num.includes(q);
     });
-  }, [rows, search]);
+  }, [rows, search, statusFilter, spaceFilter]);
 
-  const stats = useMemo(() => buildStats(filtered), [filtered]);
+  const stats = useMemo(() => buildStats(rows), [rows]);
 
   const handleTrash = async (t) => {
     if (!window.confirm('Move this table to trash?')) return;
@@ -76,106 +111,334 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
     await load();
   };
 
+  const hasActiveFilter = Boolean(search.trim() || statusFilter !== 'all' || spaceFilter !== 'all');
+
   return (
-    <div className="tables-panel">
-      <div className="tables-header">
-        <div>
-          <h4 className="mb-1">Tables</h4>
-          <div className="text-muted small">Manage tables, cabins, and assignments</div>
+    <div className="ts-panel">
+      <div className="ts-header">
+        <div className="ts-header-left">
+          <div className="ts-header-icon">
+            <UtensilsCrossed size={22} />
+          </div>
+          <div>
+            <h4 className="ts-header-title">Tables</h4>
+            <p className="ts-header-sub">Manage dining tables, cabins, seating capacity, and space assignments</p>
+          </div>
         </div>
-        <div className="tables-actions">
-          <div style={{ position: 'relative' }}>
-            <Search size={16} style={{ position: 'absolute', left: 10, top: 11, color: '#94a3b8' }} />
+        <div className="ts-header-actions">
+          <div className="ts-search-wrap">
+            <Search size={16} className="ts-search-icon" />
             <input
-              className="form-control"
-              style={{ paddingLeft: 32, minWidth: 220 }}
-              placeholder="Search"
+              className="ts-search-input"
+              placeholder="Search table, type, or space..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {search && (
+              <button type="button" className="ts-search-clear" onClick={() => setSearch('')} aria-label="Clear search">
+                <X size={14} />
+              </button>
+            )}
           </div>
-          <button className="btn btn-primary tables-add-btn" onClick={() => setShowAdd(true)}>
-            Add New
+          <button type="button" className="ts-add-btn" onClick={() => setShowAdd(true)}>
+            <Plus size={17} />
+            Add Table
           </button>
         </div>
       </div>
 
-      <div className="tables-stats">
-        <div className="stat-card">
-          Total Tables <span>{stats.total}</span>
+      <div className="ts-stats-grid">
+        <div className="ts-stat-card">
+          <div className="ts-stat-icon orange">
+            <LayoutGrid size={20} />
+          </div>
+          <div className="ts-stat-meta">
+            <span className="ts-stat-label">Total Tables</span>
+            <span className="ts-stat-value">{stats.total}</span>
+          </div>
         </div>
-        <div className="stat-card">
-          Active Tables <span>{stats.active}</span>
+        <div className="ts-stat-card">
+          <div className="ts-stat-icon emerald">
+            <CheckCircle2 size={20} />
+          </div>
+          <div className="ts-stat-meta">
+            <span className="ts-stat-label">Active Tables</span>
+            <span className="ts-stat-value">{stats.active}</span>
+          </div>
         </div>
-        <div className="stat-card">
-          Occupied Tables <span>{stats.occupied}</span>
+        <div className="ts-stat-card">
+          <div className="ts-stat-icon amber">
+            <Clock size={20} />
+          </div>
+          <div className="ts-stat-meta">
+            <span className="ts-stat-label">Occupied Now</span>
+            <span className="ts-stat-value">{stats.occupied}</span>
+          </div>
         </div>
-        <div className="stat-card">
-          Most Used <span>{stats.mostUsed}</span>
+        <div className="ts-stat-card">
+          <div className="ts-stat-icon indigo">
+            <Sparkles size={20} />
+          </div>
+          <div className="ts-stat-meta">
+            <span className="ts-stat-label">Most Used Type</span>
+            <span className="ts-stat-value">{stats.mostUsed}</span>
+          </div>
         </div>
       </div>
 
-      <div className="tables-list">
-        <div className="tables-head">
-          <span>SN</span>
-          <span>Table Name</span>
-          <span>Types</span>
-          <span>Space</span>
-          <span>Capacity</span>
-          <span>Charge</span>
-          <span>Status</span>
-          <span>Available</span>
-          <span />
-        </div>
-        {filtered.map((t, idx) => (
-          <div key={t._id} className="tables-row">
-            <span className="tables-cell" data-label="SN">
-              {idx + 1}
-            </span>
-            <span className="tables-cell" data-label="Table Name">
-              {t.name || `Table ${t.tableNumber}`}
-            </span>
-            <span className="tables-cell" data-label="Types">
-              {t.tableTypeId?.name || t.type || '-'}
-            </span>
-            <span className="tables-cell" data-label="Space">
-              {t.spaceId?.name || '-'}
-            </span>
-            <span className="tables-cell" data-label="Capacity">
-              {t.capacity ?? '-'}
-            </span>
-            <span className="tables-cell" data-label="Charge">
-              {t.charge ?? '-'}
-            </span>
-            <span className="tables-cell" data-label="Status" style={{ color: t.status === 'occupied' ? '#f59e0b' : '#16a34a' }}>
-              {t.status === 'occupied' ? 'Occupied' : 'Open'}
-            </span>
-            <span className="tables-cell" data-label="Available">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 999,
-                    background: t.active === false ? '#94a3b8' : '#22c55e',
-                    display: 'inline-block'
-                  }}
-                />
-              </span>
-            </span>
-            <div className="tables-row-actions" data-label="Actions" style={{ justifyContent: 'flex-end' }}>
-              <TableRowMenu
-                onView={() => setViewing(t)}
-                onEdit={() => setEditing(t)}
-                onTrash={() => handleTrash(t)}
-              />
-            </div>
+      <div className="ts-toolbar">
+        <div className="ts-toolbar-left">
+          <div className="ts-filter-pills">
+            {[
+              { key: 'all', label: 'All', count: counts.all },
+              { key: 'open', label: 'Open', count: counts.open },
+              { key: 'occupied', label: 'Occupied', count: counts.occupied },
+              { key: 'inactive', label: 'Inactive', count: counts.inactive }
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`ts-filter-pill ${statusFilter === item.key ? 'active' : ''}`}
+                onClick={() => setStatusFilter(item.key)}
+              >
+                {item.label}
+                <span className="ts-filter-count">{item.count}</span>
+              </button>
+            ))}
           </div>
-        ))}
-        {filtered.length === 0 && (
-          <div className="tables-empty">{loading ? 'Loading…' : 'No tables found'}</div>
-        )}
+
+          <select
+            className="ts-select"
+            value={spaceFilter}
+            onChange={(e) => setSpaceFilter(e.target.value)}
+            aria-label="Filter by space"
+          >
+            <option value="all">All Spaces</option>
+            {spaces.map((s) => (
+              <option key={s._id} value={s._id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="ts-view-toggle" role="group" aria-label="View mode">
+          <button
+            type="button"
+            className={`ts-view-btn ${viewMode === 'list' ? 'active' : ''}`}
+            onClick={() => setViewMode('list')}
+          >
+            <List size={15} />
+            List
+          </button>
+          <button
+            type="button"
+            className={`ts-view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+            onClick={() => setViewMode('grid')}
+          >
+            <LayoutGrid size={15} />
+            Grid
+          </button>
+        </div>
       </div>
+
+      {viewMode === 'list' ? (
+        <div className="ts-table-wrap">
+          <div className="ts-table-head">
+            <span>SN</span>
+            <span>Table Name</span>
+            <span>Type</span>
+            <span>Space</span>
+            <span>Capacity</span>
+            <span>Charge</span>
+            <span>Status</span>
+            <span>Availability</span>
+            <span style={{ textAlign: 'right' }}>Actions</span>
+          </div>
+          {filtered.map((t, idx) => {
+            const isOccupied = t.status === 'occupied';
+            const isInactive = t.active === false;
+            const tableName = t.name || `Table ${t.tableNumber}`;
+            const typeName = t.tableTypeId?.name || t.type || 'Table';
+            return (
+              <div key={t._id} className="ts-table-row">
+                <span className="ts-sn">{idx + 1}</span>
+                <div className="ts-name-cell">
+                  <div className={`ts-avatar ${isOccupied ? 'occupied' : ''}`}>
+                    {t.tableNumber ?? idx + 1}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="ts-name-text">{tableName}</div>
+                    {t.tableNumber != null && t.name && (
+                      <div className="ts-name-sub">#{t.tableNumber}</div>
+                    )}
+                  </div>
+                </div>
+                <span>
+                  <span className="ts-tag">{typeName}</span>
+                </span>
+                <span>
+                  {t.spaceId?.name ? (
+                    <span className="ts-tag">
+                      <MapPin size={12} />
+                      {t.spaceId.name}
+                    </span>
+                  ) : (
+                    <span className="text-muted small">-</span>
+                  )}
+                </span>
+                <span className="ts-metric-cell">
+                  <Users size={14} className="text-muted" />
+                  {t.capacity != null ? `${t.capacity}` : '-'}
+                </span>
+                <span className="ts-metric-cell">
+                  {t.charge != null && t.charge !== '' ? `Rs. ${t.charge}` : '-'}
+                </span>
+                <span>
+                  <span className={`ts-status-pill ${isOccupied ? 'occupied' : 'open'}`}>
+                    <span className="ts-status-dot" />
+                    {isOccupied ? 'Occupied' : 'Open'}
+                  </span>
+                </span>
+                <span>
+                  <span className={`ts-status-pill ${isInactive ? 'inactive' : 'active'}`}>
+                    <span className="ts-status-dot" />
+                    {isInactive ? 'Inactive' : 'Active'}
+                  </span>
+                </span>
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <TableRowMenu
+                    isOccupied={isOccupied}
+                    onView={() => setViewing(t)}
+                    onEdit={() => setEditing(t)}
+                    onFree={() => handleFree(t)}
+                    onTrash={() => handleTrash(t)}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="ts-empty-state">
+              <div>{loading ? 'Loading tables…' : 'No tables match your filters.'}</div>
+              {hasActiveFilter && !loading && (
+                <button
+                  type="button"
+                  className="ts-icon-btn"
+                  onClick={() => {
+                    setSearch('');
+                    setStatusFilter('all');
+                    setSpaceFilter('all');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {filtered.length > 0 ? (
+            <div className="ts-cards-grid">
+              {filtered.map((t) => {
+                const isOccupied = t.status === 'occupied';
+                const isInactive = t.active === false;
+                const tableName = t.name || `Table ${t.tableNumber}`;
+                const typeName = t.tableTypeId?.name || t.type || 'Table';
+                return (
+                  <div key={t._id} className="ts-card">
+                    <div className={`ts-card-accent ${isInactive ? 'inactive' : isOccupied ? 'occupied' : ''}`} />
+                    <div className="ts-card-top">
+                      <div>
+                        <h5 className="ts-card-title">{tableName}</h5>
+                        <div className="ts-card-sub">
+                          {typeName} {t.tableNumber != null ? `• #${t.tableNumber}` : ''}
+                        </div>
+                      </div>
+                      <span className={`ts-status-pill ${isOccupied ? 'occupied' : 'open'}`}>
+                        <span className="ts-status-dot" />
+                        {isOccupied ? 'Occupied' : 'Open'}
+                      </span>
+                    </div>
+
+                    <div className="ts-card-meta">
+                      <div className="ts-card-meta-item">
+                        <span className="ts-card-meta-label">Space</span>
+                        <span className="ts-card-meta-val">{t.spaceId?.name || 'Unassigned'}</span>
+                      </div>
+                      <div className="ts-card-meta-item">
+                        <span className="ts-card-meta-label">Capacity</span>
+                        <span className="ts-card-meta-val">{t.capacity != null ? `${t.capacity} seats` : '-'}</span>
+                      </div>
+                      <div className="ts-card-meta-item">
+                        <span className="ts-card-meta-label">Charge</span>
+                        <span className="ts-card-meta-val">
+                          {t.charge != null && t.charge !== '' ? `Rs. ${t.charge}` : 'Free'}
+                        </span>
+                      </div>
+                      <div className="ts-card-meta-item">
+                        <span className="ts-card-meta-label">Availability</span>
+                        <span className="ts-card-meta-val">{isInactive ? 'Inactive' : 'Active'}</span>
+                      </div>
+                    </div>
+
+                    <div className="ts-card-footer">
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button type="button" className="ts-icon-btn" onClick={() => setViewing(t)}>
+                          <Eye size={14} /> View
+                        </button>
+                        <button type="button" className="ts-icon-btn" onClick={() => setEditing(t)}>
+                          <Pencil size={14} /> Edit
+                        </button>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        {isOccupied && (
+                          <button
+                            type="button"
+                            className="ts-icon-btn success"
+                            onClick={() => handleFree(t)}
+                            title="Mark table as open"
+                          >
+                            <CheckCircle2 size={14} /> Free
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="ts-icon-btn danger"
+                          onClick={() => handleTrash(t)}
+                          aria-label="Move to trash"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="ts-table-wrap">
+              <div className="ts-empty-state">
+                <div>{loading ? 'Loading tables…' : 'No tables match your filters.'}</div>
+                {hasActiveFilter && !loading && (
+                  <button
+                    type="button"
+                    className="ts-icon-btn"
+                    onClick={() => {
+                      setSearch('');
+                      setStatusFilter('all');
+                      setSpaceFilter('all');
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       <CreateTableModal open={showAdd} onClose={() => setShowAdd(false)} spaces={spaces} onSaved={load} />
       <EditTableModal open={Boolean(editing)} onClose={() => setEditing(null)} table={editing} spaces={spaces} onSaved={load} />

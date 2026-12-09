@@ -1,7 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { LayoutGrid, LayoutList, MoreHorizontal, ListOrdered, Eye, Pencil, Trash2, RefreshCw } from 'lucide-react';
+import {
+  LayoutGrid,
+  LayoutList,
+  MoreHorizontal,
+  ListOrdered,
+  Pencil,
+  Trash2,
+  RefreshCw,
+  FolderKanban,
+  Plus
+} from 'lucide-react';
 import SearchInput from '../../ui/SearchInput.jsx';
 import IconButton from '../../ui/IconButton.jsx';
+
+const SORT_MODES = ['default', 'az', 'most'];
 
 const AdminCategoryList = ({
   stats,
@@ -17,15 +29,27 @@ const AdminCategoryList = ({
   onRefresh
 }) => {
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [sortMode, setSortMode] = useState('default');
 
-  const rows = useMemo(
-    () =>
-      categories.map((cat) => ({
-        ...cat,
-        count: menus.filter((m) => m.category === cat._id).length
-      })),
-    [categories, menus]
-  );
+  const rows = useMemo(() => {
+    const mapped = categories.map((cat) => ({
+      ...cat,
+      count: menus.filter((m) => (m.category?._id || m.category) === cat._id).length
+    }));
+    if (sortMode === 'az') {
+      return [...mapped].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    }
+    if (sortMode === 'most') {
+      return [...mapped].sort((a, b) => b.count - a.count);
+    }
+    return mapped;
+  }, [categories, menus, sortMode]);
+
+  const cycleSort = () => {
+    setSortMode((prev) => SORT_MODES[(SORT_MODES.indexOf(prev) + 1) % SORT_MODES.length]);
+  };
+
+  const sortLabel = sortMode === 'az' ? 'A–Z' : sortMode === 'most' ? 'Most Dishes' : 'Arrange';
 
   const toggleMenu = (id) => {
     setOpenMenuId(openMenuId === id ? null : id);
@@ -34,13 +58,30 @@ const AdminCategoryList = ({
   return (
     <div className="admin-categories-list">
       {/* Header Section */}
-      <div className="category-header">
-        <h2>Category</h2>
+      <div className="category-header-card">
+        <div className="category-header-left">
+          <div className="category-header-icon">
+            <FolderKanban size={21} />
+          </div>
+          <div>
+            <div className="category-title-row">
+              <h2>Categories</h2>
+              <span className="category-count-pill">{stats.total} Total</span>
+            </div>
+            <p className="category-subtitle">Organize your menu structure and group dishes cleanly</p>
+          </div>
+        </div>
+
         <div className="category-actions">
           <SearchInput value={search} onChange={onSearch} className="category-search" />
-          <button className="btn-arrange" type="button">
-            <ListOrdered size={16} />
-            Arrange
+          <button
+            className={`btn-arrange ${sortMode !== 'default' ? 'active' : ''}`}
+            type="button"
+            onClick={cycleSort}
+            title="Cycle sort order"
+          >
+            <ListOrdered size={15} />
+            {sortLabel}
           </button>
           <div className="view-toggle-group">
             <IconButton
@@ -59,24 +100,55 @@ const AdminCategoryList = ({
             </IconButton>
           </div>
           <button className="btn-add" onClick={onAdd} type="button">
-            + Add New <span className="btn-badge">N</span>
+            <Plus size={16} />
+            Add Category
           </button>
           <IconButton onClick={onRefresh} title="Refresh">
-            <RefreshCw size={18} />
+            <RefreshCw size={16} />
           </IconButton>
         </div>
       </div>
 
       {/* Stats Section */}
       <div className="menu-categories-stats">
-        <StatCard label="Total" mainVal={stats.total} limit="/100" subText="Categories" progress={(stats.total / 100) * 100} />
-        <StatCard label="Top Sold" mainVal={stats.topSold} subText="1 Order" progress={70} highlight />
-        <StatCard label="Most Dishes" mainVal={stats.mostDishes} subText={`${stats.mostDishesCount} dishes`} progress={85} highlight />
-        <StatCard label="Avg. Dishes" mainVal={stats.avg} subText="Per category" progress={55} />
+        <StatCard
+          label="Total Categories"
+          mainVal={stats.total}
+          subText="Configured groups"
+          progress={Math.min(100, stats.total > 0 ? Math.max(15, stats.total * 5) : 0)}
+        />
+        <StatCard
+          label="Top Category"
+          mainVal={stats.topSold || '-'}
+          subText={`${stats.mostDishesCount || 0} menu items`}
+          progress={75}
+          highlight
+        />
+        <StatCard
+          label="Most Dishes"
+          mainVal={stats.mostDishes || '-'}
+          subText={`${stats.mostDishesCount || 0} dishes`}
+          progress={85}
+          highlight
+        />
+        <StatCard
+          label="Avg. Dishes"
+          mainVal={stats.avg}
+          subText="Per category"
+          progress={Math.min(100, (stats.avg || 0) * 10)}
+        />
       </div>
 
       {/* List/Grid View Rendering */}
-      {view === 'grid' ? (
+      {rows.length === 0 ? (
+        <div className="category-empty-state">
+          <div className="category-empty-icon">
+            <FolderKanban size={24} />
+          </div>
+          <h4>No categories found</h4>
+          <p>{search ? `No categories match "${search}".` : 'Create your first category to start organizing dishes.'}</p>
+        </div>
+      ) : view === 'grid' ? (
         <div className="category-grid">
           {rows.map((cat) => (
             <div key={cat._id} className="category-card">

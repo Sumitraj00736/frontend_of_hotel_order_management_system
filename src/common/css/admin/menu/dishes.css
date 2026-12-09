@@ -865,3 +865,416 @@
   .addon-side-panel { width: 100%; }
   .form-actions { flex-direction: column; }
 }
+
+/* ==========================================================================
+   Enhanced Dishes List, Filters, Badges & Grid View
+   ========================================================================== */
+
+.dishes-header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1.5px solid #f1f5f9;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  margin-bottom: 16px;
+}
+
+.dishes-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dishes-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fc8019 0%, #e06f0f 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(252, 128, 25, 0.25);
+  flex-shrink: 0;
+}
+
+.dishes-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dishes-title-row h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.dishes-count-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(252, 128, 25, 0.12);
+  color: #ea580c;
+}
+
+.dishes-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.btn-filter.active {
+  border-color: #fc8019;
+  color: #ea580c;
+  background: rgba(252, 128, 25, 0.08);
+}
+
+.dishes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dishes-filter-pills,
+.dishes-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+}
+
+.dishes-filter-pill,
+.dishes-view-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.dishes-filter-pill.active,
+.dishes-view-btn.active {
+  background: #fff;
+  color: #ea580c;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.dishes-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dishes-select {
+  padding: 7px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.stat-icon-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon-badge.orange {
+  background: rgba(252, 128, 25, 0.12);
+  color: #ea580c;
+}
+
+.stat-icon-badge.emerald {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.stat-icon-badge.indigo {
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+}
+
+.stat-large-number.emerald {
+  color: #059669;
+}
+
+.stat-progress-bar.emerald {
+  background-color: #10b981;
+}
+
+.stat-progress-bar.indigo {
+  background-color: #6366f1;
+}
+
+/* Dietary Type Pills */
+.dish-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dish-type-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.dish-type-pill.veg {
+  background: #dcfce7;
+  color: #15803d;
+}
+.dish-type-pill.veg .dish-type-dot {
+  background: #16a34a;
+}
+
+.dish-type-pill.nonveg {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.dish-type-pill.nonveg .dish-type-dot {
+  background: #dc2626;
+}
+
+.dish-type-pill.vegan {
+  background: #d1fae5;
+  color: #047857;
+}
+.dish-type-pill.vegan .dish-type-dot {
+  background: #059669;
+}
+
+.dish-type-pill.other {
+  background: #f1f5f9;
+  color: #475569;
+}
+.dish-type-pill.other .dish-type-dot {
+  background: #94a3b8;
+}
+
+.dishes-clear-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Dishes Grid View */
+.dishes-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 16px;
+}
+
+.dish-grid-card {
+  background: #fff;
+  border: 1.5px solid #f1f5f9;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dish-grid-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+  border-color: #fed7aa;
+}
+
+.dish-grid-media {
+  position: relative;
+  height: 150px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.dish-grid-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dish-grid-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  color: #ea580c;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.dish-grid-type {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dish-grid-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.dish-grid-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dish-grid-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dish-grid-sub {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.dish-grid-price {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ea580c;
+  white-space: nowrap;
+}
+
+.dish-grid-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.dish-grid-prep {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.dish-grid-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.dish-card-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.dish-card-btn:hover {
+  border-color: #fc8019;
+  color: #ea580c;
+  background: rgba(252, 128, 25, 0.06);
+}
+
+.dish-card-btn.danger:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.dishes-empty-card {
+  grid-column: 1 / -1;
+  background: #fff;
+  border: 1.5px solid #f1f5f9;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  color: #64748b;
+}
+
+body.dark-mode .dishes-header-card,
+body.dark-mode .dish-grid-card,
+body.dark-mode .dishes-empty-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark-mode .dishes-title-row h2,
+body.dark-mode .dish-grid-title {
+  color: #f1f5f9;
+}
+
+body.dark-mode .dishes-filter-pills,
+body.dark-mode .dishes-view-toggle,
+body.dark-mode .dish-grid-meta {
+  background: #0f172a;
+}
+
+body.dark-mode .dishes-filter-pill.active,
+body.dark-mode .dishes-view-btn.active {
+  background: #1e293b;
+  color: #ffaa4d;
+}
+
+body.dark-mode .dishes-select,
+body.dark-mode .dish-card-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}

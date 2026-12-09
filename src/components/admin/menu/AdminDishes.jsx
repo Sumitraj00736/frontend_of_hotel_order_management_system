@@ -17,14 +17,24 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
     const total = dishes.length;
     const active = dishes.filter((d) => d.isAvailable).length;
     const topType = dishes.reduce((acc, d) => {
-      const key = d.type || 'Uncategorized';
+      const key = d.type || 'Other';
       acc[key] = (acc[key] || 0) + 1;
       return acc;
     }, {});
     const topTypeEntry = Object.entries(topType).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
-    const topSold = dishes[0]?.name || '-';
-    return { total, active, topType: topTypeEntry[0], topSold };
-  }, [dishes]);
+    const avgPrice = total
+      ? Math.round(dishes.reduce((sum, d) => sum + (Number(d.price) || 0), 0) / total)
+      : 0;
+    return {
+      total,
+      active,
+      inactive: total - active,
+      topType: topTypeEntry[0],
+      topTypeCount: topTypeEntry[1],
+      avgPrice,
+      categoriesCount: categories?.length || 0
+    };
+  }, [dishes, categories]);
 
   const handleAdd = () => {
     setSelectedDish(null);

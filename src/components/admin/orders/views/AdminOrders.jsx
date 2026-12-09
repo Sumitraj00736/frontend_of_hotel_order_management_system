@@ -38,8 +38,8 @@ const AdminOrders = ({
   const [searchTerm, setSearchTerm] = useState("");
 
   const openDetails = (order, triggerAdd = false) => {
-    if (!paymentMethods[order._id]) {
-      onChangePaymentMethod(order._id, order.paymentMethod || "cash");
+    if (!paymentMethods[order._id] && order.paymentMethod) {
+      onChangePaymentMethod(order._id, order.paymentMethod);
     }
     setAutoAddItem(triggerAdd);
     setSelected(order);
@@ -70,9 +70,9 @@ const AdminOrders = ({
   }, [orders, searchTerm]);
 
   return (
-    <div className="flex flex-col h-screen bg-slate-50/30 overflow-hidden">
-      {/* Sticky Header Wrapper */}
-      <div className="shrink-0 pt-4 pb-2 bg-slate-50/80 backdrop-blur-md mb-6 border-b border-slate-100/50">
+    <div className="flex flex-col min-h-full bg-slate-50/40 p-4 md:p-6 gap-4">
+      {/* Header & Filter Tabs */}
+      <div className="flex flex-col gap-3">
         <OrderHeader
           title="Orders"
           countLabel={countLabel}
@@ -82,46 +82,46 @@ const AdminOrders = ({
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
         />
-        <div className="mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <OrdersFilterTabs filter={filter} onChange={onFilterChange} />
+
+          {/* Mode Filters (for History filters) */}
+          {["all", "paid", "cancelled"].includes(filter) && (
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              {[
+                { id: "", label: "All Modes" },
+                { id: "dine_in", label: "Dine In" },
+                { id: "delivery", label: "Delivery" },
+                { id: "takeaway", label: "Takeaway" },
+                { id: "pickup", label: "Pickup" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all flex-shrink-0 ${
+                    orderTypeFilter === t.id
+                      ? "bg-orange-500 border-orange-500 text-white shadow-sm"
+                      : "bg-white hover:bg-slate-50 border-slate-200 text-slate-600"
+                  }`}
+                  onClick={() => onOrderTypeChange?.(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Scrollable Main Content */}
-      <div className="flex-1 overflow-y-auto overflow-x-visible px-4 pb-12">
-        {" "}
-        {/* Mode Filters (for History filters) */}
-        {["all", "paid", "cancelled"].includes(filter) && (
-          <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-none">
-            {[
-              { id: "", label: "All Modes" },
-              { id: "dine_in", label: "Dine In" },
-              { id: "delivery", label: "Delivery" },
-              { id: "takeaway", label: "Takeaway" },
-              { id: "pickup", label: "Pickup" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                className={`px-4 py-1.5 text-xs font-bold rounded-lg border transition-all ${
-                  orderTypeFilter === t.id
-                    ? "bg-orange-500 border-orange-500 text-white shadow-sm shadow-orange-500/10"
-                    : "bg-white hover:bg-slate-50 border-slate-200 text-slate-600"
-                }`}
-                onClick={() => onOrderTypeChange?.(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {/* Main Content Area */}
-        <div className="relative z-0 min-h-[400px] w-full overflow-visible">
+      {/* Main Content */}
+      <div className="flex-1 pb-8">
+        <div className="relative z-0 min-h-[360px] w-full">
           {loading && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] rounded-2xl z-10 flex items-center justify-center transition-all">
+            <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] rounded-2xl z-10 flex items-center justify-center transition-all">
               <div className="flex flex-col items-center gap-3">
-                <Loader2 className="animate-spin text-orange-500" size={36} />
+                <Loader2 className="animate-spin text-orange-500" size={34} />
                 <div className="text-xs font-bold text-slate-600">
-                  Fetching latest data...
+                  Fetching latest orders...
                 </div>
               </div>
             </div>

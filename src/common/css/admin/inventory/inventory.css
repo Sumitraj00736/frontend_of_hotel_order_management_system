@@ -419,3 +419,232 @@ body.dark-mode .inventory-panel {
   border-color: #334155;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
 }
+
+/* ==========================================================================
+   Enhanced Inventory Layout (.inv-*)
+   ========================================================================== */
+
+.inv-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1.5px solid #f1f5f9;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.inv-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.inv-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fc8019 0%, #e06f0f 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(252, 128, 25, 0.25);
+  flex-shrink: 0;
+}
+
+.inv-header-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.inv-header-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.inv-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inv-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.inv-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.inv-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.inv-tab-btn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.inv-tab-btn.active {
+  background: #ffffff;
+  color: #ea580c;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.inv-tab-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.inv-panel-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inv-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 11px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.inv-filter-pill {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.inv-filter-pill.active {
+  background: #ffffff;
+  color: #ea580c;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.inv-quick-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inv-quick-chip {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.inv-quick-chip:hover {
+  border-color: #fc8019;
+  color: #ea580c;
+  background: rgba(252, 128, 25, 0.08);
+}
+
+.inv-supplier-kpi {
+  background: #ffffff;
+  border: 1.5px solid #f1f5f9;
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+body.dark-mode .inv-header-card,
+body.dark-mode .inv-supplier-kpi {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark-mode .inv-header-title {
+  color: #f1f5f9;
+}
+
+body.dark-mode .inv-header-sub {
+  color: #94a3b8;
+}
+
+body.dark-mode .inv-tabs-bar,
+body.dark-mode .inv-filter-pills {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark-mode .inv-tab-btn,
+body.dark-mode .inv-filter-pill {
+  color: #94a3b8;
+}
+
+body.dark-mode .inv-tab-btn.active,
+body.dark-mode .inv-filter-pill.active {
+  background: #1e293b;
+  color: #ffaa4d;
+}
+
+body.dark-mode .inv-panel-head {
+  background: #0f172a;
+  border-bottom-color: #334155;
+}
+
+body.dark-mode .inv-quick-chip {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  .search-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

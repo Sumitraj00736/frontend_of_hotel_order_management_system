@@ -28,10 +28,11 @@ const OrderDetailModal = ({
   const [localOrder, setLocalOrder] = useState(order);
   const [activeTab, setActiveTab] = useState('customer');
   const [paymentStatus, setPaymentStatus] = useState(order.paymentStatus || 'paid');
+  const initialMethod = order.paymentMethod || paymentMethods?.[order._id] || '';
   // Payment objects use { type, amount } — not method
-  const [payments, setPayments] = useState([
-    { type: order.paymentMethod || paymentMethods?.[order._id] || 'cash', amount: 0 },
-  ]);
+  const [payments, setPayments] = useState(
+    initialMethod ? [{ type: initialMethod, amount: 0 }] : []
+  );
   const [showAddItem, setShowAddItem] = useState(initialShowAddItem);
   const [showReceipt, setShowReceipt] = useState(false);
   const [tenderAmount, setTenderAmount] = useState(0);
@@ -54,7 +55,8 @@ const OrderDetailModal = ({
   React.useEffect(() => {
     setLocalOrder(order);
     setPaymentStatus(order.paymentStatus || 'paid');
-    setPayments([{ type: order.paymentMethod || paymentMethods?.[order._id] || 'cash', amount: 0 }]);
+    const nextMethod = order.paymentMethod || paymentMethods?.[order._id] || '';
+    setPayments(nextMethod ? [{ type: nextMethod, amount: 0 }] : []);
     setAssignedStaffId(order.assignedStaff?._id || '');
     setCustomerName(order.customerName || '');
     setCustomerId(order.customerId || '');
@@ -143,11 +145,15 @@ const OrderDetailModal = ({
     syncWithBackend({ force: true });
   };
 
+  const selectedPaymentMethod = payments[0]?.type || '';
+
   const handleConfirmPay = async () => {
+    if (!selectedPaymentMethod) return;
     try {
       setIsSyncing(true);
       const result = await onPay({
         orderId: order._id,
+        paymentMethod: selectedPaymentMethod,
         payments,
         paymentStatus,
         customerName,
@@ -356,11 +362,16 @@ const OrderDetailModal = ({
                   </button>
                   <button
                     onClick={handleConfirmPay}
-                    disabled={isSyncing}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-bold text-white bg-primary rounded-xl hover:bg-primary-hover transition shadow-md disabled:opacity-50"
+                    disabled={isSyncing || !selectedPaymentMethod}
+                    title={!selectedPaymentMethod ? 'Please select a payment method first' : undefined}
+                    className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-bold text-white bg-primary rounded-xl hover:bg-primary-hover transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <CreditCard size={15} />
-                    {isSyncing ? 'Processing...' : 'Confirm Checkout'}
+                    {isSyncing
+                      ? 'Processing...'
+                      : !selectedPaymentMethod
+                      ? 'Select Payment Method'
+                      : 'Confirm Checkout'}
                   </button>
                 </div>
               ) : (

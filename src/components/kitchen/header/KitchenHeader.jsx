@@ -32,6 +32,7 @@ const KitchenHeader = ({
   isMobile,
   onToggleSidebar,
   activeSection,
+  orderSection = 'active',
   orders = [],
   statusFilter,
   onStatusFilterChange,
@@ -98,8 +99,8 @@ const KitchenHeader = ({
           </div>
         )}
 
-        {/* Status filter */}
-        {activeSection === 'orders' && (
+        {/* Status filter — only shown on active orders */}
+        {activeSection === 'orders' && orderSection === 'active' && (
           <select
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value)}

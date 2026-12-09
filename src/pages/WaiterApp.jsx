@@ -300,7 +300,11 @@ const WaiterApp = () => {
       });
     });
     socket.on('orders:update', (order) => {
-      setOrders((prev) => prev.map((o) => (o._id === order._id ? order : o)));
+      setOrders((prev) =>
+        prev.some((o) => o._id === order._id)
+          ? prev.map((o) => (o._id === order._id ? order : o))
+          : [order, ...prev]
+      );
     });
     socket.on('orders:new', (order) => {
       setOrders((prev) => {

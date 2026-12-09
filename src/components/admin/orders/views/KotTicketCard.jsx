@@ -28,11 +28,23 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
                              order.status === 'cancelled' ? 'Cancelled' : 
                              order.status.charAt(0).toUpperCase() + order.status.slice(1);
 
+  const statusBadgeClass =
+    order.status === 'served'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : order.status === 'cancelled'
+      ? 'bg-rose-50 text-rose-700 border-rose-200'
+      : 'bg-amber-50 text-amber-700 border-amber-200';
+
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm relative hover:shadow-md transition-shadow">
-      <h3 className="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-2 mb-3">
-        KOT {order.kotNo?.split('-')[1] || order._id?.slice(-4)}
-      </h3>
+    <div className="flex flex-col bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm relative hover:shadow-md hover:border-orange-200 transition-all">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <h3 className="text-sm font-extrabold text-slate-900 m-0">
+          KOT #{order.kotNo?.split('-')[1] || order._id?.slice(-4)}
+        </h3>
+        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass}`}>
+          {currentPrintStatus}
+        </span>
+      </div>
       
       {/* KOT Info Details */}
       <div className="flex flex-col gap-1 text-[11px] font-semibold text-slate-500 mb-3">

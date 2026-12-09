@@ -14,19 +14,28 @@ import {
   ArrowUpRight,
   Package,
   CheckCircle2,
-  Users
+  Users,
+  X,
+  Warehouse
 } from 'lucide-react';
 import api from '../../../api/client.js';
 import IngredientModal from './IngredientModal.jsx';
 import RecipeModal from './RecipeModal.jsx';
 import SuppliersTab from './SuppliersTab.jsx';
-import CustomDropdown from '../../ui/CustomDropdown.jsx';
 import '../../../common/css/admin/inventory/inventory.css';
 
 const AdminInventory = ({ menus, ingredients, transactions, reload, externalView }) => {
   const [view, setView] = useState(externalView || 'dashboard');
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('all'); // all, low, out
+  const [filterType, setFilterType] = useState('all'); // all, healthy, low, out
+  const [logDate, setLogDate] = useState('');
+  const [logType, setLogType] = useState('all'); // all, in, out
+
+  const [restockTarget, setRestockTarget] = useState(null);
+  const [restockAmount, setRestockAmount] = useState('');
+  const [restocking, setRestocking] = useState(false);
+  const [restockError, setRestockError] = useState('');
+  const [unitError, setUnitError] = useState('');
   
   const [showIngredientModal, setShowIngredientModal] = useState(false);
   const [editingIngredient, setEditingIngredient] = useState(null);
@@ -83,15 +92,34 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
   const filteredIngredients = useMemo(() => {
     let result = ingredients || [];
     if (searchTerm) {
-      result = result.filter(i => i.name.toLowerCase().includes(searchTerm.toLowerCase()));
+      const q = searchTerm.toLowerCase();
+      result = result.filter(i => i.name.toLowerCase().includes(q));
     }
-    if (filterType === 'low') {
+    if (filterType === 'healthy') {
+      result = result.filter(i => i.currentStock > i.reorderLevel);
+    } else if (filterType === 'low') {
       result = result.filter(i => i.currentStock <= i.reorderLevel && i.currentStock > 0);
     } else if (filterType === 'out') {
       result = result.filter(i => i.currentStock <= 0);
     }
     return result;
   }, [ingredients, searchTerm, filterType]);
+
+  const filteredTransactions = useMemo(() => {
+    let rows = transactions || [];
+    if (logType === 'in') rows = rows.filter(t => t.delta > 0);
+    if (logType === 'out') rows = rows.filter(t => t.delta < 0);
+    if (logDate) {
+      rows = rows.filter(t => {
+        const d = new Date(t.createdAt);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}` === logDate;
+      });
+    }
+    return rows;
+  }, [transactions, logType, logDate]);
 
   const stats = useMemo(() => {
     const ings = ingredients || [];
@@ -148,12 +176,16 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
   };
 
   const handleSaveUnit = async () => {
-    if (!unitForm.name) return alert('Unit name is required');
+    if (!unitForm.name.trim()) {
+      setUnitError('Unit name is required.');
+      return;
+    }
+    setUnitError('');
     try {
       const payload = {
-        name: unitForm.name,
-        label: unitForm.label || unitForm.name,
-        symbol: unitForm.symbol
+        name: unitForm.name.trim(),
+        label: (unitForm.label || unitForm.name).trim(),
+        symbol: unitForm.symbol.trim()
       };
       if (editingUnit) {
         await api.put(`/api/inventory/ingredient-units/${editingUnit._id}`, payload);
@@ -163,7 +195,7 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
       resetUnitForm();
       loadUnits();
     } catch (error) {
-      alert(error.response?.data?.message || 'Action failed');
+      setUnitError(error.response?.data?.message || 'Action failed');
     }
   };
 
@@ -196,16 +228,29 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
     }
   };
 
-  const restock = async (ingredientId) => {
-    const amountRaw = prompt('Enter restock amount:');
-    if (!amountRaw) return;
-    const amount = Number(amountRaw);
-    if (Number.isNaN(amount) || amount <= 0) return alert('Amount must be positive');
+  const openRestockModal = (ing) => {
+    setRestockTarget(ing);
+    setRestockAmount('');
+    setRestockError('');
+  };
+
+  const submitRestock = async () => {
+    if (!restockTarget) return;
+    const amount = Number(restockAmount);
+    if (!restockAmount || Number.isNaN(amount) || amount <= 0) {
+      setRestockError('Please enter a positive restock amount.');
+      return;
+    }
+    setRestocking(true);
+    setRestockError('');
     try {
-      await api.post(`/api/inventory/ingredients/${ingredientId}/restock`, { amount });
+      await api.post(`/api/inventory/ingredients/${restockTarget._id}/restock`, { amount });
+      setRestockTarget(null);
       reload();
     } catch (error) {
-      alert(error.response?.data?.message || 'Restock failed');
+      setRestockError(error.response?.data?.message || 'Restock failed');
+    } finally {
+      setRestocking(false);
     }
   };
 
@@ -240,37 +285,60 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
     }
   };
 
+  const alertCount = stats.lowStock + stats.outOfStock;
+
   return (
     <div className="inventory-screen">
-      <div className="inventory-header">
-        <div>
-          <h4 className="fw-bold mb-0">Inventory Control</h4>
-          <p className="tiny-text text-muted mb-0">Manage kitchen resources, stock levels and dish compositions.</p>
+      {/* Header Card */}
+      <div className="inv-header-card">
+        <div className="inv-header-left">
+          <div className="inv-header-icon">
+            <Warehouse size={21} />
+          </div>
+          <div>
+            <h4 className="inv-header-title">Inventory Control</h4>
+            <p className="inv-header-sub">Manage kitchen stock levels, dish recipes, units, and suppliers</p>
+          </div>
         </div>
 
-        <div className="inventory-tabs">
-          <button className={`inventory-tab ${view === 'dashboard' ? 'active' : ''}`} onClick={() => setView('dashboard')}>
-            <LayoutDashboard size={16} className="me-2" /> Dashboard
+        <div className="inv-header-actions">
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors"
+            onClick={reload}
+          >
+            <RefreshCw size={14} /> Refresh
           </button>
-          <button className={`inventory-tab ${view === 'ingredients' ? 'active' : ''}`} onClick={() => setView('ingredients')}>
-            <Wheat size={16} className="me-2" /> Ingredients
-          </button>
-          <button className={`inventory-tab ${view === 'recipes' ? 'active' : ''}`} onClick={() => setView('recipes')}>
-            <Soup size={16} className="me-2" /> Recipes
-          </button>
-          <button className={`inventory-tab ${view === 'transactions' ? 'active' : ''}`} onClick={() => setView('transactions')}>
-            <History size={16} className="me-2" /> Stock History
-          </button>
-          <button className={`inventory-tab ${view === 'units' ? 'active' : ''}`} onClick={() => setView('units')}>
-            <Package size={16} className="me-2" /> Units
-          </button>
-          <button className={`inventory-tab ${view === 'suppliers' ? 'active' : ''}`} onClick={() => setView('suppliers')}>
-            <Users size={16} className="me-2" /> Suppliers
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
+            onClick={openAddIngredient}
+          >
+            <Plus size={14} /> Add Ingredient
           </button>
         </div>
+      </div>
 
-        <button className="btn btn-outline-dark btn-sm rounded-pill px-3" onClick={reload}>
-          <RefreshCw size={14} className="me-2" /> Refresh Data
+      {/* Scrollable Tab Bar */}
+      <div className="inv-tabs-bar" role="tablist">
+        <button type="button" className={`inv-tab-btn ${view === 'dashboard' ? 'active' : ''}`} onClick={() => setView('dashboard')}>
+          <LayoutDashboard size={15} /> Dashboard
+        </button>
+        <button type="button" className={`inv-tab-btn ${view === 'ingredients' ? 'active' : ''}`} onClick={() => setView('ingredients')}>
+          <Wheat size={15} /> Ingredients
+          {alertCount > 0 && <span className="inv-tab-badge">{alertCount}</span>}
+        </button>
+        <button type="button" className={`inv-tab-btn ${view === 'recipes' ? 'active' : ''}`} onClick={() => setView('recipes')}>
+          <Soup size={15} /> Recipes
+        </button>
+        <button type="button" className={`inv-tab-btn ${view === 'transactions' ? 'active' : ''}`} onClick={() => setView('transactions')}>
+          <History size={15} /> Stock History
+        </button>
+        <button type="button" className={`inv-tab-btn ${view === 'units' ? 'active' : ''}`} onClick={() => setView('units')}>
+          <Package size={15} /> Units
+        </button>
+        <button type="button" className={`inv-tab-btn ${view === 'suppliers' ? 'active' : ''}`} onClick={() => setView('suppliers')}>
+          <Users size={15} /> Suppliers
         </button>
       </div>
 
@@ -307,61 +375,64 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
             </div>
           </div>
 
-          <div className="row g-4">
-            <div className="col-md-7">
-              <div className="table-glass">
-                <div className="px-3 py-2 border-bottom d-flex justify-content-between align-items-center bg-light">
-                  <span className="fw-bold small">Critical Attention Required</span>
-                  <button className="btn btn-link btn-sm p-0 text-primary fw-bold tiny-text" onClick={() => setView('ingredients')}>View All</button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7">
+              <div className="table-glass overflow-x-auto">
+                <div className="inv-panel-head">
+                  <span className="font-bold text-xs uppercase tracking-wider text-slate-700">Critical Attention Required</span>
+                  <button type="button" className="text-xs font-bold text-orange-600 hover:underline bg-transparent border-0 cursor-pointer" onClick={() => setView('ingredients')}>View All</button>
                 </div>
-                <table className="table-sm">
+                <table>
                   <thead>
                     <tr>
                       <th>Name</th>
                       <th>Current</th>
                       <th>Level</th>
-                      <th className="text-end">Action</th>
+                      <th style={{ textAlign: 'right' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {ingredients?.filter(i => i.currentStock <= i.reorderLevel).slice(0, 5).map(ing => (
                       <tr key={ing._id}>
-                        <td className="fw-bold">{ing.name}</td>
-                        <td><span className={ing.currentStock <= 0 ? 'text-danger fw-bold' : 'text-warning'}>{ing.currentStock} {ing.unit}</span></td>
-                        <td className="text-muted small">{ing.reorderLevel} {ing.unit}</td>
-                        <td className="text-end">
-                          <button className="btn btn-primary btn-sm py-0 px-2 tiny-text" onClick={() => restock(ing._id)}>Restock</button>
+                        <td className="font-bold">{ing.name}</td>
+                        <td><span className={ing.currentStock <= 0 ? 'text-rose-600 font-bold' : 'text-amber-600 font-bold'}>{ing.currentStock} {ing.unit}</span></td>
+                        <td className="text-slate-500 text-xs">{ing.reorderLevel} {ing.unit}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <button type="button" className="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition-colors" onClick={() => openRestockModal(ing)}>Restock</button>
                         </td>
                       </tr>
                     ))}
                     {(!ingredients || ingredients.filter(i => i.currentStock <= i.reorderLevel).length === 0) && (
-                      <tr><td colSpan="4" className="text-center py-4 text-muted">All stock levels are healthy!</td></tr>
+                      <tr><td colSpan="4" className="text-center py-6 text-slate-400 text-sm">All stock levels are healthy!</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div className="col-md-5">
+            <div className="lg:col-span-5">
               <div className="table-glass">
-                <div className="px-3 py-2 border-bottom bg-light">
-                  <span className="fw-bold small">Recent Activity</span>
+                <div className="inv-panel-head">
+                  <span className="font-bold text-xs uppercase tracking-wider text-slate-700">Recent Activity</span>
                 </div>
-                <div className="p-3 scroller" style={{ maxHeight: '300px' }}>
+                <div className="p-4 overflow-y-auto" style={{ maxHeight: '300px' }}>
                   {transactions?.slice(0, 8).map(t => (
-                    <div key={t._id} className="d-flex align-items-center gap-3 mb-3 pb-2 border-bottom last-no-border">
-                      <div className={`p-2 rounded-circle ${t.delta > 0 ? 'bg-emerald-soft' : 'bg-red-soft'}`}>
+                    <div key={t._id} className="flex items-center gap-3 mb-3 pb-2.5 border-b border-slate-100 last:border-0 last:mb-0 last:pb-0">
+                      <div className={`p-2 rounded-full shrink-0 ${t.delta > 0 ? 'bg-emerald-soft' : 'bg-red-soft'}`}>
                         <ArrowUpRight size={14} style={{ transform: t.delta > 0 ? 'none' : 'rotate(90deg)' }} />
                       </div>
-                      <div className="flex-grow-1">
-                        <div className="fw-bold small">{t.ingredient?.name || 'Unknown'}</div>
-                        <div className="tiny-text text-muted">{t.reason} • {new Date(t.createdAt).toLocaleDateString()}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-xs text-slate-800 truncate">{t.ingredient?.name || 'Unknown'}</div>
+                        <div className="text-[11px] text-slate-400 truncate">{t.reason} • {new Date(t.createdAt).toLocaleDateString()}</div>
                       </div>
-                      <div className={`fw-bold ${t.delta > 0 ? 'text-success' : 'text-danger'}`}>
+                      <div className={`font-bold text-xs shrink-0 ${t.delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {t.delta > 0 ? '+' : ''}{t.delta}
                       </div>
                     </div>
                   ))}
+                  {(!transactions || transactions.length === 0) && (
+                    <div className="text-center py-6 text-slate-400 text-sm">No stock movements recorded yet.</div>
+                  )}
                 </div>
               </div>
             </div>
@@ -374,22 +445,38 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
           <div className="search-filter-bar mb-3">
             <div className="search-input-wrapper">
               <i><Search size={16} /></i>
-              <input 
-                type="text" 
-                className="search-input" 
-                placeholder="Search ingredients..." 
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search ingredients..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="d-flex gap-2">
-              <select className="form-select form-select-sm" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-                <option value="all">All Inventory</option>
-                <option value="low">Low Stock</option>
-                <option value="out">Out of Stock</option>
-              </select>
-              <button className="btn btn-primary btn-sm px-3" onClick={openAddIngredient}>
-                <Plus size={16} className="me-2" /> Add Ingredient
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="inv-filter-pills">
+                {[
+                  { key: 'all', label: `All (${stats.total})` },
+                  { key: 'healthy', label: `Healthy (${stats.healthy})` },
+                  { key: 'low', label: `Low (${stats.lowStock})` },
+                  { key: 'out', label: `Out (${stats.outOfStock})` }
+                ].map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`inv-filter-pill ${filterType === item.key ? 'active' : ''}`}
+                    onClick={() => setFilterType(item.key)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
+                onClick={openAddIngredient}
+              >
+                <Plus size={14} /> Add Ingredient
               </button>
             </div>
           </div>
@@ -427,7 +514,7 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
                     <td className="text-muted tiny-text">{ing.sku || ing._id.slice(-6)}</td>
                     <td className="text-end">
                       <div className="d-flex justify-content-end gap-2 text-primary">
-                         <button className="btn btn-primary btn-sm px-3 py-1 fw-bold tiny-text" onClick={() => restock(ing._id)}>Restock</button>
+                         <button type="button" className="btn btn-primary btn-sm px-3 py-1 fw-bold tiny-text" onClick={() => openRestockModal(ing)}>Restock</button>
                          <button className="btn-icon" onClick={() => openEditIngredient(ing)}><Edit2 size={14}/></button>
                          <button className="btn-icon delete" onClick={() => handleDeleteIngredient(ing._id)}><Trash2 size={14}/></button>
                       </div>
@@ -453,46 +540,55 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
               </div>
             </div>
 
-            <div className="row g-3 align-items-end mb-4">
-              <div className="col-md-4">
-                <label className="form-label">Unit Name</label>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end mb-4">
+              <div className="md:col-span-4">
+                <label className="block text-xs font-bold text-slate-600 mb-1">Unit Name</label>
                 <input
-                  className="form-control"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500"
                   placeholder="kg"
                   value={unitForm.name}
                   onChange={(e) => setUnitForm({ ...unitForm, name: e.target.value })}
                 />
               </div>
-              <div className="col-md-4">
-                <label className="form-label">Label</label>
+              <div className="md:col-span-4">
+                <label className="block text-xs font-bold text-slate-600 mb-1">Label</label>
                 <input
-                  className="form-control"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500"
                   placeholder="Kilogram"
                   value={unitForm.label}
                   onChange={(e) => setUnitForm({ ...unitForm, label: e.target.value })}
                 />
               </div>
-              <div className="col-md-2">
-                <label className="form-label">Symbol</label>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-slate-600 mb-1">Symbol</label>
                 <input
-                  className="form-control"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500"
                   placeholder="kg"
                   value={unitForm.symbol}
                   onChange={(e) => setUnitForm({ ...unitForm, symbol: e.target.value })}
                 />
               </div>
-              <div className="col-md-2 d-flex gap-2">
-                <button className="btn btn-outline-secondary w-100" onClick={resetUnitForm}>
+              <div className="md:col-span-2 flex gap-2">
+                <button
+                  type="button"
+                  className="flex-1 h-10 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50"
+                  onClick={() => { resetUnitForm(); setUnitError(''); }}
+                >
                   Reset
                 </button>
-                <button className="btn btn-primary w-100" onClick={handleSaveUnit}>
+                <button
+                  type="button"
+                  className="flex-1 h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold"
+                  onClick={handleSaveUnit}
+                >
                   {editingUnit ? 'Update' : 'Save'}
                 </button>
               </div>
             </div>
+            {unitError && <div className="text-rose-600 text-xs font-semibold mb-3">{unitError}</div>}
 
-            <div className="table-responsive">
-              <table className="table inventory-table">
+            <div className="table-glass overflow-x-auto">
+              <table>
                 <thead>
                   <tr>
                     <th>Unit</th>
@@ -533,7 +629,7 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
 
       {view === 'recipes' && (
         <div className="animate-in">
-          <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="search-filter-bar mb-3">
              <div className="search-input-wrapper" style={{ width: 'min(100%, 300px)' }}>
                 <i><Search size={16} /></i>
                 <input 
@@ -544,8 +640,12 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <button className="btn btn-primary btn-sm" onClick={openAddRecipe}>
-                <Plus size={16} className="me-2" /> Add Recipe
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
+                onClick={openAddRecipe}
+              >
+                <Plus size={14} /> Add Recipe
               </button>
           </div>
 
@@ -595,10 +695,37 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
       {view === 'transactions' && (
         <div className="animate-in">
           <div className="table-glass">
-            <div className="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
-              <span className="fw-bold small">Audit Log (Most Recent)</span>
-              <div className="d-flex gap-2">
-                 <input type="date" className="form-control form-control-sm border-0 bg-white" />
+            <div className="inv-panel-head flex-wrap gap-2">
+              <span className="fw-bold small">Audit Log ({filteredTransactions.length})</span>
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <div className="inv-filter-pills">
+                  {[
+                    { key: 'all', label: 'All' },
+                    { key: 'in', label: 'Restock (+)' },
+                    { key: 'out', label: 'Used (-)' }
+                  ].map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`inv-filter-pill ${logType === item.key ? 'active' : ''}`}
+                      onClick={() => setLogType(item.key)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  style={{ width: 'auto' }}
+                  value={logDate}
+                  onChange={(e) => setLogDate(e.target.value)}
+                />
+                {logDate && (
+                  <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setLogDate('')}>
+                    Clear
+                  </button>
+                )}
               </div>
             </div>
             <table>
@@ -613,13 +740,13 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
                 </tr>
               </thead>
               <tbody>
-                {transactions?.map(t => (
+                {filteredTransactions.map(t => (
                   <tr key={t._id}>
                     <td className="fw-bold">{t.ingredient?.name}</td>
                     <td className={t.delta > 0 ? 'text-success fw-bold' : 'text-danger fw-bold'}>
                       {t.delta > 0 ? '+' : ''}{t.delta} {t.ingredient?.unit}
                     </td>
-                    <td>{ingredients.find(i => i._id === (t.ingredient?._id || t.ingredient))?.currentStock || '-'}</td>
+                    <td>{ingredients.find(i => i._id === (t.ingredient?._id || t.ingredient))?.currentStock ?? '-'}</td>
                     <td>
                       <div className="tiny-text">{t.reason}</div>
                       {t.referenceOrder && <div className="text-muted" style={{ fontSize: '10px' }}>Ref: #{t.referenceOrder._id.slice(-6)}</div>}
@@ -633,6 +760,11 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
                     </td>
                   </tr>
                 ))}
+                {filteredTransactions.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="text-center py-5 text-muted">No stock history records match your filter.</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -659,6 +791,79 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
         onSave={handleSaveRecipe}
         initialData={editingRecipe}
       />
+
+      {restockTarget && (
+        <div className="modal-overlay" onClick={() => setRestockTarget(null)}>
+          <div className="modal-panel" style={{ width: 'min(420px, 100%)' }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start gap-3 mb-4">
+              <div>
+                <h5 className="font-bold text-lg text-slate-900 m-0">Restock {restockTarget.name}</h5>
+                <div className="text-slate-500 text-xs mt-1">
+                  Current: <strong>{restockTarget.currentStock} {restockTarget.unit}</strong> • Reorder at {restockTarget.reorderLevel} {restockTarget.unit}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                onClick={() => setRestockTarget(null)}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="mb-3">
+              <label className="block text-xs font-bold text-slate-600 mb-1.5">Add Quantity ({restockTarget.unit})</label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                autoFocus
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-orange-500"
+                placeholder={`Enter amount in ${restockTarget.unit}`}
+                value={restockAmount}
+                onChange={(e) => {
+                  setRestockAmount(e.target.value);
+                  if (restockError) setRestockError('');
+                }}
+              />
+            </div>
+
+            <div className="inv-quick-chips mb-3">
+              {[5, 10, 25, 50].map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  className="inv-quick-chip"
+                  onClick={() => setRestockAmount(String((Number(restockAmount) || 0) + val))}
+                >
+                  +{val} {restockTarget.unit}
+                </button>
+              ))}
+            </div>
+
+            {restockError && <div className="text-rose-600 text-xs font-semibold mb-3">{restockError}</div>}
+
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                type="button"
+                className="px-4 h-10 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50"
+                onClick={() => setRestockTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="px-4 h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold disabled:opacity-50"
+                onClick={submitRestock}
+                disabled={restocking}
+              >
+                {restocking ? 'Updating...' : 'Confirm Restock'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

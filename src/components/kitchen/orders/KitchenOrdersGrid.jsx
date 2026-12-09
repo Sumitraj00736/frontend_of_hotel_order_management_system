@@ -5,23 +5,35 @@
  * All styling via Tailwind CSS (no custom CSS imports).
  */
 import React from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, CheckCircle2 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import KitchenOrderCard from './KitchenOrderCard.jsx';
 
-const EmptyState = () => (
+const EmptyState = ({ mode }) => (
   <div className="flex flex-col items-center justify-center py-24 text-center">
-    <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mb-4">
-      <ShoppingBag size={28} className="text-orange-300" />
+    <div
+      className={`w-16 h-16 rounded-2xl border flex items-center justify-center mb-4 ${
+        mode === 'paid'
+          ? 'bg-emerald-50 border-emerald-100 text-emerald-400'
+          : 'bg-orange-50 border-orange-100 text-orange-300'
+      }`}
+    >
+      {mode === 'paid' ? <CheckCircle2 size={28} /> : <ShoppingBag size={28} />}
     </div>
-    <h3 className="text-[15px] font-bold text-slate-600">No orders right now</h3>
-    <p className="text-[13px] text-slate-400 mt-1">New orders will appear here automatically</p>
+    <h3 className="text-[15px] font-bold text-slate-600">
+      {mode === 'paid' ? 'No paid orders yet' : 'No active orders right now'}
+    </h3>
+    <p className="text-[13px] text-slate-400 mt-1">
+      {mode === 'paid'
+        ? 'Paid orders will move here automatically once settled'
+        : 'New orders will appear here automatically'}
+    </p>
   </div>
 );
 
-const KitchenOrdersGrid = ({ orders, onUpdateStatus }) => {
+const KitchenOrdersGrid = ({ orders, mode = 'active', onUpdateStatus, onUpdateItemStatus }) => {
   if (!orders || orders.length === 0) {
-    return <EmptyState />;
+    return <EmptyState mode={mode} />;
   }
 
   return (
@@ -32,6 +44,7 @@ const KitchenOrdersGrid = ({ orders, onUpdateStatus }) => {
             key={order._id}
             order={order}
             onUpdateStatus={onUpdateStatus}
+            onUpdateItemStatus={onUpdateItemStatus}
           />
         ))}
       </AnimatePresence>
