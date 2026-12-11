@@ -505,6 +505,7 @@ const WaiterApp = () => {
         { 
           menuItem: item._id, 
           name: item.name, 
+          imageUrl: item.imageUrl || '',
           price, 
           quantity: itemPayload.quantity || 1,
           variantId,
@@ -605,6 +606,7 @@ const WaiterApp = () => {
     const mapped = order.items.map((item) => ({
       menuItem: item.menuItem?._id || item.menuItem,
       name: item.menuItem?.name || 'Item',
+      imageUrl: item.menuItem?.imageUrl || '',
       price: item.priceAtOrderTime,
       quantity: item.quantity
     }));
@@ -711,6 +713,7 @@ const WaiterApp = () => {
                 {can('orders:view') ? (
                   <WaiterCart
                     cart={cart}
+                    menuItems={menus}
                     cartTotal={cartTotal}
                     onUpdateQty={updateQty}
                     onPlaceOrder={handleInitCheckout}
@@ -848,6 +851,7 @@ const WaiterApp = () => {
 
         {activeSection === 'dashboard' && can('dashboard:view') && (
           <WaiterPOSDashboard
+            menus={menus}
             canViewMenu={can('menu:view')}
             canViewOrders={can('orders:view')}
             canViewCustomers={can('customers:view')}
@@ -952,6 +956,7 @@ const WaiterApp = () => {
               <div className="mobile-drawer-handle" onClick={() => setMobileCartOpen(false)} />
               <WaiterCart
                 cart={cart}
+                menuItems={menus}
                 cartTotal={cartTotal}
                 onUpdateQty={updateQty}
                 onPlaceOrder={handleInitCheckout}

@@ -6,6 +6,7 @@ import MobileChoiceDropdown from '../MobileChoiceDropdown.jsx';
 import '../../../common/css/waiter/dashboard/waiterposdashboard.css';
 
 const WaiterPOSDashboard = ({
+  menus = [],
   canViewMenu,
   canViewOrders,
   canViewCustomers,
@@ -131,6 +132,7 @@ const WaiterPOSDashboard = ({
         {canViewOrders ? (
           <WaiterCart
             cart={cart}
+            menuItems={menus}
             cartTotal={cartTotal}
             onUpdateQty={updateQty}
             onPlaceOrder={handleInitCheckout}

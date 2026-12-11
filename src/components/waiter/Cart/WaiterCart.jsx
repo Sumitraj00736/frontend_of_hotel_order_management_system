@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Minus, Plus, Trash2, Users, ReceiptText, Flame, MessageSquare, ClipboardList, UtensilsCrossed, ShoppingBag, X, MapPin, ChevronDown, CircleCheck } from 'lucide-react';
 import '../../../common/css/waiter/dashboard/waiterCart.css'; // Import the new CSS
 
 const WaiterCart = ({
   cart,
+  menuItems = [],
   cartTotal,
   onUpdateQty,
   onPlaceOrder,
@@ -24,6 +25,7 @@ const WaiterCart = ({
   onOrderTypeChange,
   onClose
 }) => {
+  const menuItemsById = useMemo(() => new Map(menuItems.map((menu) => [String(menu._id), menu])), [menuItems]);
   const spiceOptions = [
     { value: 'mild', label: 'Mild' },
     { value: 'medium', label: 'Med' },
@@ -134,31 +136,43 @@ const WaiterCart = ({
               <span>Add items from the menu</span>
             </div>
           ) : (
-            cart.map((item) => (
-              <div key={`${item.menuItem}-${item.variantId || 'base'}`} className="cart-item-card">
-                <div className="item-details">
-                  <span className="item-name">{item.name}</span>
-                  {item.variantName && <span className="item-variant">{item.variantName}</span>}
-                  <span className="item-price">NPR {item.price}</span>
+            cart.map((item) => {
+              const menuItemId = item.menuItem?._id || item.menuItem;
+              const menuItem = typeof item.menuItem === 'object'
+                ? item.menuItem
+                : menuItemsById.get(String(menuItemId));
+              const imageUrl = item.imageUrl || menuItem?.imageUrl;
+
+              return (
+                <div key={`${menuItemId}-${item.variantId || 'base'}`} className="cart-item-card">
+                  <span className="cart-item-thumb">
+                    {imageUrl && <img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; event.currentTarget.nextElementSibling.hidden = false; }} />}
+                    <span className="cart-item-thumb-fallback" hidden={Boolean(imageUrl)}><UtensilsCrossed size={17} /></span>
+                  </span>
+                  <div className="item-details">
+                    <span className="item-name">{item.name || menuItem?.name || 'Item'}</span>
+                    {item.variantName && <span className="item-variant">{item.variantName}</span>}
+                    <span className="item-price">NPR {item.price}</span>
+                  </div>
+
+                  <div className="item-controls">
+                    <button
+                      className="qty-btn minus"
+                      onClick={() => onUpdateQty(menuItemId, item.quantity - 1, item.variantId)}
+                    >
+                      {item.quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
+                    </button>
+                    <span className="qty-number">{item.quantity}</span>
+                    <button
+                      className="qty-btn plus"
+                      onClick={() => onUpdateQty(menuItemId, item.quantity + 1, item.variantId)}
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
                 </div>
-                
-                <div className="item-controls">
-                  <button
-                    className="qty-btn minus"
-                    onClick={() => onUpdateQty(item.menuItem, item.quantity - 1, item.variantId)}
-                  >
-                    {item.quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
-                  </button>
-                  <span className="qty-number">{item.quantity}</span>
-                  <button
-                    className="qty-btn plus"
-                    onClick={() => onUpdateQty(item.menuItem, item.quantity + 1, item.variantId)}
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
