@@ -1,5 +1,5 @@
 import React from 'react';
-import { Minus, Plus, Trash2, Users, ReceiptText, Flame, MessageSquare, ClipboardList, UtensilsCrossed, ShoppingBag, X } from 'lucide-react';
+import { Minus, Plus, Trash2, Users, ReceiptText, Flame, MessageSquare, ClipboardList, UtensilsCrossed, ShoppingBag, X, MapPin, ChevronDown, CircleCheck } from 'lucide-react';
 import '../../../common/css/waiter/dashboard/waiterCart.css'; // Import the new CSS
 
 const WaiterCart = ({
@@ -30,6 +30,7 @@ const WaiterCart = ({
     { value: 'spicy', label: 'Hot' },
     { value: 'extra_spicy', label: 'Extra' }
   ];
+  const selectedTableDetails = tables.find((table) => table._id === selectedTable);
 
   return (
     <div className="pos-cart-container">
@@ -71,24 +72,38 @@ const WaiterCart = ({
       <div className="pos-cart-body">
         <div className="selection-grid">
           {orderType === 'dine_in' && (
-            <div className="form-group">
-              <label><Users size={14} /> Table</label>
-              <select
-                className="pos-input"
-                value={selectedTable || ''}
-                onChange={(e) => onSelectTable?.(e.target.value)}
-              >
-                <option value="" disabled>Select Table</option>
-                {tables.map((table) => (
-                  <option
-                    key={table._id}
-                    value={table._id}
-                    disabled={table.status === 'occupied' && table._id !== selectedTable}
-                  >
-                    Table {table.tableNumber} {table.status === 'occupied' ? '(Occupied)' : ''}
-                  </option>
-                ))}
-              </select>
+            <div className="form-group table-select-group">
+              <label htmlFor="waiter-table-select"><MapPin size={14} /> Select table</label>
+              <div className={`table-select-control ${selectedTable ? 'has-selection' : ''}`}>
+                <span className="table-select-icon"><Users size={16} /></span>
+                <select
+                  id="waiter-table-select"
+                  className="pos-input table-select-input"
+                  value={selectedTable || ''}
+                  onChange={(e) => onSelectTable?.(e.target.value)}
+                  required
+                  aria-label="Select a dine-in table"
+                >
+                  <option value="" disabled>Select an available table</option>
+                  {tables.map((table) => (
+                    <option
+                      key={table._id}
+                      value={table._id}
+                      disabled={table.status === 'occupied' && table._id !== selectedTable}
+                    >
+                      Table {table.tableNumber} · {table.status === 'occupied' ? 'Occupied' : 'Available'}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={15} className="table-select-chevron" aria-hidden="true" />
+              </div>
+              <div className={`table-selection-hint ${selectedTableDetails ? 'selected' : ''}`} aria-live="polite">
+                {selectedTableDetails ? (
+                  <><CircleCheck size={13} /><span>Table {selectedTableDetails.tableNumber} selected</span><span className="table-hint-status">{selectedTableDetails.status || 'Available'}</span></>
+                ) : (
+                  <><span className="table-hint-dot" /><span>Choose a table to start this dine-in order</span></>
+                )}
+              </div>
             </div>
           )}
 

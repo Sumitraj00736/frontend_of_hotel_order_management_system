@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LayoutGrid, Search, Star, Plus, X, List, Grid2X2 } from 'lucide-react';
+import MobileChoiceDropdown from '../../../waiter/MobileChoiceDropdown.jsx';
 import './MenuSection.css';
 
 
@@ -36,6 +37,19 @@ const MenuSection = ({
                 </div>
               </div>
               <div className="header-actions">
+                {allowViewToggle && (
+                  <MobileChoiceDropdown
+                    className="mobile-category-picker"
+                    label="Dish category"
+                    value={addCategory}
+                    options={[
+                      { value: 'recommended', label: 'Recommended', icon: <Star size={14} /> },
+                      { value: 'all', label: 'All dishes', icon: <LayoutGrid size={14} /> },
+                      ...menuCategories.map((category) => ({ value: category, label: category }))
+                    ]}
+                    onChange={(category) => onCategoryChange({ category })}
+                  />
+                )}
                 <button
                   className="mobile-search-trigger"
                   onClick={() => setIsSearchExpanded(true)}

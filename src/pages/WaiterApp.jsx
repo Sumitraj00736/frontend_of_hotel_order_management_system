@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
- import { CheckCircle, ShoppingCart, Search, Home, UtensilsCrossed, ShoppingBag, Bike } from 'lucide-react';
+import { CheckCircle, ShoppingCart, Search, Home, UtensilsCrossed, ShoppingBag, Bike, ArrowRight, ChefHat, ClipboardList, MapPin, ReceiptText } from 'lucide-react';
 import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
@@ -47,7 +47,8 @@ const WaiterApp = () => {
   const [promotions, setPromotions] = useState([]);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [showCheckout, setShowCheckout] = useState(false);
-  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [checkoutOrderData, setCheckoutOrderData] = useState(null);
@@ -541,6 +542,8 @@ const WaiterApp = () => {
   };
 
   const placeOrder = async () => {
+    if (isPlacingOrder) return;
+    setIsPlacingOrder(true);
     const payload = {
       table: orderType === 'dine_in' ? selectedTable : undefined,
       items: cart.map((c) => ({
@@ -555,31 +558,45 @@ const WaiterApp = () => {
       orderType: orderType
     };
 
+    let savedOrder = null;
     try {
       if (editingOrderId) {
-        await api.put(`/api/orders/${editingOrderId}`, payload);
+        const response = await api.put(`/api/orders/${editingOrderId}`, payload);
+        savedOrder = response.data?.order || response.data;
       } else {
-        await api.post('/api/orders', payload);
+        const response = await api.post('/api/orders', payload);
+        savedOrder = response.data?.order || response.data;
       }
     } catch (error) {
       alert(error.response?.data?.message || error.response?.data?.error || 'Failed to place order');
+      setIsPlacingOrder(false);
       return;
     }
 
+    setIsPlacingOrder(false);
     setShowCheckout(false);
-    setOrderSuccess(true);
+    setOrderSuccess({
+      action: editingOrderId ? 'updated' : 'placed',
+      orderType,
+      location: orderType === 'dine_in'
+        ? `Table ${tables.find((table) => table._id === selectedTable)?.tableNumber || ''}`.trim()
+        : selectedCustomer || `${orderType.charAt(0).toUpperCase() + orderType.slice(1).replace('_', ' ')} order`,
+      itemCount: cart.reduce((count, item) => count + item.quantity, 0),
+      total: cartTotal,
+      reference: savedOrder?.kotNumber || savedOrder?.orderNumber || savedOrder?.kot?.kotNumber || ''
+    });
+  };
 
-    setTimeout(() => {
-      setOrderSuccess(false);
-      setCart([]);
-      setSelectedTable(null);
-      setSelectedCustomer('');
-      setEditingOrderId(null);
-      setSpiceLevel('medium');
-      setInstructions('');
-      loadData();
-      setShowEditModal(false);
-    }, 2000);
+  const dismissOrderSuccess = () => {
+    setOrderSuccess(null);
+    setCart([]);
+    setSelectedTable(null);
+    setSelectedCustomer('');
+    setEditingOrderId(null);
+    setSpiceLevel('medium');
+    setInstructions('');
+    loadData();
+    setShowEditModal(false);
   };
 
   const loadOrderToEdit = (order) => {
@@ -714,38 +731,66 @@ const WaiterApp = () => {
                 ) : <div />}
               </div>
             </div>
-          </div>
+            </div>
         </div>
       )}
 
       {showCheckout && (
-        <div className="checkout-modal-overlay">
-          <div className="checkout-modal-box">
-            <h4>Confirm Order Details</h4>
-            <div className="checkout-summary">
-              <p><strong>Table:</strong> {tables.find(t => t._id === selectedTable)?.tableNumber || '-'}</p>
-              <p><strong>Items:</strong> {cart.length}</p>
-              <p><strong>Total:</strong> NPR {cartTotal.toFixed(2)}</p>
+        <div className="checkout-modal-overlay waiter-order-review-overlay">
+          <section className="checkout-modal-box waiter-order-review-box" role="dialog" aria-modal="true" aria-labelledby="waiter-order-review-title">
+            <header className="waiter-order-review-header">
+              <div className="waiter-order-review-icon"><ClipboardList size={20} /></div>
+              <div className="waiter-order-review-heading">
+                <span>Final review</span>
+                <h4 id="waiter-order-review-title">Confirm order details</h4>
+                <p>Check the order before sending it to the kitchen.</p>
+              </div>
+              <button type="button" className="waiter-order-review-close" onClick={() => setShowCheckout(false)} aria-label="Back to order">
+                <span aria-hidden="true">×</span>
+              </button>
+            </header>
+
+            <div className="waiter-order-review-summary">
+              <div className="waiter-order-review-stat">
+                <span className="waiter-order-review-stat-icon"><MapPin size={15} /></span>
+                <span className="waiter-order-review-stat-copy"><small>{orderType === 'dine_in' ? 'Table' : 'Order type'}</small><strong>{orderType === 'dine_in' ? tables.find(t => t._id === selectedTable)?.tableNumber || '—' : orderType.replace('_', ' ')}</strong></span>
+              </div>
+              <div className="waiter-order-review-stat">
+                <span className="waiter-order-review-stat-icon"><ShoppingBag size={15} /></span>
+                <span className="waiter-order-review-stat-copy"><small>Items</small><strong>{cart.reduce((count, item) => count + item.quantity, 0)} {cart.reduce((count, item) => count + item.quantity, 0) === 1 ? 'item' : 'items'}</strong></span>
+              </div>
+              <div className="waiter-order-review-stat waiter-order-review-total">
+                <span className="waiter-order-review-stat-icon"><ReceiptText size={15} /></span>
+                <span className="waiter-order-review-stat-copy"><small>Total</small><strong>NPR {cartTotal.toFixed(2)}</strong></span>
+              </div>
+            </div>
+
+            <div className="waiter-order-review-items-heading">
+              <span>Order items</span><span>{cart.length} {cart.length === 1 ? 'dish' : 'dishes'}</span>
             </div>
             <div className="checkout-items-preview">
-              {cart.map(c => (
-                <div key={c.menuItem} className="checkout-preview-item">
-                  <span>{c.name} x{c.quantity}</span>
-                  <span>NPR {c.price * c.quantity}</span>
+              {cart.map((c, index) => (
+                <div key={`${c.menuItem}-${c.variantId || 'base'}-${index}`} className="checkout-preview-item waiter-order-review-item">
+                  <span className="waiter-order-review-item-name"><span className="waiter-order-review-qty">{c.quantity}×</span><span>{c.name}</span></span>
+                  <strong>NPR {(c.price * c.quantity).toFixed(2)}</strong>
                 </div>
               ))}
             </div>
             <div className="checkout-modal-actions">
-              <button className="btn btn-outline-secondary" onClick={() => setShowCheckout(false)}>Cancel</button>
-              <button className="pos-btn-submit" onClick={placeOrder}>Confirm & Place Order</button>
+              <button type="button" className="waiter-order-review-cancel" onClick={() => setShowCheckout(false)} disabled={isPlacingOrder}>Back to order</button>
+              <button type="button" className="pos-btn-submit waiter-order-review-submit" onClick={placeOrder} disabled={isPlacingOrder} aria-busy={isPlacingOrder}>
+                {isPlacingOrder ? 'Placing order…' : editingOrderId ? 'Confirm changes' : 'Confirm & place order'}
+                {!isPlacingOrder && <ArrowRight size={16} />}
+              </button>
             </div>
-          </div>
+          </section>
         </div>
       )}
 
       {checkoutOrderData && (
         <WaiterCheckoutModal
           order={checkoutOrderData}
+          menus={menus}
           onClose={() => setCheckoutOrderData(null)}
           onConfirm={confirmCheckoutOrder}
           onPrint={generateBill}
@@ -754,11 +799,27 @@ const WaiterApp = () => {
       )}
 
       {orderSuccess && (
-        <div className="checkout-modal-overlay">
-          <div className="success-animation-box">
-            <CheckCircle size={80} color="#10b981" className="success-pop-icon" />
-            <h3>Order Placed!</h3>
-          </div>
+        <div className="checkout-modal-overlay waiter-order-success-overlay">
+          <section className="success-animation-box waiter-order-success-box" role="dialog" aria-modal="true" aria-labelledby="waiter-order-success-title">
+            <div className="waiter-success-mark"><CheckCircle size={31} className="success-pop-icon" /></div>
+            <span className="waiter-success-eyebrow">{orderSuccess.action === 'updated' ? 'Order updated' : 'Order confirmed'}</span>
+            <h3 id="waiter-order-success-title">{orderSuccess.action === 'updated' ? 'Changes saved' : 'Order placed successfully'}</h3>
+            <p className="waiter-success-description">
+              {orderSuccess.action === 'updated'
+                ? 'The order details have been updated.'
+                : 'Your order is now in the system and ready for the next step.'}
+            </p>
+            <div className="waiter-success-details">
+              <div><span>Order for</span><strong>{orderSuccess.location}</strong></div>
+              <div><span>Items</span><strong>{orderSuccess.itemCount} {orderSuccess.itemCount === 1 ? 'item' : 'items'}</strong></div>
+              <div><span>Total</span><strong>NPR {orderSuccess.total.toFixed(2)}</strong></div>
+              {orderSuccess.reference && <div><span>Reference</span><strong>{orderSuccess.reference}</strong></div>}
+            </div>
+            <div className="waiter-success-next-step"><ChefHat size={17} /><span>Kitchen staff can now see this order.</span></div>
+            <button type="button" className="waiter-success-continue" onClick={dismissOrderSuccess}>
+              Continue <ArrowRight size={17} />
+            </button>
+          </section>
         </div>
       )}
 
@@ -871,10 +932,21 @@ const WaiterApp = () => {
 
         {showFloatingCart && can('orders:view') && (
           <div className="waiter-mobile-cart-shell">
-            <div className="mobile-fab-cart" onClick={() => setMobileCartOpen(true)}>
-              <ShoppingCart size={24} />
-              {cart.length > 0 && <span className="badge">{cart.length}</span>}
-            </div>
+            {cart.length > 0 && (
+              <button
+                type="button"
+                className="mobile-fab-cart"
+                onClick={() => setMobileCartOpen(true)}
+                aria-label={`View cart, ${cart.reduce((count, item) => count + item.quantity, 0)} items, NPR ${cartTotal.toFixed(2)}`}
+              >
+                <span className="mobile-cart-summary-icon"><ShoppingCart size={19} /></span>
+                <span className="mobile-cart-summary-copy">
+                  <strong>{cart.reduce((count, item) => count + item.quantity, 0)} {cart.reduce((count, item) => count + item.quantity, 0) === 1 ? 'item' : 'items'} in cart</strong>
+                  <span>NPR {cartTotal.toFixed(2)}</span>
+                </span>
+                <span className="mobile-cart-summary-action">View cart <ArrowRight size={17} /></span>
+              </button>
+            )}
             {mobileCartOpen && <div className="cart-mobile-backdrop" onClick={() => setMobileCartOpen(false)} />}
             <div className={`pos-cart-section h-100 overflow-hidden ${mobileCartOpen ? 'mobile-open' : ''}`}>
               <div className="mobile-drawer-handle" onClick={() => setMobileCartOpen(false)} />

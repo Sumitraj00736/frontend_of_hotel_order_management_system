@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Printer, X, CreditCard } from 'lucide-react';
+import { Printer, X, CreditCard, UtensilsCrossed } from 'lucide-react';
 import { escapeHtml } from '../../../utils/security/escapeHtml.js';
 import OrderPaymentPanel from '../../admin/orders/checkout/OrderPaymentPanel.jsx';
 import OrderSummaryPanel from '../../admin/orders/checkout/OrderSummaryPanel.jsx';
 import OrderInvoicePanel from '../../admin/orders/checkout/OrderInvoicePanel.jsx';
 
-const WaiterCheckoutModal = ({ order, onClose, onConfirm, onPrint, checkoutUser }) => {
+const WaiterCheckoutModal = ({ order, onClose, onConfirm, onPrint, checkoutUser, menus = [] }) => {
   const [paymentStatus, setPaymentStatus] = useState(order?.paymentStatus || 'paid');
   const [paymentMode, setPaymentMode] = useState(order?.paymentMethod || 'cash');
   const [discountType, setDiscountType] = useState(order?.discountType || 'amount');
@@ -16,6 +16,11 @@ const WaiterCheckoutModal = ({ order, onClose, onConfirm, onPrint, checkoutUser 
   const [paymentComplete, setPaymentComplete] = useState(order?.status === 'paid');
 
   const items = order?.items || [];
+  const menuItemsById = useMemo(() => new Map(menus.map((menu) => [String(menu._id), menu])), [menus]);
+  const getMenuItem = (item) => {
+    const populatedMenuItem = item.menuItem && typeof item.menuItem === 'object' ? item.menuItem : null;
+    return populatedMenuItem || menuItemsById.get(String(item.menuItem || ''));
+  };
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + (item.isComplimentary ? 0 : (item.priceAtOrderTime || 0) * (item.quantity || 1)), 0),
     [items]
@@ -63,14 +68,26 @@ const WaiterCheckoutModal = ({ order, onClose, onConfirm, onPrint, checkoutUser 
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((item, idx) => (
-                    <tr key={item._id || idx}>
-                      <td>{item.menuItem?.name || item.name || 'Item'}</td>
-                      <td>{item.quantity || 0}</td>
-                      <td>Rs {(item.priceAtOrderTime || 0).toFixed(2)}</td>
-                      <td>Rs {((item.quantity || 0) * (item.priceAtOrderTime || 0)).toFixed(2)}</td>
-                    </tr>
-                  ))}
+                  {items.map((item, idx) => {
+                    const menuItem = getMenuItem(item);
+                    const imageUrl = menuItem?.imageUrl || item.imageUrl;
+                    return (
+                      <tr key={item._id || idx}>
+                        <td className="waiter-checkout-item-cell">
+                          <div className="waiter-checkout-item-content">
+                            <span className="waiter-checkout-item-thumb">
+                              {imageUrl && <img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; event.currentTarget.nextElementSibling.hidden = false; }} />}
+                              <span className="waiter-checkout-item-thumb-fallback" hidden={Boolean(imageUrl)}><UtensilsCrossed size={15} /></span>
+                            </span>
+                            <span>{menuItem?.name || item.menuItem?.name || item.name || 'Item'}</span>
+                          </div>
+                        </td>
+                        <td>{item.quantity || 0}</td>
+                        <td>Rs {(item.priceAtOrderTime || 0).toFixed(2)}</td>
+                        <td>Rs {((item.quantity || 0) * (item.priceAtOrderTime || 0)).toFixed(2)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

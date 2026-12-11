@@ -47,6 +47,10 @@
   text-transform: uppercase;
 }
 
+.mobile-category-picker {
+  display: none;
+}
+
 /* Mobile Search Overlay */
 .mobile-search-overlay {
   display: flex;

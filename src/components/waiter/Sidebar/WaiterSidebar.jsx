@@ -92,9 +92,9 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
               <button
                 key={id}
                 type="button"
-                className={`nav-item ${activeSection === id ? 'active' : ''}`}
+                className={`nav-item nav-item-${id} ${activeSection === id ? 'active' : ''}`}
                 aria-current={activeSection === id ? 'page' : undefined}
-                aria-label={id === 'notifications' && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : id}
+                aria-label={id === 'dashboard' ? 'Home' : id === 'notifications' && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : id}
                 onClick={() => onSelect?.(id)}
               >
                 <div className="icon-wrapper">

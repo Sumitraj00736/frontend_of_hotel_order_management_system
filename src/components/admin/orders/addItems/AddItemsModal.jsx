@@ -4,6 +4,7 @@ import { ShoppingCart, X, LayoutGrid } from 'lucide-react';
 import MenuSection from './MenuSection.jsx';
 import CartPanel from './CartPanel.jsx';
 import CustomizeDishModal from './CustomizeDishModal.jsx';
+import './AddItemsModal.css';
 
 const AddItemsModal = ({
   open,
@@ -117,7 +118,7 @@ const AddItemsModal = ({
             {/* Main content grid */}
             <div className="flex-1 flex overflow-hidden p-4 gap-4">
               {/* Menu Area */}
-              <div className="flex-1 min-w-0 h-full">
+            <div className="admin-add-items-menu flex-1 min-w-0 h-full">
                 <MenuSection
                   addSubMenu={addSubMenu}
                   menuSubMenus={menuSubMenus}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Search, X, Users, User, LayoutGrid } from 'lucide-react';
+import './AdminAddOrderModal.css';
 
 const AdminAddOrderModal = ({ 
   open, 
@@ -17,8 +18,6 @@ const AdminAddOrderModal = ({
   React.useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
-
-  if (!open) return null;
 
   const filteredItems = useMemo(() => {
     const q = search.toLowerCase();
@@ -39,6 +38,8 @@ const AdminAddOrderModal = ({
     }
   }, [activeTab, search, tables, customers, staff]);
 
+  if (!open) return null;
+
   const handleSelect = (item) => {
     onSelect({
       type: activeTab,
@@ -49,21 +50,21 @@ const AdminAddOrderModal = ({
   };
 
   return (
-    <div className="additem-overlay">
-      <div className="additem-card" style={{ maxWidth: '1000px', height: '80vh' }}>
-        <div className="p-4 border-bottom d-flex justify-content-between align-items-center bg-white sticky-top rounded-top-4">
+    <div className="additem-overlay admin-add-order-picker">
+      <div className="additem-card admin-add-order-picker__panel">
+        <div className="admin-add-order-picker__header">
           <div>
-            <h4 className="fw-800 m-0 text-dark" style={{ letterSpacing: '-0.02em' }}>
+            <h4 className="admin-add-order-picker__title">
               Add {type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
             </h4>
-            <div className="text-muted small fw-500">Select {activeTab === 'table' ? 'a table' : activeTab === 'customer' ? 'a customer' : 'staff member'} to proceed</div>
+            <div className="admin-add-order-picker__subtitle">Select {activeTab === 'table' ? 'a table' : activeTab === 'customer' ? 'a customer' : 'staff member'} to proceed</div>
           </div>
-          <button className="btn-close-custom bg-light border-0 rounded-circle p-2 px-3" onClick={onClose}><X size={20} /></button>
+          <button type="button" className="admin-add-order-picker__close" aria-label="Close table selection" onClick={onClose}><X size={20} /></button>
         </div>
 
-        <div className="p-4 bg-light flex-grow-1 overflow-auto">
-          <div className="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
-            <div className="d-flex p-1 bg-white rounded-3 shadow-sm" style={{ border: '1px solid #eee' }}>
+        <div className="admin-add-order-picker__body">
+          <div className="admin-add-order-picker__toolbar">
+            <div className="admin-add-order-picker__tabs" role="tablist" aria-label="Order target type">
               {[
                 { id: 'table', label: 'Table', icon: <LayoutGrid size={16} /> },
                 { id: 'customer', label: 'Customer', icon: <Users size={16} /> },
@@ -71,13 +72,11 @@ const AdminAddOrderModal = ({
               ].map(tab => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`btn btn-sm px-4 py-2 d-flex align-items-center gap-2 fw-700 rounded-2 transition-all ${
-                    activeTab === tab.id 
-                      ? 'text-white border-0 shadow-sm' 
-                      : 'btn-ghost text-muted border-0'
-                  }`}
-                  style={activeTab === tab.id ? { background: 'linear-gradient(135deg, #FFB87A 0%, #FC8019 100%)' } : {}}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`admin-add-order-picker__tab ${activeTab === tab.id ? 'active' : ''}`}
                 >
                   {tab.icon}
                   {tab.label}
@@ -85,54 +84,55 @@ const AdminAddOrderModal = ({
               ))}
             </div>
 
-            <div className="position-relative" style={{ minWidth: '300px' }}>
-              <Search className="position-absolute text-muted" size={18} style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+            <label className="admin-add-order-picker__search">
+              <Search size={17} aria-hidden="true" />
               <input
                 type="text"
-                className="form-control ps-5 py-2 rounded-3 border-0 shadow-sm"
+                aria-label={`Search ${activeTab}s`}
                 placeholder={`Search ${activeTab}...`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-            </div>
+              {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')}><X size={15} /></button>}
+            </label>
           </div>
 
-          <div className="mb-3">
-            <h6 className="fw-bold text-muted small text-uppercase mb-3">Uncategorized</h6>
-            <div className="row g-3">
+          <section className="admin-add-order-picker__results" aria-live="polite">
+            <div className="admin-add-order-picker__results-head">
+              <h6>{activeTab === 'table' ? 'Available tables' : activeTab === 'customer' ? 'Customers' : 'Staff members'}</h6>
+              <span>{filteredItems.length} {filteredItems.length === 1 ? 'option' : 'options'}</span>
+            </div>
+            <div className="admin-add-order-picker__grid">
               {filteredItems.map(item => (
-                <div key={item._id || item.id} className="col-md-4 col-lg-3">
-                  <div 
-                    className="card border-0 shadow-sm h-100 cursor-pointer hover-scale transition-all rounded-3"
+                <div key={item._id || item.id}>
+                  <button
+                    type="button"
+                    className={`admin-add-order-picker__option ${activeTab === 'table' && item.status === 'occupied' ? 'is-occupied' : ''}`}
                     onClick={() => handleSelect(item)}
-                    style={{ border: '1px solid transparent' }}
                   >
-                    <div className="card-body p-3 d-flex justify-content-between align-items-center">
-                      <div className="min-width-0">
-                        <div className="fw-800 text-dark text-truncate" style={{ fontSize: '0.9rem' }}>{item.name || (activeTab === 'table' ? `Table ${item.tableNumber}` : 'Unnamed')}</div>
-                        {activeTab !== 'table' && <div className="text-muted small fw-500 text-truncate">{item.phone || item.email || item.role}</div>}
-                      </div>
-                      {activeTab === 'table' && (
-                        <span className={`badge rounded-pill px-3 py-1 fw-700 text-uppercase`} style={{ 
-                          fontSize: '0.65rem',
-                          backgroundColor: item.status === 'occupied' ? '#fee2e2' : '#f0fdf4',
-                          color: item.status === 'occupied' ? '#fc8019' : '#10b981'
-                        }}>
-                          {item.status === 'occupied' ? 'Busy' : 'Free'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                    {activeTab === 'table' && <span className="admin-add-order-picker__table-icon"><LayoutGrid size={17} /></span>}
+                    <span className="admin-add-order-picker__option-copy">
+                      <strong>{item.name || (activeTab === 'table' ? `Table ${item.tableNumber}` : 'Unnamed')}</strong>
+                      {activeTab !== 'table' && <span>{item.phone || item.email || item.role || ' '}</span>}
+                    </span>
+                    {activeTab === 'table' && (
+                      <span className={`admin-add-order-picker__status ${item.status === 'occupied' ? 'busy' : 'free'}`}>
+                        <span />{item.status === 'occupied' ? 'Busy' : 'Free'}
+                      </span>
+                    )}
+                  </button>
                 </div>
               ))}
               {filteredItems.length === 0 && (
-                <div className="col-12 text-center py-5">
-                  <div className="text-muted mb-2">No {activeTab}s found matching "{search}"</div>
-                  <button className="btn btn-link btn-sm" onClick={() => setSearch('')}>Clear search</button>
+                <div className="admin-add-order-picker__empty">
+                  <span className="admin-add-order-picker__empty-icon"><Search size={19} /></span>
+                  <strong>No {activeTab}s found</strong>
+                  <span>{search ? `Nothing matches “${search}”.` : `There are no ${activeTab}s to show.`}</span>
+                  {search && <button type="button" onClick={() => setSearch('')}>Clear search</button>}
                 </div>
               )}
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>

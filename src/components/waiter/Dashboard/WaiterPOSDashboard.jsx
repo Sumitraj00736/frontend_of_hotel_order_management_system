@@ -2,6 +2,7 @@ import React from 'react';
 import { UtensilsCrossed, Bike, ShoppingBag, ShoppingCart } from 'lucide-react';
 import MenuSection from '../../../components/admin/orders/create/MenuSection.jsx';
 import WaiterCart from '../../../components/waiter/Cart/WaiterCart.jsx';
+import MobileChoiceDropdown from '../MobileChoiceDropdown.jsx';
 import '../../../common/css/waiter/dashboard/waiterposdashboard.css';
 
 const WaiterPOSDashboard = ({
@@ -39,7 +40,6 @@ const WaiterPOSDashboard = ({
   setSelectedCustomer,
   setMobileCartOpen
 }) => {
-  
   const orderTypes = [
     { id: 'dine_in', label: 'Dine-in', icon: <UtensilsCrossed size={16} /> },
     { id: 'delivery', label: 'Delivery', icon: <Bike size={16} /> },
@@ -59,7 +59,7 @@ const WaiterPOSDashboard = ({
           : 'Walk-in';
 
   return (
-    <div className="pos-dashboard-container">
+    <div className={`pos-dashboard-container ${cartItemCount > 0 ? 'has-cart-items' : ''}`}>
       {/* Main Menu Section */}
       <main className="pos-main-content">
         <header className="pos-top-bar">
@@ -85,6 +85,13 @@ const WaiterPOSDashboard = ({
               </button>
             ))}
           </div>
+          <MobileChoiceDropdown
+            className="mobile-order-type-picker"
+            label="Order type"
+            value={orderType}
+            options={orderTypes.map((type) => ({ value: type.id, label: type.label, icon: type.icon }))}
+            onChange={setOrderType}
+          />
           <div className="pos-cart-count" role="status" aria-live="polite" aria-atomic="true">
             <ShoppingCart size={15} />
             <span>{cartItemCount} {cartItemCount === 1 ? 'item' : 'items'}</span>

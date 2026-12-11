@@ -1,0 +1,307 @@
+.admin-add-order-picker.additem-overlay {
+  z-index: 2200;
+  padding: 24px;
+  background: rgba(20, 28, 42, 0.42);
+  backdrop-filter: blur(5px);
+}
+
+.admin-add-order-picker .admin-add-order-picker__panel {
+  display: flex;
+  width: min(1080px, 94vw);
+  max-width: 1080px !important;
+  height: min(760px, 88vh) !important;
+  max-height: 88vh;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e7ebf1;
+  border-radius: 22px;
+  background: #f8fafc;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+}
+
+.admin-add-order-picker__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 23px 28px;
+  border-bottom: 1px solid #edf0f4;
+  background: #fff;
+}
+
+.admin-add-order-picker__title {
+  margin: 0 0 4px;
+  color: #202b3d;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.admin-add-order-picker__subtitle { color: #778397; font-size: 0.88rem; }
+
+.admin-add-order-picker__close {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #e5eaf0;
+  border-radius: 13px;
+  background: #f8fafc;
+  color: #566276;
+  cursor: pointer;
+}
+
+.admin-add-order-picker__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  overflow: auto;
+  padding: 22px 28px 28px;
+}
+
+.admin-add-order-picker__toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-add-order-picker__tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e7ebf1;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-add-order-picker__tab {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #647187;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-add-order-picker__tab.active {
+  background: #fc8019;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(252, 128, 25, 0.2);
+}
+
+.admin-add-order-picker__search {
+  display: flex;
+  width: min(340px, 42%);
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #8792a3;
+  box-shadow: 0 2px 6px rgba(31, 48, 70, 0.035);
+}
+
+.admin-add-order-picker__search:focus-within {
+  border-color: #fc8019;
+  box-shadow: 0 0 0 3px rgba(252, 128, 25, 0.12);
+}
+
+.admin-add-order-picker__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #273247;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.admin-add-order-picker__search button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f4f8;
+  color: #69768a;
+  cursor: pointer;
+}
+
+.admin-add-order-picker__results { min-height: 0; }
+
+.admin-add-order-picker__results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.admin-add-order-picker__results-head h6 {
+  margin: 0;
+  color: #354258;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.admin-add-order-picker__results-head > span {
+  color: #8994a5;
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.admin-add-order-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 11px;
+}
+
+.admin-add-order-picker__option {
+  display: flex;
+  width: 100%;
+  min-height: 82px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e6ebf1;
+  border-radius: 15px;
+  background: #fff;
+  color: #263247;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(31, 48, 70, 0.035);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-add-order-picker__option:hover {
+  transform: translateY(-1px);
+  border-color: #f4bd8d;
+  box-shadow: 0 8px 17px rgba(31, 48, 70, 0.075);
+}
+
+.admin-add-order-picker__table-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #f8dfc9;
+  border-radius: 13px;
+  background: #fff5eb;
+  color: #e8741d;
+}
+
+.admin-add-order-picker__option-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-add-order-picker__option-copy strong {
+  overflow: hidden;
+  color: #283449;
+  font-size: 0.87rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-add-order-picker__option-copy > span {
+  overflow: hidden;
+  color: #8792a3;
+  font-size: 0.73rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-add-order-picker__status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-add-order-picker__status > span { width: 6px; height: 6px; border-radius: 50%; }
+.admin-add-order-picker__status.free { background: #eaf8f0; color: #19845b; }
+.admin-add-order-picker__status.free > span { background: #22a06b; }
+.admin-add-order-picker__status.busy { background: #fff1ed; color: #bd4e34; }
+.admin-add-order-picker__status.busy > span { background: #e56d50; }
+
+.admin-add-order-picker__option:focus-visible,
+.admin-add-order-picker__close:focus-visible,
+.admin-add-order-picker__tab:focus-visible,
+.admin-add-order-picker__search button:focus-visible,
+.admin-add-order-picker__empty button:focus-visible {
+  outline: 2px solid #a94300;
+  outline-offset: 2px;
+}
+
+.admin-add-order-picker__empty {
+  display: flex;
+  min-height: 220px;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #dce3ec;
+  border-radius: 16px;
+  background: #fff;
+  color: #8591a2;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.admin-add-order-picker__empty strong { color: #3b475b; font-size: 0.92rem; }
+.admin-add-order-picker__empty-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #f3f6f9; color: #8995a6; }
+.admin-add-order-picker__empty button { margin-top: 4px; border: 0; background: transparent; color: #c35a13; font: inherit; font-weight: 750; cursor: pointer; }
+
+@media (max-width: 700px) {
+  .admin-add-order-picker.additem-overlay { align-items: flex-end; padding: 0; }
+  .admin-add-order-picker .admin-add-order-picker__panel { width: 100%; height: min(88dvh, 760px) !important; max-height: 88dvh; border-radius: 22px 22px 0 0; }
+  .admin-add-order-picker__header { padding: 17px 18px; }
+  .admin-add-order-picker__body { gap: 16px; padding: 16px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .admin-add-order-picker__toolbar { align-items: stretch; flex-direction: column; }
+  .admin-add-order-picker__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-add-order-picker__tab { min-height: 42px; gap: 6px; padding: 0 8px; font-size: 0.76rem; }
+  .admin-add-order-picker__search { width: 100%; }
+  .admin-add-order-picker__grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 9px; }
+}
+
+@media (max-width: 420px) {
+  .admin-add-order-picker__grid { grid-template-columns: 1fr; }
+  .admin-add-order-picker__option { min-height: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-add-order-picker__option,
+  .admin-add-order-picker__tab { transition: none; }
+}

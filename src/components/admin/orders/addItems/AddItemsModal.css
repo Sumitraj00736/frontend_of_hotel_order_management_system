@@ -1,0 +1,135 @@
+.admin-add-items-menu {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.admin-add-items-menu .menu-section-container {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #e8edf2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-add-items-menu .menu-header {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 13px 16px 0;
+  box-shadow: none;
+}
+
+.admin-add-items-menu .header-top {
+  height: 38px;
+  margin-bottom: 4px;
+}
+
+.admin-add-items-menu .menu-title {
+  font-size: 16px;
+}
+
+.admin-add-items-menu .category-nav {
+  gap: 6px;
+  padding: 7px 0 10px;
+}
+
+.admin-add-items-menu .category-tab {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.admin-add-items-menu .menu-content {
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 16px;
+}
+
+.admin-add-items-menu .content-info {
+  margin-bottom: 10px;
+}
+
+.admin-add-items-menu .current-cat-label {
+  font-size: 14px;
+}
+
+.admin-add-items-menu .menu-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-add-items-menu .menu-card {
+  min-width: 0;
+  border: 1px solid #e8edf2;
+  border-radius: 13px;
+  box-shadow: 0 2px 8px rgba(31, 48, 70, 0.045);
+}
+
+.admin-add-items-menu .card-image-box {
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background: #f1f4f7;
+}
+
+.admin-add-items-menu .card-image-box > img,
+.admin-add-items-menu .card-image-box > .img-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  object-fit: cover;
+}
+
+.admin-add-items-menu .img-placeholder {
+  display: grid !important;
+  place-items: center;
+  background: linear-gradient(145deg, #f2f4f7, #e8edf2);
+  color: #8793a3;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.admin-add-items-menu .quick-add-btn {
+  right: 8px;
+  bottom: -11px;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+}
+
+.admin-add-items-menu .card-info {
+  min-height: 72px;
+  padding: 13px 9px 9px;
+}
+
+.admin-add-items-menu .item-title {
+  min-height: 30px;
+  margin-bottom: 3px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.admin-add-items-menu .price-amt {
+  font-size: 11px;
+}
+
+.admin-add-items-menu .custom-tag {
+  font-size: 9px;
+}
+
+@media (max-width: 900px) {
+  .admin-add-items-menu .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .admin-add-items-menu .card-image-box {
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+  }
+}
