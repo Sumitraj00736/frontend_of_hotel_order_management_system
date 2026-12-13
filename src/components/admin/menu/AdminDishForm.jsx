@@ -277,7 +277,7 @@ const AdminDishForm = ({ mode, dish, categories, submenus, addOns, onCancel, onS
                 const discount = Number(variant.discount) || 0;
                 const listed = Math.max(actualPrice - discount, 0);
                 return (
-                  <div key={`${index}-${variant.name}`} className="variant-card">
+                  <div key={index} className="variant-card">
                     <div className="variant-card-grid">
                       <div className="variant-drag">⋮⋮</div>
                       <button className="variant-delete" onClick={() => removeVariant(index)} type="button">🗑</button>
