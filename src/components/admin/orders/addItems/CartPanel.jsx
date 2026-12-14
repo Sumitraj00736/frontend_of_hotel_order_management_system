@@ -1,7 +1,9 @@
+
 import React, { useState } from 'react';
-import { 
-  User, Users, ReceiptText, Trash2, ChevronRight, 
-  Minus, Plus, ChevronDown, ShoppingCart 
+import {
+  User, Users, ReceiptText, Trash2, ChevronRight,
+  Minus, Plus, ChevronDown, ShoppingCart,
+  ClipboardList, Package, X, MessageSquare
 } from 'lucide-react';
 
 const CartPanel = ({
@@ -21,209 +23,364 @@ const CartPanel = ({
   confirmDisabled = false
 }) => {
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
-  
-  const selectedStaff = staffOptions?.find(s => s._id === assignedStaffId);
+
+  const selectedStaff = staffOptions?.find(
+    s => s._id === assignedStaffId
+  );
+
+  const isConfirmDisabled = confirmDisabled || items.length === 0;
+
+  const formatCurrency = (value) =>
+    `Rs ${Number(value || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
 
   return (
     <>
-      <aside className={`h-full flex flex-col ${isMobileCartOpen ? 'fixed inset-0 z-50 bg-white' : ''}`}>
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 flex flex-col h-full overflow-hidden">
-          
-          {/* Mobile Back Header */}
-          <div 
-            className="flex items-center gap-2 p-3 bg-gray-50 border-b border-gray-100 font-semibold cursor-pointer md:hidden"
-            onClick={() => setIsMobileCartOpen(false)}
-          >
-            <ChevronDown size={20} className="text-gray-600" /> 
-            <span className="text-sm text-gray-700">Back to Menu</span>
-          </div>
+      <aside
+        className={`h-full min-w-0 ${isMobileCartOpen
+            ? 'fixed inset-0 z-50 bg-gray-100 p-2'
+            : ''
+          }`}
+      >
+        <div className="h-full flex flex-col bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
 
-          {/* Desktop Header */}
-          <header className="p-4 flex justify-between items-center border-b border-gray-100 shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="bg-orange-50 text-primary p-2 rounded-lg flex items-center justify-center">
+          {/* Header */}
+          <header className="px-4 py-3 border-b border-gray-100 flex items-center justify-between shrink-0">
+
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-orange-50 text-primary flex items-center justify-center">
                 <ReceiptText size={18} />
               </div>
-              <h3 className="text-base font-bold text-gray-800">Order Details</h3>
+
+              <div>
+                <h3 className="text-sm font-bold text-gray-800">
+                  Order Details
+                </h3>
+                <p className="text-[10px] text-gray-400">
+                  Manage your current order
+                </p>
+              </div>
+
+              <span className="ml-1 px-2 py-0.5 bg-primary/10 text-primary rounded-full text-[10px] font-bold">
+                {cartQty}
+              </span>
             </div>
-            <button 
-              className="flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700 transition"
+
+            <button
               onClick={onClearCart}
-              aria-label="Clear Cart"
+              disabled={items.length === 0}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-500 hover:bg-red-50 disabled:opacity-30 transition"
             >
-              <Trash2 size={15} />
-              <span>Clear</span>
+              <Trash2 size={13} />
+              Clear
             </button>
           </header>
 
-          {/* Quick Actions Row */}
-          <div className="p-3 bg-gray-50 border-b border-gray-100 grid grid-cols-2 gap-2 shrink-0">
-            <div className="relative">
-              <button 
-                className={`w-full flex items-center justify-between gap-1.5 px-3 py-1.5 text-xs font-medium border border-gray-200 bg-white rounded-lg hover:bg-gray-50 transition truncate ${
-                  selectedStaff ? 'border-primary text-primary' : 'text-gray-600'
-                }`} 
-                onClick={onToggleStaffList}
-              >
-                <div className="flex items-center gap-1 truncate">
-                  <User size={14} className={selectedStaff ? 'text-primary' : 'text-gray-400'} />
-                  <span className="truncate">{selectedStaff?.name || 'Assign Staff'}</span>
-                </div>
-                <ChevronRight size={13} className={`transform transition-transform shrink-0 ${showStaffList ? 'rotate-90' : ''}`} />
-              </button>
-              
-              {showStaffList && (
-                <ul className="absolute left-0 right-0 z-50 mt-1 max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-lg">
-                  <li className="px-3 py-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider bg-gray-50 border-b border-gray-100">Select Staff</li>
-                  {staffOptions.map(s => (
-                    <li 
-                      key={s._id} 
-                      className={`px-3 py-2 text-xs flex flex-col cursor-pointer transition border-b border-gray-50 last:border-0 hover:bg-primary/5 ${
-                        assignedStaffId === s._id ? 'bg-primary/5 font-semibold text-primary' : 'text-gray-700'
+          {/* Mobile Back */}
+          <button
+            onClick={() => setIsMobileCartOpen(false)}
+            className="md:hidden flex items-center gap-2 px-3 py-2 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-600"
+          >
+            <ChevronDown size={16} />
+            Back to Menu
+          </button>
+
+          {/* Staff & Guest Controls */}
+          <section className="p-3 bg-gray-50/70 border-b border-gray-100 shrink-0">
+            <div className="grid grid-cols-2 gap-2">
+
+              {/* Staff Selection */}
+              <div className="relative min-w-0">
+                <button
+                  onClick={onToggleStaffList}
+                  className={`w-full h-10 flex items-center gap-2 px-2.5 rounded-lg border bg-white transition ${selectedStaff
+                      ? 'border-primary/40 text-primary'
+                      : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                    }`}
+                >
+                  <User size={15} className="shrink-0" />
+
+                  <span className="text-[11px] font-semibold truncate flex-1 text-left">
+                    {selectedStaff?.name || 'Assign Staff'}
+                  </span>
+
+                  <ChevronDown
+                    size={13}
+                    className={`shrink-0 transition ${showStaffList ? 'rotate-180' : ''
                       }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAssignStaff?.(s._id);
-                        onToggleStaffList?.();
-                      }}
-                    >
-                      <span className="truncate">{s.name}</span>
-                      {s.role && <span className="text-[10px] text-gray-400 mt-0.5">{s.role}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                  />
+                </button>
 
-            <div className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 bg-white rounded-lg text-gray-600">
-              <Users size={14} className="text-gray-400" />
-              <input 
-                type="number" 
-                placeholder="Guests" 
-                min="1" 
-                className="w-full text-xs font-medium focus:outline-none bg-transparent" 
-              />
-            </div>
-          </div>
+                {showStaffList && (
+                  <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
 
-          {/* Scrollable Items Area */}
-          <div className="flex-1 overflow-y-auto p-3 min-h-0 bg-gray-50/50">
+                    <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50 border-b">
+                      Select Staff
+                    </div>
+
+                    <ul className="max-h-48 overflow-y-auto">
+                      {staffOptions.map(s => (
+                        <li
+                          key={s._id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAssignStaff?.(s._id);
+                            onToggleStaffList?.();
+                          }}
+                          className={`px-3 py-2.5 cursor-pointer border-b border-gray-50 last:border-0 hover:bg-orange-50 transition ${assignedStaffId === s._id
+                              ? 'bg-orange-50 text-primary'
+                              : 'text-gray-700'
+                            }`}
+                        >
+                          <p className="text-xs font-semibold">
+                            {s.name}
+                          </p>
+                          {s.role && (
+                            <p className="text-[10px] text-gray-400 mt-0.5">
+                              {s.role}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Guest Count */}
+              <div className="h-10 flex items-center gap-2 px-2.5 rounded-lg border border-gray-200 bg-white">
+                <Users size={15} className="text-gray-400 shrink-0" />
+
+                <input
+                  type="number"
+                  placeholder="Guests"
+                  min="1"
+                  className="w-full min-w-0 text-[11px] font-semibold text-gray-700 placeholder:text-gray-400 focus:outline-none bg-transparent"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Cart Items */}
+          <main className="flex-1 min-h-0 overflow-y-auto p-3 bg-gray-50/40">
+
             {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center py-10 text-center">
-                <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
-                  <ReceiptText size={24} />
+              <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center">
+
+                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                  <ShoppingCart size={27} className="text-gray-300" />
                 </div>
-                <p className="text-sm font-semibold text-gray-700">Your cart is empty</p>
-                <p className="text-xs text-gray-400 mt-1">Add items to start an order</p>
+
+                <h4 className="text-sm font-bold text-gray-700">
+                  Your cart is empty
+                </h4>
+
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Select dishes from the menu to get started.
+                </p>
+
               </div>
             ) : (
               <div className="space-y-2">
-                {items.map((item) => {
-                  const menuId = item.menuItem?._id || item.menuItem;
-                  const variantId = item.variantId || item.variant?._id || null;
+
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Added Items
+                  </span>
+
+                  <span className="text-[10px] font-medium text-gray-400">
+                    {items.length} products
+                  </span>
+                </div>
+
+                {items.map((item, idx) => {
+                  const menuId =
+                    item.menuItem?._id || item.menuItem;
+
+                  const variantId =
+                    item.variantId ||
+                    item.variant?._id ||
+                    null;
+
+                  const quantity = item.quantity || 1;
+
+                  const itemTotal =
+                    (item.priceAtOrderTime || 0) * quantity;
+
                   return (
-                    <div 
-                      key={item._id || `${menuId}-${variantId}`} 
-                      className="p-3 bg-white border border-gray-100 rounded-xl shadow-sm hover:border-gray-200 transition"
+                    <div
+                      key={
+                        item._id ||
+                        `${menuId}-${variantId}-${idx}`
+                      }
+                      className="group p-3 bg-white border border-gray-200 rounded-xl hover:border-primary/30 hover:shadow-sm transition"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-sm font-semibold text-gray-800 leading-tight">
+
+                      {/* Item Details */}
+                      <div className="flex items-start justify-between gap-2">
+
+                        <div className="min-w-0 flex-1">
+
+                          <h4 className="text-[12px] font-bold text-gray-800 leading-snug">
                             {item.menuItem?.name || 'Item'}
-                          </span>
+                          </h4>
+
                           {item.variantName && (
-                            <span className="inline-block self-start mt-1 px-1.5 py-0.5 text-[10px] font-bold bg-primary/10 text-primary rounded-md uppercase">
+                            <span className="inline-flex mt-1 px-2 py-0.5 rounded-md bg-orange-50 text-primary text-[9px] font-bold uppercase">
                               {item.variantName}
                             </span>
                           )}
-                          <span className="text-xs text-gray-400 mt-1">
-                            Rs {item.priceAtOrderTime?.toFixed(2)}
-                          </span>
+
+                          <p className="text-[10px] text-gray-400 mt-1">
+                            {formatCurrency(item.priceAtOrderTime)} / unit
+                          </p>
                         </div>
-                        
-                        <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-lg shrink-0">
-                          <button 
-                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) - 1)} 
-                            className="w-5 h-5 flex items-center justify-center rounded bg-white text-gray-500 hover:bg-primary hover:text-white hover:shadow-sm transition"
+
+                        {/* Quantity */}
+                        <div className="flex items-center gap-1 p-1 bg-gray-50 border border-gray-100 rounded-lg shrink-0">
+
+                          <button
+                            onClick={() =>
+                              onUpdateItemQuantity?.(
+                                menuId,
+                                variantId,
+                                quantity - 1
+                              )
+                            }
+                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition"
                           >
                             <Minus size={11} />
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-gray-700">{item.quantity}</span>
-                          <button 
-                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) + 1)} 
-                            className="w-5 h-5 flex items-center justify-center rounded bg-white text-gray-500 hover:bg-primary hover:text-white hover:shadow-sm transition"
+
+                          <span className="w-6 text-center text-[11px] font-bold text-gray-800">
+                            {quantity}
+                          </span>
+
+                          <button
+                            onClick={() =>
+                              onUpdateItemQuantity?.(
+                                menuId,
+                                variantId,
+                                quantity + 1
+                              )
+                            }
+                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-primary hover:text-white hover:border-primary transition"
                           >
                             <Plus size={11} />
                           </button>
+
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 mt-2 pt-2 border-t border-gray-50">
-                        <input 
-                          className="flex-1 min-w-0 bg-transparent text-xs text-gray-500 placeholder-gray-300 focus:outline-none"
+                      {/* Notes & Total */}
+                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-gray-100">
+
+                        <MessageSquare
+                          size={12}
+                          className="text-gray-300 shrink-0"
+                        />
+
+                        <input
+                          className="flex-1 min-w-0 text-[10px] text-gray-600 placeholder:text-gray-300 focus:outline-none bg-transparent"
                           placeholder="Add special instructions..."
                           defaultValue={item.itemNote || ''}
-                          onBlur={(e) => onUpdateItemNote?.(menuId, variantId, e.target.value)}
+                          onBlur={(e) =>
+                            onUpdateItemNote?.(
+                              menuId,
+                              variantId,
+                              e.target.value
+                            )
+                          }
                         />
-                        <span className="text-xs font-bold text-gray-700 shrink-0">
-                          Rs {(item.priceAtOrderTime * item.quantity).toFixed(2)}
+
+                        <span className="text-[12px] font-bold text-gray-800 shrink-0">
+                          {formatCurrency(itemTotal)}
                         </span>
                       </div>
+
                     </div>
                   );
                 })}
               </div>
             )}
-          </div>
+          </main>
 
-          {/* Bottom Section */}
-          <footer className="p-4 border-t border-gray-100 bg-white shrink-0">
-            <div className="space-y-1.5 mb-4">
-              <div className="flex justify-between items-center text-xs text-gray-400">
-                <span>Items</span>
-                <span className="font-semibold text-gray-700">{cartQty}</span>
+          {/* Checkout Footer */}
+          <footer className="bg-white border-t border-gray-200 p-4 shrink-0">
+
+            {/* Summary */}
+            <div className="space-y-2 mb-3">
+
+              <div className="flex justify-between items-center text-[11px] text-gray-400">
+                <span className="flex items-center gap-1.5">
+                  <Package size={13} />
+                  Total Items
+                </span>
+
+                <span className="font-semibold text-gray-600">
+                  {cartQty}
+                </span>
               </div>
-              <div className="flex justify-between items-center text-sm font-bold text-gray-800">
-                <span>Total Amount</span>
-                <span className="text-base text-primary">Rs {cartTotal?.toFixed(2)}</span>
+
+              <div className="flex justify-between items-center">
+                <span className="text-[13px] font-bold text-gray-800">
+                  Total Amount
+                </span>
+
+                <span className="text-lg font-extrabold text-primary">
+                  {formatCurrency(cartTotal)}
+                </span>
               </div>
+
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button 
-                className="py-2 px-3 text-xs font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition"
-                onClick={() => onConfirm?.({ print: true })}
-                disabled={confirmDisabled || items.length === 0}
-              >
-                Print
-              </button>
-              <button 
-                className="py-2 px-3 text-xs font-bold text-white bg-primary rounded-xl hover:bg-primary-hover shadow-md hover:shadow-lg transition disabled:opacity-50"
-                onClick={() => onConfirm?.({ print: false })}
-                disabled={confirmDisabled || items.length === 0}
-              >
-                {confirmLabel}
-              </button>
-            </div>
+            {/* Confirm Button */}
+            <button
+              onClick={() => onConfirm?.({ print: false })}
+              disabled={isConfirmDisabled}
+              className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-hover hover:shadow-md active:scale-[0.99] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+            >
+              <ClipboardList size={16} />
+              {confirmLabel}
+              {!isConfirmDisabled && (
+                <ChevronRight size={16} />
+              )}
+            </button>
+
+            <p className="text-center text-[9px] text-gray-400 mt-2">
+              Review your order before confirmation
+            </p>
+
           </footer>
         </div>
       </aside>
 
-      {/* Mobile Floating Action Button */}
+      {/* Mobile Floating Cart */}
       {!isMobileCartOpen && cartQty > 0 && (
-        <div 
-          className="fixed bottom-4 left-4 right-4 z-40 bg-primary text-white p-3.5 rounded-xl shadow-xl flex items-center justify-between cursor-pointer animate-bounce-short hover:bg-primary-hover md:hidden"
+        <button
           onClick={() => setIsMobileCartOpen(true)}
+          className="fixed bottom-4 left-4 right-4 z-40 bg-primary text-white px-4 py-3 rounded-xl shadow-xl flex items-center justify-between md:hidden hover:bg-primary-hover transition"
         >
           <div className="flex items-center gap-2">
-            <ShoppingCart size={20} />
-            <span className="text-sm font-bold">{cartQty} Items • Rs {cartTotal?.toFixed(2)}</span>
+            <ShoppingCart size={19} />
+
+            <div className="text-left">
+              <p className="text-xs font-bold">
+                {cartQty} Items
+              </p>
+              <p className="text-[10px] opacity-80">
+                {formatCurrency(cartTotal)}
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-0.5 text-xs font-bold uppercase tracking-wider">
-            <span>View Cart</span>
+
+          <div className="flex items-center gap-1 text-xs font-bold">
+            View Cart
             <ChevronRight size={16} />
           </div>
-        </div>
+        </button>
       )}
     </>
   );

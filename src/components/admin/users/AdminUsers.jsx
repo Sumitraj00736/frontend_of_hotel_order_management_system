@@ -17,6 +17,7 @@ const AdminUsers = ({
   onAssignRole,
   onDeleteUser,
   canEdit = true,
+  currentUserId = null,
 }) => {
   const [openModal, setOpenModal] = useState(false);
   const [editOpen, setEditOpen]   = useState(false);
@@ -81,6 +82,7 @@ const AdminUsers = ({
         <UserEditModal
           user={editUser}
           roles={roles}
+          isCurrentUser={editUser._id === currentUserId}
           onClose={() => { setEditOpen(false); setEditUser(null); }}
           onSave={async (payload) => { await onEditUser?.(editUser, payload); setEditOpen(false); }}
         />

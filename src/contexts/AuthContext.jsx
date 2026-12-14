@@ -1,9 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react';
 import {
-  signInWithEmailAndPassword, 
+  signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut, 
-  onAuthStateChanged, 
+  signOut,
+  onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithPopup,
   GoogleAuthProvider,
@@ -15,6 +15,7 @@ import axios from 'axios';
 import {
   clearSession,
   getAuthProvider,
+  getBranchId,
   getBranches,
   getCurrentUser,
   getToken,
@@ -26,11 +27,34 @@ const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export const useAuth = () => useContext(AuthContext);
 
+/**
+ * Helper to determine if user has owner privileges for current branch
+ */
+const checkIsOwner = (branches = [], branchId = null) => {
+  const activeBranch = branches?.find(b => (b.branchId || b._id) === branchId) || branches?.[0];
+  return activeBranch?.isOwner === true;
+};
+
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null); // MongoDB data (branches, roles)
   const isRegistering = useRef(false);
+
+  // Memoize isOwner check to avoid recalculating on every render
+  const isOwner = useMemo(() => {
+    const branches = userData?.branches || getBranches();
+    const activeBranchId = getBranches().find(b => (b.branchId || b._id) === getBranchId())?.branchId || getBranches()[0]?._id;
+    return checkIsOwner(branches, activeBranchId);
+  }, [userData?.branches]);
+
+  // Helper to get effective role (isOwner gets elevated permissions)
+  const getEffectiveRole = (baseRole) => {
+    if (isOwner && baseRole !== 'superadmin') {
+      return 'superadmin'; // Owner gets superadmin-like access
+    }
+    return baseRole;
+  };
 
   const login = async (email, password) => {
     // Production-friendly: support BOTH legacy (Mongo/JWT) and Firebase auth.
@@ -197,7 +221,7 @@ export const AuthProvider = ({ children }) => {
     // 2. Firebase Listener: Keeps Firebase state in sync
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
-      
+
       if (user && !isRegistering.current) {
         try {
           const idToken = await user.getIdToken();
@@ -217,18 +241,69 @@ export const AuthProvider = ({ children }) => {
       } else if (!user && !getToken()) {
         setUserData(null);
       }
-      
+
       // Always stop loading after the first firebase auth event
       setLoading(false);
     });
 
-    return unsubscribe;
+    // Background profile polling to instantly reflect role/permission changes made by superadmin
+    const profileInterval = setInterval(async () => {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await axios.get(`${API_BASE_URL}/api/profile/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true
+        });
+        if (res.data) {
+          const currentUserData = getCurrentUser();
+          if (currentUserData && currentUserData.role !== res.data.role) {
+            // Role changed! Update local session and reload to apply correct dashboard view
+            currentUserData.role = res.data.role;
+            localStorage.setItem('hotel_user', JSON.stringify(currentUserData));
+            window.location.reload();
+          }
+        }
+      } catch (e) {
+        // Ignore network errors during polling
+      }
+    }, 15000);
+
+    return () => {
+      unsubscribe();
+      clearInterval(profileInterval);
+    };
   }, []);
+
+  // Listen for permission denied popup events
+  useEffect(() => {
+    const handlePermissionDenied = (e) => {
+      const { required, message } = e.detail || {};
+      // Show a toast or modal with permission details
+      console.log('[Permission Denied]', message, 'Required:', required);
+      // You can import and use your toast system here
+      // pushToast?.({ title: 'Permission Required', message, type: 'warning' });
+    };
+
+    window.addEventListener('app:permission-denied', handlePermissionDenied);
+    return () => window.removeEventListener('app:permission-denied', handlePermissionDenied);
+  }, []);
+
+  // Derive effective role (owner gets superadmin-like access)
+  const effectiveRole = useMemo(() => {
+    const baseRole = userData?.user?.role || getCurrentUser()?.role;
+    if (isOwner && baseRole !== 'superadmin') {
+      return 'superadmin';
+    }
+    return baseRole;
+  }, [userData?.user?.role, isOwner]);
 
   const value = {
     currentUser,
     userData,
     loading,
+    isOwner,
+    effectiveRole,
     login,
     register,
     loginWithGoogle,

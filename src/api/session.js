@@ -97,7 +97,8 @@ export const hasPermission = (permission) => {
   const user = getCurrentUser();
   if (!permission) return true;
   const perms = getBranchPermissions();
+  // Wildcard permission means all permissions granted
   if (perms.includes('*')) return true;
-  if (user?.role && ['admin', 'superadmin'].includes(user.role.toLowerCase())) return true;
+  // Use actual permissions from branch memberships, not role bypass
   return perms.map((p) => p.toLowerCase()).includes(permission.toLowerCase());
 };

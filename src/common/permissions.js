@@ -143,7 +143,8 @@ export const DEFAULT_ROLE_PERMISSIONS = {
     'orders:checkout:edit',
     'reports:view',
     'reports:company',
-    'billing:view'
+    'billing:view',
+    'billing:edit'
   ]
 };
 

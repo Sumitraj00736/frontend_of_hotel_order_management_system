@@ -3,7 +3,7 @@ import { Eye, EyeOff, X, UserCog } from 'lucide-react';
 import FormField, { inputClass, selectClass } from '../reusable/FormField.jsx';
 import UserAvatar from '../reusable/UserAvatar.jsx';
 
-const UserEditModal = ({ user, roles = [], onClose, onSave }) => {
+const UserEditModal = ({ user, roles = [], isCurrentUser = false, onClose, onSave }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name:          user?.name          || '',
@@ -18,10 +18,15 @@ const UserEditModal = ({ user, roles = [], onClose, onSave }) => {
     shiftEnd:      user?.shiftEnd      || '',
   });
 
-  const roleOptions = useMemo(
-    () => roles.map((r) => ({ value: r.value || r.name, label: r.label || r.name })),
-    [roles]
-  );
+  const roleOptions = useMemo(() => {
+    // When editing oneself, hide superadmin option to prevent escalation
+    const filteredRoles = roles.filter(r => {
+      if (!isCurrentUser) return true;
+      const roleValue = r.value || r.name;
+      return roleValue.toLowerCase() !== 'superadmin';
+    });
+    return filteredRoles.map((r) => ({ value: r.value || r.name, label: r.label || r.name }));
+  }, [roles, isCurrentUser]);
 
   const set = (key, val) => setForm((prev) => ({ ...prev, [key]: val }));
 

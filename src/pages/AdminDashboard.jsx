@@ -155,7 +155,10 @@ const AdminDashboard = () => {
   const orgName = activeBranch?.orgName || branches[0]?.orgName || currentUser?.orgName || currentUser?.organizationName;
   const restaurantName =
     orgName || currentUser?.restaurantName || currentUser?.name || 'Restaurant';
-  const isSuperAdmin = currentUser?.role?.toLowerCase() === 'superadmin';
+  // Check role OR isOwner flag for superadmin-like access
+  const userRole = currentUser?.role?.toLowerCase() || 'waiter';
+  const isOwner = activeBranch?.isOwner === true;
+  const isSuperAdmin = userRole === 'superadmin' || isOwner;
   const canAccessAdminSection = useCallback(
     (section) => {
       if (!section) return false;
@@ -1527,6 +1530,7 @@ const AdminDashboard = () => {
                 onAssignRole={assignUserRole}
                 onDeleteUser={deleteUser}
                 canEdit={isSuperAdmin}
+                currentUserId={currentUser?._id}
               />
               {selectedPromotionUser && (
                 <AdminPromotionTimeline

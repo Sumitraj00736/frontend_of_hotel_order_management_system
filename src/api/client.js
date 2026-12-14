@@ -49,6 +49,17 @@ api.interceptors.response.use(
       window.dispatchEvent(new CustomEvent('app:plan-limit-reached', { detail: error.response.data }));
     }
 
+    // Handle permission denied with detailed info for frontend popup
+    if (error?.response?.status === 403 && error?.response?.data?.code === 'INSUFFICIENT_PERMISSIONS') {
+      window.dispatchEvent(new CustomEvent('app:permission-denied', { detail: {
+        message: error.response.data.message,
+        required: error.response.data.required,
+        missing: error.response.data.missing,
+        userRole: error.response.data.userRole,
+        availablePermissions: error.response.data.availablePermissions
+      }}));
+    }
+
     if (error?.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {

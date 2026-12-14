@@ -2,13 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { PERMISSION_GROUPS, WAITER_ALLOWED_PERMISSIONS } from '../../../../common/permissions.js';
 
 const iconByRole = {
-  admin: '🧭',
-  billing: '💳',
-  kitchen: '🍳',
-  waiter: '🍽️',
   superadmin: '🛡️',
-  manager: '📋'
+  admin: '🧭',
+  manager: '📋',
+  waiter: '🍽️',
+  kitchen: '🍳',
+  billing: '💳'
 };
+
+// Roles that cannot be edited (defaults are locked)
+const DEFAULT_ROLES = ['superadmin', 'admin', 'waiter', 'kitchen', 'billing'];
 
 const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
   const [showModal, setShowModal] = useState(false);
@@ -30,14 +33,15 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
     if (!roleName) return list;
     const key = roleName.toLowerCase().trim();
     if (key !== 'waiter') return list;
-    return list.filter((perm) => waiterAllowed.has(perm));
+    const waiterAllowed = new Set(WAITER_ALLOWED_PERMISSIONS);
+    return list.filter((perm) => waiterAllowed.has(String(perm || '').toLowerCase()));
   };
 
   const togglePermission = (perm) => {
     setForm((prev) => {
       const has = prev.permissions.includes(perm);
       const next = has ? prev.permissions.filter((p) => p !== perm) : [...prev.permissions, perm];
-      return { ...prev, permissions: normalizePermissions(prev.name || editing?.name, next) };
+      return { ...prev, permissions: normalizePermissions(prev.name, next) };
     });
   };
 
@@ -46,10 +50,35 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
     return name === 'waiter';
   }, [editing?.name, form.name]);
 
+  const isDefaultRole = useMemo(() => {
+    if (!editing) return false;
+    const roleName = (editing.name || '').toLowerCase().trim();
+    return DEFAULT_ROLES.includes(roleName);
+  }, [editing?.name]);
+
   const waiterAllowed = useMemo(() => new Set(WAITER_ALLOWED_PERMISSIONS), []);
 
-  const submit = async () => {
+  const handleOpenEdit = (role) => {
+    const basePermissions = role.permissions || [];
+    setForm({
+      name: role.name,
+      description: role.description || '',
+      color: role.color || '#fc8019',
+      permissions: normalizePermissions(role.name, basePermissions)
+    });
+    setEditing(role);
+    setShowModal(true);
+  };
+
+  const handleSubmit = async () => {
+    // Prevent editing default roles
+    if (isDefaultRole && editing) {
+      setShowModal(false);
+      setEditing(null);
+      return;
+    }
     if (!form.name) return;
+
     if (editing) {
       await onUpdateRole?.(editing._id, form);
     } else {
@@ -84,17 +113,7 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
               </div>
               <button
                 className="role-edit-btn"
-                onClick={() => {
-                  setEditing(role);
-                  const basePermissions = role.permissions || [];
-                  setForm({
-                    name: role.name,
-                    description: role.description || '',
-                    color: role.color || '#fc8019',
-                    permissions: normalizePermissions(role.name, basePermissions)
-                  });
-                  setShowModal(true);
-                }}
+                onClick={() => handleOpenEdit(role)}
               >
                 Edit
               </button>
@@ -110,20 +129,28 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
               <div className="modal-title">{editing ? 'Edit Role' : 'Create Role'}</div>
               <button className="close-btn" onClick={() => setShowModal(false)}>×</button>
             </div>
+
             <label className="field-label">Role Name *</label>
             <input
               className="field-input"
               value={form.name}
-              disabled={editing?.isDefault}
+              disabled={isDefaultRole}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-            {editing?.isDefault && (
+            {isDefaultRole && editing && (
               <div className="profile-sub" style={{ marginTop: 6 }}>
-                Default role names are fixed. You can still update permissions, description, and color.
+                Default role is locked. Please create a new custom role instead.
               </div>
             )}
+
             <label className="field-label">Role Description</label>
-            <input className="field-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <input
+              className="field-input"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              disabled={isDefaultRole}
+            />
+
             <label className="field-label">Select Color *</label>
             <div className="color-row">
               {['#16a34a', '#f97316', '#8b5cf6', '#0ea5e9', '#fc8019', '#111827'].map((c) => (
@@ -131,7 +158,8 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
                   key={c}
                   className={`color-swatch ${form.color === c ? 'active' : ''}`}
                   style={{ background: c }}
-                  onClick={() => setForm({ ...form, color: c })}
+                  onClick={() => !isDefaultRole && setForm({ ...form, color: c })}
+                  disabled={isDefaultRole}
                 />
               ))}
             </div>
@@ -147,7 +175,7 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
                       <span>Allow</span>
                     </div>
                     {group.items.map((item) => {
-                      const disabled = isWaiterRole && !waiterAllowed.has(item.key);
+                      const disabled = isDefaultRole || (isWaiterRole && !waiterAllowed.has(item.key));
                       return (
                         <label key={item.key} className={`permission-row ${disabled ? 'disabled' : ''}`}>
                           <span>{item.label}</span>
@@ -168,7 +196,13 @@ const UsersRole = ({ data, onCreateRole, onUpdateRole }) => {
 
             <div className="modal-actions">
               <button className="btn btn-ghost" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={submit}>{editing ? 'Update Role' : 'Create Role'}</button>
+              <button
+                className="btn btn-primary"
+                onClick={handleSubmit}
+                disabled={isDefaultRole && editing}
+              >
+                {editing ? 'Update Role' : 'Create Role'}
+              </button>
             </div>
           </div>
         </div>
