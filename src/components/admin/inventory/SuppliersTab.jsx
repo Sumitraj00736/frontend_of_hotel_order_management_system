@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, Edit2, Trash2, RefreshCw, Users, ArrowDownLeft, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
 import api from '../../../api/client.js';
-import SupplierFormModal from './SupplierFormModal.jsx';
+import SupplierForm from './forms/SupplierForm.jsx';
 
 const SuppliersTab = () => {
   const [suppliers, setSuppliers] = useState([]);
@@ -188,12 +188,11 @@ const SuppliersTab = () => {
         </table>
       </div>
 
-      <SupplierFormModal
+      <SupplierForm
         open={showModal}
         onClose={() => setShowModal(false)}
         onSave={handleSave}
         initialData={editingSupplier}
-        themeColor={MAIN_COLOR}
       />
     </div>
   );

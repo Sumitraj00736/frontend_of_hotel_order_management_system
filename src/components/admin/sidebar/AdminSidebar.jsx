@@ -17,10 +17,10 @@ import { useAuth } from '../../../contexts/AuthContext.jsx';
 import { canAccessSection } from '../../../common/accessControl.js';
 import { MOBILE_BREAKPOINT } from './components/sidebarConfig.jsx';
 
-import SidebarHeader   from './components/SidebarHeader.jsx';
+import SidebarHeader from './components/SidebarHeader.jsx';
 import SidebarLocation from './components/SidebarLocation.jsx';
-import SidebarNav      from './components/SidebarNav.jsx';
-import SidebarProfile  from './components/SidebarProfile.jsx';
+import SidebarNav from './components/SidebarNav.jsx';
+import SidebarProfile from './components/SidebarProfile.jsx';
 
 const AdminSidebar = ({
   activeSection = 'dashboard',
@@ -31,18 +31,18 @@ const AdminSidebar = ({
 }) => {
   /* ─── open/close state for nav groups ─── */
   const [openMenus, setOpenMenus] = useState({ tables: false, menu: false, inventory: false, reports: false });
-  const [hoveredMenu, setHoveredMenu]   = useState(null);
-  const [profileOpen, setProfileOpen]   = useState(false);
-  const [branchOpen,  setBranchOpen]    = useState(false);
-  const [dateMode,    setDateMode]      = useState('AD');
-  const [isMobile,    setIsMobile]      = useState(window.innerWidth <= MOBILE_BREAKPOINT);
+  const [hoveredMenu, setHoveredMenu] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [branchOpen, setBranchOpen] = useState(false);
+  const [dateMode, setDateMode] = useState('AD');
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= MOBILE_BREAKPOINT);
 
   /* ─── session data ─── */
-  const user          = getCurrentUser();
-  const isSuperAdmin  = user?.role?.toLowerCase() === 'superadmin';
-  const branches      = getBranches() || [];
+  const user = getCurrentUser();
+  const isSuperAdmin = user?.role?.toLowerCase() === 'superadmin';
+  const branches = getBranches() || [];
   const activeBranchId = getBranchId() || branches[0]?.branchId || branches[0]?._id;
-  const activeBranch  = branches.find((b) => (b.branchId || b._id) === activeBranchId);
+  const activeBranch = branches.find((b) => (b.branchId || b._id) === activeBranchId);
   const restaurantName =
     activeBranch?.orgName ||
     branches.find((b) => b.orgName)?.orgName ||
@@ -80,7 +80,7 @@ const AdminSidebar = ({
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    } catch {}
+    } catch { }
   };
 
   const handleInvite = async () => {
@@ -91,13 +91,13 @@ const AdminSidebar = ({
   };
 
   const handleFeedback = () => {
-    window.location.href = 'mailto:developersana7@gmail.com?subject=App%20Feedback';
+    // window.location.href = 'mailto:developersana7@gmail.com?subject=App%20Feedback';
     setProfileOpen(false);
   };
 
   const handleShareProfile = async () => {
     const url = window.location.href;
-    if (navigator.share) { try { await navigator.share({ title: 'My Profile', url }); } catch {} }
+    if (navigator.share) { try { await navigator.share({ title: 'My Profile', url }); } catch { } }
     else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
     setProfileOpen(false);
   };
@@ -109,7 +109,7 @@ const AdminSidebar = ({
 
   /* ─── layout ─── */
   const sidebarWidth = isMobile ? 'w-72' : isOpen ? 'w-64' : 'w-[72px]';
-  const mobileSlide  = isMobile && !isOpen ? '-translate-x-full' : 'translate-x-0';
+  const mobileSlide = isMobile && !isOpen ? '-translate-x-full' : 'translate-x-0';
 
   return (
     <>
