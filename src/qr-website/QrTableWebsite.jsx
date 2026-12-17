@@ -120,6 +120,13 @@ const QrTableWebsite = () => {
     activeOrders.forEach((order) => {
       nextOrders.set(order._id, order.status);
       const prevOrderStatus = prev.orders.get(order._id);
+      if (prev.initialized && prevOrderStatus !== 'ready' && order.status === 'ready') {
+        newlyServed.push({
+          orderId: order._id,
+          title: 'Order Prepared!',
+          message: `Order #${(order._id || '').slice(-5).toUpperCase()} is ready and will be served shortly.`
+        });
+      }
       if (prev.initialized && prevOrderStatus !== 'served' && order.status === 'served') {
         newlyServed.push({
           orderId: order._id,
@@ -133,8 +140,15 @@ const QrTableWebsite = () => {
         const st = it.kitchenStatus || order.status || 'pending';
         nextItems.set(key, st);
         const prevItemStatus = prev.items.get(key);
+        const dishName = it.menuItem?.name || it.name || 'Your dish';
+        if (prev.initialized && prevItemStatus !== 'ready' && st === 'ready') {
+          newlyServed.push({
+            orderId: order._id,
+            title: 'Dish Prepared!',
+            message: `${dishName} is ready and will be served shortly.`
+          });
+        }
         if (prev.initialized && prevItemStatus !== 'served' && st === 'served') {
-          const dishName = it.menuItem?.name || it.name || 'Your dish';
           newlyServed.push({
             orderId: order._id,
             title: 'Dish Served!',

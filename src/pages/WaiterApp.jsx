@@ -6,6 +6,7 @@ import { createSocket } from '../api/socket.js';
 import { clearSession, getBranchPermissions, getBranchRole, getCurrentUser } from '../api/session.js';
 import { WAITER_ALLOWED_PERMISSIONS } from '../common/permissions.js';
 import { ensureNotificationPermission, pushSystemNotification } from '../utils/systemNotifications.js';
+import { playNotificationChime, unlockAudioContext } from '../utils/sound.js';
 import { getPushStatus, isPushSupported, subscribePush, getCurrentBrowserToken } from '../utils/pushClient.js';
 import { getMessagingInstance, onMessage } from '../utils/firebase.js';
 
@@ -75,7 +76,10 @@ const WaiterApp = () => {
       audioRef.current.play().catch(e => {
         console.log('[Audio] Play blocked:', e);
         setSoundEnabled(false);
+        playNotificationChime();
       });
+    } else {
+      playNotificationChime();
     }
   }, []);
 
@@ -234,6 +238,7 @@ const WaiterApp = () => {
     if (soundEnabled) return undefined;
 
     const unlockAudio = () => {
+      unlockAudioContext();
       if (!audioRef.current) return;
       audioRef.current.play().then(() => {
         audioRef.current.pause();
@@ -332,6 +337,7 @@ const WaiterApp = () => {
       if (payload.waiterId && payload.waiterId !== (currentUser?._id || currentUser?.id)) return;
       setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 50));
       pushToast({
+        id: payload._id || payload.id || `notify-${payload.type || 'info'}-${payload.orderId || Date.now()}`,
         title: payload.title || 'Notification',
         message: payload.message || 'Notification received',
         type: 'info'

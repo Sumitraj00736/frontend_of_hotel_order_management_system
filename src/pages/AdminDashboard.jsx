@@ -38,7 +38,7 @@ import AdminAddOrderModal from '../components/admin/orders/create/AdminAddOrderM
 import AddItemsModal from '../components/admin/orders/addItems/AddItemsModal.jsx';
 import AdminDeliveryPlatformModal from '../components/admin/orders/create/AdminDeliveryPlatformModal.jsx';
 import AdminDeliveryOrderModal from '../components/admin/orders/create/AdminDeliveryOrderModal.jsx';
-import { playSound } from '../utils/sound.js';
+import { playSound, playNotificationChime, unlockAudioContext } from '../utils/sound.js';
 import UserSelfProfile from '../components/profile/UserSelfProfile.jsx';
 import {
   ADMIN_SECTION_PRIORITY,
@@ -258,7 +258,10 @@ const AdminDashboard = () => {
       audioRef.current.play().catch(e => {
         console.log('[Audio] Play blocked:', e);
         setSoundEnabled(false);
+        playNotificationChime();
       });
+    } else {
+      playNotificationChime();
     }
   }, []);
 
@@ -505,6 +508,7 @@ const AdminDashboard = () => {
     if (soundEnabled) return undefined;
 
     const unlockAudio = () => {
+      unlockAudioContext();
       if (!audioRef.current) return;
       audioRef.current.play().then(() => {
         audioRef.current.pause();
@@ -656,6 +660,19 @@ const AdminDashboard = () => {
           title: 'Waiter Requested',
           body: payload.message || `Table ${payload.tableNumber || ''} is requesting a waiter.`,
           tag: `waiter-request-${payload.tableNumber || 'table'}`
+        });
+      }
+      if (payload.type === 'order:status') {
+        pushToast({
+          id: payload._id || payload.id || `order-status-${payload.orderId || Date.now()}`,
+          title: 'Order Status Updated',
+          message: payload.message || 'Kitchen updated an order status.',
+          type: 'info'
+        });
+        pushSystemNotification({
+          title: 'Order Status Updated',
+          body: payload.message || 'Kitchen updated an order status.',
+          tag: `admin-order-status-${payload.orderId || Date.now()}`
         });
       }
       if (payload.type === 'order:paid') {
