@@ -4,6 +4,7 @@ import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
 import { clearSession } from '../api/session.js';
+import { initPushAndForegroundListener } from '../utils/pushClient.js';
 
 import KitchenSidebar    from '../components/kitchen/KitchenSidebar.jsx';
 import KitchenHeader     from '../components/kitchen/header/KitchenHeader.jsx';
@@ -176,6 +177,10 @@ const KitchenDashboard = () => {
 
     return () => socket.disconnect();
   }, []);
+
+  useEffect(() => {
+    return initPushAndForegroundListener({ pushToast });
+  }, [pushToast]);
 
   /* ─── Order actions ─── */
   const updateStatus = async (orderId, status) => {

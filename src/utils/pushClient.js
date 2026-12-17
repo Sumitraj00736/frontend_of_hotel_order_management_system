@@ -1,6 +1,6 @@
 import { getToken as firebaseGetToken, deleteToken } from 'firebase/messaging';
 import api from '../api/client.js';
-import { getMessagingInstance, isMessagingSupported } from './firebase.js';
+import { getMessagingInstance, isMessagingSupported, onMessage } from './firebase.js';
 
 const DEVICE_KEY = 'push_device_id';
 
@@ -191,4 +191,78 @@ export const sendTestPush = async () => {
   } catch (error) {
     throw new Error(extractApiErrorMessage(error, 'Test push failed'));
   }
+};
+
+/* ---------------------------
+   AUTO-INIT & FOREGROUND
+---------------------------- */
+export const initPushAndForegroundListener = ({ pushToast } = {}) => {
+  let unsubscribeFCM = () => {};
+  let cancelled = false;
+
+  const init = async () => {
+    const supported = await isPushSupported();
+    if (!supported || cancelled) return;
+
+    try {
+      const [status, browserToken] = await Promise.all([
+        getPushStatus(),
+        getCurrentBrowserToken()
+      ]);
+
+      if (Notification.permission === 'denied' || cancelled) return;
+
+      const shouldSubscribe =
+        !status?.exists ||
+        !status?.enabled ||
+        (browserToken && status.fcmToken !== browserToken);
+
+      if (shouldSubscribe && (Notification.permission === 'default' || Notification.permission === 'granted')) {
+        const handleSubscribe = async () => {
+          try {
+            await subscribePush();
+            pushToast?.({ title: 'Success', message: 'Notifications enabled!', type: 'success' });
+          } catch (err) {
+            console.error('Push subscribe failed:', err);
+          }
+        };
+
+        if (Notification.permission === 'granted') {
+          handleSubscribe().catch(() => {});
+        } else {
+          pushToast?.({
+            title: '🔔 Notifications',
+            message: 'Click here to enable real-time order alerts.',
+            duration: 15000,
+            onClick: handleSubscribe
+          });
+        }
+      }
+    } catch (err) {
+      console.warn('FCM setup failed:', err);
+    }
+
+    try {
+      const messaging = await getMessagingInstance();
+      if (messaging && !cancelled) {
+        unsubscribeFCM = onMessage(messaging, (payload) => {
+          pushToast?.({
+            id: payload.data?.orderId || payload.messageId,
+            title: payload.notification?.title || 'New Update',
+            message: payload.notification?.body || 'Check the details.',
+            type: 'info'
+          });
+        });
+      }
+    } catch (err) {
+      console.warn('FCM foreground listener failed:', err);
+    }
+  };
+
+  init();
+
+  return () => {
+    cancelled = true;
+    unsubscribeFCM();
+  };
 };

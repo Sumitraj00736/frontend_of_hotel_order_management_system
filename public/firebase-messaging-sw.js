@@ -18,8 +18,12 @@ const messaging = firebase.messaging();
    BACKGROUND MESSAGE
 ---------------------------- */
 messaging.onBackgroundMessage((payload) => {
-  const title = payload?.notification?.title || 'MeroRestro';
-  const body = payload?.notification?.body || '';
+  // When payload.notification is present, FCM displays the notification automatically.
+  // Only show manually for data-only messages to prevent duplicate notifications.
+  if (payload?.notification) return;
+
+  const title = payload?.data?.title || 'MeroRestro';
+  const body = payload?.data?.body || '';
 
   self.registration.showNotification(title, {
     body,

@@ -39,6 +39,7 @@ import AddItemsModal from '../components/admin/orders/addItems/AddItemsModal.jsx
 import AdminDeliveryPlatformModal from '../components/admin/orders/create/AdminDeliveryPlatformModal.jsx';
 import AdminDeliveryOrderModal from '../components/admin/orders/create/AdminDeliveryOrderModal.jsx';
 import { playSound, playNotificationChime, unlockAudioContext } from '../utils/sound.js';
+import { initPushAndForegroundListener } from '../utils/pushClient.js';
 import UserSelfProfile from '../components/profile/UserSelfProfile.jsx';
 import {
   ADMIN_SECTION_PRIORITY,
@@ -740,6 +741,10 @@ const AdminDashboard = () => {
 
     return () => socket.disconnect();
   }, []);
+
+  useEffect(() => {
+    return initPushAndForegroundListener({ pushToast });
+  }, [pushToast]);
 
   const createUser = async () => {
     try {
