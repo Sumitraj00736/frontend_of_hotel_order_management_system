@@ -7,8 +7,7 @@ import { clearSession, getBranchPermissions, getBranchRole, getCurrentUser } fro
 import { WAITER_ALLOWED_PERMISSIONS } from '../common/permissions.js';
 import { ensureNotificationPermission, pushSystemNotification } from '../utils/systemNotifications.js';
 import { playNotificationChime, unlockAudioContext } from '../utils/sound.js';
-import { getPushStatus, isPushSupported, subscribePush, getCurrentBrowserToken } from '../utils/pushClient.js';
-import { getMessagingInstance, onMessage } from '../utils/firebase.js';
+import { initPushAndForegroundListener } from '../utils/pushClient.js';
 
 import WaiterSidebar from '../components/waiter/Sidebar/WaiterSidebar.jsx';
 import WaiterCart from '../components/waiter/Cart/WaiterCart.jsx';
@@ -358,85 +357,16 @@ const WaiterApp = () => {
       }
     });
 
-    const initPush = async () => {
-      if (initAttemptedRef.current) return;
+    let cleanupPush = () => {};
+    if (!initAttemptedRef.current) {
       initAttemptedRef.current = true;
-      console.log('[FCM] initPush attempted');
-      const supported = await isPushSupported();
-      if (!supported) return;
-      try {
-        const [status, browserToken] = await Promise.all([
-          getPushStatus(),
-          getCurrentBrowserToken()
-        ]);
-
-        if (Notification.permission === 'denied') {
-          console.warn('Notifications blocked by browser');
-          return;
-        }
-
-        const shouldSubscribe = !status?.exists || !status?.enabled || (browserToken && status.fcmToken !== browserToken);
-
-        if (shouldSubscribe) {
-          if (Notification.permission === 'default' || Notification.permission === 'granted') {
-            const handleSubscribe = async () => {
-              try {
-                const res = await subscribePush();
-                console.log('Subscribe successful:', res);
-                pushToast({ title: 'Success', message: 'Notifications enabled!', type: 'success' });
-              } catch (err) {
-                console.error('Subscribe failed:', err);
-                const isRegistrationIssue = /gettoken failed|registration failed|push service error/i.test(err?.message || '');
-                if (!isRegistrationIssue) {
-                  pushToast({
-                    title: 'Notification Error',
-                    message: `Registration failed: ${err.message}. Check browser settings or branch access.`,
-                    type: 'error',
-                    duration: 8000
-                  });
-                }
-              }
-            };
-
-            if (Notification.permission === 'granted') {
-              handleSubscribe().catch(() => {});
-            } else {
-              pushToast({
-                title: '🔔 Notifications',
-                message: 'Click here to enable real-time order alerts.',
-                duration: 15000,
-                onClick: handleSubscribe
-              });
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('FCM setup for waiter failed:', err);
-      }
-    };
-    initPush();
-
-    // Foreground FCM listener
-    let unsubscribeFCM = () => {};
-    const setupFCMForeground = async () => {
-      const messaging = await getMessagingInstance();
-      if (messaging) {
-        unsubscribeFCM = onMessage(messaging, (payload) => {
-          console.log('[FCM] Foreground message received:', payload);
-          pushToast({
-            id: payload.data?.orderId || payload.messageId, // Deduplicate against socket events
-            title: payload.notification?.title || 'New Update',
-            message: payload.notification?.body || 'Check the details.',
-            type: 'info'
-          });
-        });
-      }
-    };
-    setupFCMForeground();
+      cleanupPush = initPushAndForegroundListener({ pushToast });
+    }
 
     return () => {
       socket.disconnect();
-      unsubscribeFCM();
+      cleanupPush();
+      initAttemptedRef.current = false;
     };
   }, [currentUser]);
 

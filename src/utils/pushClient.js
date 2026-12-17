@@ -200,6 +200,8 @@ export const sendTestPush = async () => {
 export const initPushAndForegroundListener = ({ pushToast } = {}) => {
   let unsubscribeFCM = () => {};
   let cancelled = false;
+  let gestureAttempted = false;
+  let removeGestureListeners = () => {};
 
   const init = async () => {
     const supported = await isPushSupported();
@@ -220,6 +222,9 @@ export const initPushAndForegroundListener = ({ pushToast } = {}) => {
 
       if (shouldSubscribe && (Notification.permission === 'default' || Notification.permission === 'granted')) {
         const handleSubscribe = async () => {
+          if (gestureAttempted || cancelled) return;
+          gestureAttempted = true;
+          removeGestureListeners();
           try {
             await subscribePush();
             pushToast?.({ title: 'Success', message: 'Notifications enabled!', type: 'success' });
@@ -231,9 +236,20 @@ export const initPushAndForegroundListener = ({ pushToast } = {}) => {
         if (Notification.permission === 'granted') {
           handleSubscribe().catch(() => {});
         } else {
+          // Auto-request & subscribe on the first user tap/key anywhere so push is enabled by default
+          const onFirstGesture = () => {
+            handleSubscribe().catch(() => {});
+          };
+          window.addEventListener('pointerdown', onFirstGesture, { once: true });
+          window.addEventListener('keydown', onFirstGesture, { once: true });
+          removeGestureListeners = () => {
+            window.removeEventListener('pointerdown', onFirstGesture);
+            window.removeEventListener('keydown', onFirstGesture);
+          };
+
           pushToast?.({
             title: '🔔 Notifications',
-            message: 'Click here to enable real-time order alerts.',
+            message: 'Click anywhere or tap here to enable real-time order alerts.',
             duration: 15000,
             onClick: handleSubscribe
           });
@@ -273,6 +289,7 @@ export const initPushAndForegroundListener = ({ pushToast } = {}) => {
 
   return () => {
     cancelled = true;
+    removeGestureListeners();
     unsubscribeFCM();
   };
 };
