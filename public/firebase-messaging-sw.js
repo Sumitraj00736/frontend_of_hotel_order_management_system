@@ -31,6 +31,8 @@ messaging.onBackgroundMessage((payload) => {
     badge: '/icon.svg',
     vibrate: [200, 100, 200],
     requireInteraction: true,
+    renotify: true,
+    tag: `merorestro-${payload?.data?.orderId || Date.now()}`,
     data: payload?.data || {}
   });
 });

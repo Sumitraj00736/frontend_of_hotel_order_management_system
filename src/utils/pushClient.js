@@ -1,6 +1,7 @@
 import { getToken as firebaseGetToken, deleteToken } from 'firebase/messaging';
 import api from '../api/client.js';
 import { getMessagingInstance, isMessagingSupported, onMessage } from './firebase.js';
+import { pushSystemNotification } from './systemNotifications.js';
 
 const DEVICE_KEY = 'push_device_id';
 
@@ -246,12 +247,21 @@ export const initPushAndForegroundListener = ({ pushToast } = {}) => {
       const messaging = await getMessagingInstance();
       if (messaging && !cancelled) {
         unsubscribeFCM = onMessage(messaging, (payload) => {
+          const title = payload.notification?.title || payload.data?.title || 'New Update';
+          const message = payload.notification?.body || payload.data?.body || 'Check the details.';
           pushToast?.({
             id: payload.data?.orderId || payload.messageId,
-            title: payload.notification?.title || 'New Update',
-            message: payload.notification?.body || 'Check the details.',
+            title,
+            message,
             type: 'info'
           });
+          if (document.visibilityState !== 'visible') {
+            pushSystemNotification({
+              title,
+              body: message,
+              tag: payload.data?.orderId || payload.messageId || 'fcm'
+            });
+          }
         });
       }
     } catch (err) {

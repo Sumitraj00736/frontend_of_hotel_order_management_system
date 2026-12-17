@@ -20,7 +20,8 @@ export const pushSystemNotification = async ({ title, body, tag }) => {
     icon: '/icon.svg',
     badge: '/icon.svg',
     vibrate: [200, 100, 200],
-    tag: `${APP_NOTIFICATION_TAG}:${tag || 'general'}`
+    renotify: true,
+    tag: `${APP_NOTIFICATION_TAG}:${tag || 'general'}:${Date.now()}`
   };
   try {
     if ('serviceWorker' in navigator) {
