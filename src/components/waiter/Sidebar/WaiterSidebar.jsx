@@ -88,22 +88,29 @@ const WaiterSidebar = ({ activeSection = 'dashboard', onSelect, isOpen = true, o
         <nav className="nav-menu">
           {navList.map((id) => {
             const Icon = iconMap[id] || Home;
+            const shortLabel =
+              id === 'dashboard'
+                ? 'Home'
+                : id === 'notifications'
+                  ? 'Alerts'
+                  : id.charAt(0).toUpperCase() + id.slice(1);
+            const badgeText = unreadCount > 99 ? '99+' : unreadCount;
             return (
               <button
                 key={id}
                 type="button"
                 className={`nav-item nav-item-${id} ${activeSection === id ? 'active' : ''}`}
                 aria-current={activeSection === id ? 'page' : undefined}
-                aria-label={id === 'dashboard' ? 'Home' : id === 'notifications' && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : id}
+                aria-label={id === 'dashboard' ? 'Home' : id === 'notifications' && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : shortLabel}
                 onClick={() => onSelect?.(id)}
               >
                 <div className="icon-wrapper">
                   <Icon size={20} strokeWidth={2} />
                   {id === 'notifications' && unreadCount > 0 && (
-                    <span className="unread-dot">{unreadCount}</span>
+                    <span className="unread-dot">{badgeText}</span>
                   )}
                 </div>
-                <span className="nav-label">{id.charAt(0).toUpperCase() + id.slice(1)}</span>
+                <span className="nav-label">{shortLabel}</span>
               </button>
             );
           })}

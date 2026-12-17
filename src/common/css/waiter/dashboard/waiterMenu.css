@@ -151,21 +151,26 @@
 .waiter-menu-empty{ padding:2rem; text-align:center; color:#6b7280; font-weight:600; }
 
 @media (max-width:1200px){
-  .waiter-menu-grid{ grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:1rem; padding:1rem; }
-  .menu-pos-card{ min-height:300px; }
-  .menu-add-btn{ width:40px; height:40px; }
+  .waiter-menu-grid{ grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap:.85rem; padding:.85rem; }
+  .menu-pos-card{ min-height: 245px; }
+  .menu-add-btn{ width:36px; height:36px; }
 }
 
 @media (max-width:768px){
-  .waiter-menu-grid{ grid-template-columns: repeat(2, 1fr); gap:.75rem; padding:.75rem; }
-  .menu-name{ font-size:.96rem; min-height:2.4rem; }
-  .menu-add-btn{ width:38px; height:38px; }
-  .menu-pos-card{ min-height: unset; }
+  .waiter-menu-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap:.6rem; padding:.6rem; }
+  .menu-pos-card{ min-height: unset; border-radius: 12px; }
+  .menu-img-wrapper{ aspect-ratio: 16 / 10; }
+  .menu-info{ padding: .6rem; gap: .3rem; }
+  .menu-category-badge{ font-size: .58rem; padding: 2px 6px; }
+  .menu-name{ font-size:.82rem; min-height:2rem; }
+  .price-label{ font-size: .58rem; }
+  .price-amount{ font-size: .88rem; }
+  .menu-add-btn{ width:32px; height:32px; border-radius: 8px; }
 }
 
 @media (max-width:420px){
-  .waiter-menu-grid{ grid-template-columns: 1fr; padding:.5rem; gap:.6rem; }
-  .menu-name{ font-size:.98rem; }
-  .menu-img-wrapper{ aspect-ratio: 16/9; }
-  .menu-add-btn{ width:36px; height:36px; }
+  .waiter-menu-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); padding:.5rem; gap:.5rem; }
+  .menu-img-wrapper{ aspect-ratio: 16 / 10; }
+  .menu-name{ font-size:.78rem; min-height:1.9rem; }
+  .menu-add-btn{ width:30px; height:30px; }
 }

@@ -67,9 +67,9 @@ const WaiterPOSDashboard = ({
           <div className="pos-workspace-heading">
             <div className="pos-workspace-icon"><ShoppingCart size={19} /></div>
             <div className="pos-workspace-copy">
-              <span className="pos-workspace-eyebrow">ORDER WORKSPACE</span>
-              <h1>Build an order</h1>
-              <p>Choose a service, then add dishes to the ticket.</p>
+              <span className="pos-workspace-eyebrow">CURRENT WORKSPACE</span>
+              <h1>Build an Order</h1>
+              <p>Tap to start adding items</p>
             </div>
           </div>
           <div className="order-type-nav">
@@ -120,6 +120,11 @@ const WaiterPOSDashboard = ({
               tableOptions={tables}
               selectedTableId={selectedTable}
               onTableChange={setSelectedTable}
+              cartItemQuantities={cart.reduce((acc, item) => {
+                const id = item.menuItem?._id || item.menuItem;
+                if (id) acc[id] = (acc[id] || 0) + (Number(item.quantity) || 0);
+                return acc;
+              }, {})}
             />
           ) : (
             <div className="pos-empty-state">No menu permissions</div>
