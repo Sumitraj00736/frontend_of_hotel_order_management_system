@@ -86,6 +86,7 @@ export const canAccessSection = (section, canPermission, { isSuperAdmin = false 
 
   return permissions.some((permission) => canPermission(permission));
 };
+// canPermission is a function that checks if the user has the required permission
 
 export const findFirstAccessibleSection = (
   sections,
