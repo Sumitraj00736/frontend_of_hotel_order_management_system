@@ -15,11 +15,22 @@ export const ensureNotificationPermission = async () => {
 export const pushSystemNotification = async ({ title, body, tag }) => {
   const ok = await ensureNotificationPermission();
   if (!ok) return;
+  const options = {
+    body: body || '',
+    icon: '/icon.svg',
+    badge: '/icon.svg',
+    vibrate: [200, 100, 200],
+    tag: `${APP_NOTIFICATION_TAG}:${tag || 'general'}`
+  };
   try {
-    new Notification(title || 'Hotel OMS', {
-      body: body || '',
-      tag: `${APP_NOTIFICATION_TAG}:${tag || 'general'}`
-    });
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.ready;
+      if (registration?.showNotification) {
+        await registration.showNotification(title || 'MeroRestro', options);
+        return;
+      }
+    }
+    new Notification(title || 'MeroRestro', options);
   } catch (error) {
     // Ignore browser notification errors.
   }
