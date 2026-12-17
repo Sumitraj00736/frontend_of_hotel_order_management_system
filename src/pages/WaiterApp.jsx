@@ -922,15 +922,15 @@ const WaiterApp = () => {
 
        {/* Profile Section */}
 {activeSection === 'profile' && (
-  <div className="content grid-3">
+  <div className="content w-full min-w-0">
     <WaiterProfile profile={profile} onLogout={handleLogout} onSave={saveProfile} saving={profileSaving} />
   </div>
 )}
 
 {/* Analytics Section */}
 {activeSection === 'analytics' && (
-  <div className="content grid-3">
-    <WaiterAnalytics analytics={myAnalytics} />
+  <div className="content w-full min-w-0">
+    <WaiterAnalytics analytics={myAnalytics} promotions={promotions} />
   </div>
 )}
 

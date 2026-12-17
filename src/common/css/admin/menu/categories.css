@@ -82,6 +82,11 @@
 .category-table th { text-align: left; padding: 16px; border-bottom: 1px solid var(--border); background: #fafafa; color: var(--text-muted); font-size: 13px; }
 .category-table td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 
+/* Table view category avatar - constrain oversized images */
+.category-avatar { width: 48px; height: 48px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+.category-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.category-name-text { display: block; }
+
 /* Dropdown Logic */
 .cell-action-wrapper, .card-action-wrapper { 
     position: relative; /* Anchor point for dropdown */

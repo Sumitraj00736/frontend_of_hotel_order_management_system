@@ -1,8 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, Plus, Trash2, Calendar, Hash, User, 
-  CreditCard, FileText, Calculator, ChevronDown,
-  ShoppingCart
+import {
+  X,
+  Plus,
+  Trash2,
+  Calendar,
+  Hash,
+  User,
+  CreditCard,
+  FileText,
+  Calculator,
+  ChevronDown,
+  ShoppingCart,
+  AlertCircle
 } from 'lucide-react';
 import { createPurchase } from './purchaseApi.js';
 import api from '../../../../api/client.js';
@@ -10,13 +19,16 @@ import api from '../../../../api/client.js';
 const emptyItem = () => ({
   ingredientId: '',
   name: '',
-  qty: 0,
+  qty: 1,
   rate: 0,
   amount: 0,
   uom: '',
   accountHead: '',
   description: ''
 });
+
+const inputCls =
+  'w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 transition-all';
 
 export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
   const [supplierId, setSupplierId] = useState('');
@@ -41,8 +53,8 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
 
   useEffect(() => {
     if (!open) return;
-    api.get('/api/suppliers').then(r => setSuppliers(r.data.suppliers || [])).catch(() => {});
-    api.get('/api/inventory/ingredients').then(r => setIngredients(r.data || [])).catch(() => {});
+    api.get('/api/suppliers').then((r) => setSuppliers(r.data.suppliers || [])).catch(() => {});
+    api.get('/api/inventory/ingredients').then((r) => setIngredients(r.data || [])).catch(() => {});
   }, [open]);
 
   if (!open) return null;
@@ -58,17 +70,24 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
       const next = [...prev];
       next[idx] = { ...next[idx], ...patch };
       if (patch.ingredientId) {
-        const ing = ingredients.find(i => i._id === patch.ingredientId);
+        const ing = ingredients.find((i) => i._id === patch.ingredientId);
         if (ing) {
           next[idx].name = ing.name;
           next[idx].uom = ing.unit;
           next[idx].rate = ing.defaultPrice || next[idx].rate;
         }
       }
-      if ('qty' in patch || 'rate' in patch) {
+      if ('qty' in patch || 'rate' in patch || 'ingredientId' in patch) {
         next[idx].amount = recalcAmount(next[idx]);
       }
       return next;
+    });
+  };
+
+  const removeItem = (idx) => {
+    setItems((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      return next.length ? next : [emptyItem()];
     });
   };
 
@@ -81,17 +100,18 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
   const taxAmount = (taxableAmount * Number(taxRate || 0)) / 100;
   const estimatedGrandTotal = Math.max(0, taxableAmount + taxAmount + Number(roundOff || 0));
 
-  const filteredSuppliers = suppliers.filter(s =>
-    !supplierSearch || s.name.toLowerCase().includes(supplierSearch.toLowerCase())
+  const filteredSuppliers = suppliers.filter(
+    (s) => !supplierSearch || s.name.toLowerCase().includes(supplierSearch.toLowerCase())
   );
 
-  const handleSave = async () => {
+  const handleSave = async (e) => {
+    e?.preventDefault();
     setSaving(true);
     setErr('');
     try {
       await createPurchase({
         supplierId: supplierId || undefined,
-        supplierName: supplierName || suppliers.find(s => s._id === supplierId)?.name,
+        supplierName: supplierName || suppliers.find((s) => s._id === supplierId)?.name,
         billDate,
         billReferenceNumber,
         referenceNo: billReferenceNumber,
@@ -118,213 +138,330 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
       onSaved?.();
       onClose();
     } catch (e) {
-      setErr(e?.response?.data?.message || e.message || 'Failed');
+      setErr(e?.response?.data?.message || e.message || 'Failed to save purchase bill');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="fd-modal-overlay">
-      <div className="fd-modal" style={{ maxWidth: 1000, overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
-        <div className="fd-modal-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ background: '#f5a52415', color: '#f5a524', padding: '8px', borderRadius: '10px' }}>
-              <ShoppingCart size={20} />
+    <div
+      className="fixed inset-0 z-[1300] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-sm sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-4xl max-h-[92dvh] bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0 bg-white">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+              <ShoppingCart size={19} />
             </div>
             <div>
-              <h3 style={{ margin: 0 }}>Add Purchase Bill</h3>
-              <p style={{ margin: 0, fontSize: '11px', color: '#94a3b8' }}>Create a new inventory purchase record</p>
+              <h3 className="text-base font-extrabold text-slate-900 m-0">Add Purchase Bill</h3>
+              <p className="text-xs text-slate-400 m-0">Create a new inventory purchase & stock entry</p>
             </div>
           </div>
-          <button className="fd-modal-close" onClick={onClose}><X size={18} /></button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '20px', marginBottom: '24px' }}>
-            <div className="fd-form-row">
-              <label><User size={12} style={{ marginRight: 6 }} />Supplier Name</label>
-              <div style={{ position: 'relative' }}>
-                <input
-                  className="fd-date-input"
-                  style={{ width: '100%', height: '40px' }}
-                  value={supplierId ? (suppliers.find(s => s._id === supplierId)?.name || supplierName) : supplierSearch}
-                  placeholder="Search or type supplier name..."
-                  onChange={(e) => {
-                    setSupplierSearch(e.target.value);
-                    setSupplierId('');
-                    setSupplierName(e.target.value);
-                    setShowSupplierDrop(true);
-                  }}
-                  onFocus={() => setShowSupplierDrop(true)}
-                />
-                {showSupplierDrop && filteredSuppliers.length > 0 && (
-                  <div style={{
-                    position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000,
-                    background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px',
-                    maxHeight: 200, overflowY: 'auto', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                    marginTop: '4px'
-                  }}>
-                    {filteredSuppliers.map(s => (
-                      <div
-                        key={s._id}
-                        style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: '1px solid #f8fafc', transition: 'background 0.2s' }}
-                        className="hover-bg-slate-50"
-                        onMouseDown={() => {
-                          setSupplierId(s._id);
-                          setSupplierName(s.name);
-                          setSupplierSearch('');
-                          setShowSupplierDrop(false);
-                        }}
-                      >
-                        <div style={{ fontWeight: 600, fontSize: '13px', color: '#0f172a' }}>{s.name}</div>
-                        {s.phone && <div style={{ fontSize: '11px', color: '#64748b' }}>{s.phone}</div>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+        {/* Body */}
+        <form onSubmit={handleSave} className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 flex flex-col gap-4">
+          {err && (
+            <div className="shrink-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              <AlertCircle size={15} className="shrink-0" />
+              <span>{err}</span>
+            </div>
+          )}
+
+          {/* Top Meta */}
+          <div className="shrink-0 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="relative">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                <User size={12} className="text-slate-400" /> Supplier Name
+              </label>
+              <input
+                className={inputCls}
+                value={supplierId ? (suppliers.find((s) => s._id === supplierId)?.name || supplierName) : supplierSearch}
+                placeholder="Search or type supplier..."
+                onChange={(e) => {
+                  setSupplierSearch(e.target.value);
+                  setSupplierId('');
+                  setSupplierName(e.target.value);
+                  setShowSupplierDrop(true);
+                }}
+                onFocus={() => setShowSupplierDrop(true)}
+                onBlur={() => setTimeout(() => setShowSupplierDrop(false), 150)}
+              />
+              {showSupplierDrop && filteredSuppliers.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto divide-y divide-slate-100">
+                  {filteredSuppliers.map((s) => (
+                    <button
+                      key={s._id}
+                      type="button"
+                      className="w-full text-left px-3 py-2 hover:bg-orange-50 transition-colors"
+                      onMouseDown={() => {
+                        setSupplierId(s._id);
+                        setSupplierName(s.name);
+                        setSupplierSearch('');
+                        setShowSupplierDrop(false);
+                      }}
+                    >
+                      <div className="text-xs font-bold text-slate-800">{s.name}</div>
+                      {s.phone && <div className="text-[11px] text-slate-400">{s.phone}</div>}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="fd-form-row">
-              <label><Calendar size={12} style={{ marginRight: 6 }} />Bill Date</label>
-              <input 
-                type="date" 
-                className="fd-date-input" 
-                style={{ width: '100%', height: '40px' }}
-                value={billDate} 
-                onChange={(e) => setBillDate(e.target.value)} 
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                <Calendar size={12} className="text-slate-400" /> Bill Date
+              </label>
+              <input
+                type="date"
+                className={inputCls}
+                value={billDate}
+                onChange={(e) => setBillDate(e.target.value)}
               />
             </div>
 
-            <div className="fd-form-row">
-              <label><Hash size={12} style={{ marginRight: 6 }} />Bill Reference</label>
-              <input 
-                className="fd-date-input" 
-                style={{ width: '100%', height: '40px' }}
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                <Hash size={12} className="text-slate-400" /> Bill Reference
+              </label>
+              <input
+                className={inputCls}
                 placeholder="INV-001"
-                value={billReferenceNumber} 
-                onChange={(e) => setBillReferenceNumber(e.target.value)} 
+                value={billReferenceNumber}
+                onChange={(e) => setBillReferenceNumber(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="fd-table-card" style={{ padding: 0, marginBottom: '20px', border: '1px solid #e2e8f0' }}>
-            <table className="fd-table">
-              <thead style={{ background: '#f8fafc' }}>
-                <tr>
-                  <th style={{ width: '40px', textAlign: 'center' }}>#</th>
-                  <th style={{ minWidth: '240px' }}>Item / Ingredient</th>
-                  <th style={{ width: '100px' }}>Qty</th>
-                  <th style={{ width: '100px' }}>UOM</th>
-                  <th style={{ width: '120px' }}>Rate</th>
-                  <th style={{ width: '120px' }}>Amount</th>
-                  <th>Account</th>
-                  <th style={{ width: '40px' }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((row, idx) => (
-                  <tr key={idx}>
-                    <td style={{ textAlign: 'center', fontSize: '12px', color: '#94a3b8' }}>{idx + 1}</td>
-                    <td>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <div style={{ position: 'relative' }}>
-                          <select
-                            style={{ width: '100%', height: '36px', padding: '0 12px', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '13px', appearance: 'none', background: '#fff' }}
-                            value={row.ingredientId}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (val === '__manual__') updateItem(idx, { ingredientId: '', name: '' });
-                              else updateItem(idx, { ingredientId: val });
-                            }}
-                          >
-                            <option value="">— Select ingredient —</option>
-                            {ingredients.map(ing => (
-                              <option key={ing._id} value={ing._id}>{ing.name} ({ing.unit})</option>
-                            ))}
-                            <option value="__manual__">✏ Type manually</option>
-                          </select>
-                          <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '11px', color: '#94a3b8', pointerEvents: 'none' }} />
-                        </div>
-                        {!row.ingredientId && (
-                          <input
-                            style={{ height: '32px', fontSize: '12px', padding: '0 10px', border: '1px solid #e2e8f0', borderRadius: '6px' }}
-                            value={row.name}
-                            placeholder="Type item name..."
-                            onChange={(e) => updateItem(idx, { name: e.target.value })}
-                          />
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <input 
-                        type="number" 
-                        style={{ width: '100%', height: '36px', textAlign: 'right', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px' }}
-                        value={row.qty} 
-                        onChange={(e) => updateItem(idx, { qty: e.target.value })} 
-                      />
-                    </td>
-                    <td>
-                      <input 
-                        style={{ width: '100%', height: '36px', textAlign: 'center', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 6px', fontSize: '12px' }}
-                        value={row.uom} 
-                        onChange={(e) => updateItem(idx, { uom: e.target.value })} 
-                        placeholder="kg/ltr" 
-                      />
-                    </td>
-                    <td>
-                      <input 
-                        type="number" 
-                        style={{ width: '100%', height: '36px', textAlign: 'right', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px' }}
-                        value={row.rate} 
-                        onChange={(e) => updateItem(idx, { rate: e.target.value })} 
-                      />
-                    </td>
-                    <td style={{ fontWeight: 700, color: '#0f172a', textAlign: 'right' }}>
-                      {row.amount.toFixed(2)}
-                    </td>
-                    <td>
-                      <input 
-                        style={{ width: '100%', height: '36px', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px', fontSize: '12px' }}
-                        value={row.accountHead} 
-                        onChange={(e) => updateItem(idx, { accountHead: e.target.value })} 
-                        placeholder="Account..." 
-                      />
-                    </td>
-                    <td>
-                      <button 
-                        className="fd-modal-close" 
-                        style={{ width: '28px', height: '28px', background: '#fef2f2', color: '#dc2626' }}
-                        onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div style={{ padding: '12px 16px', background: '#f8fafc' }}>
-              <button 
-                className="fd-action-btn ghost" 
-                style={{ width: '100%', justifyContent: 'center', borderStyle: 'dashed', background: '#fff' }}
+          {/* Items Section */}
+          <div className="shrink-0 rounded-2xl border border-slate-200/80 bg-slate-50/50 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-slate-200/70 bg-slate-50 flex items-center justify-between">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                Purchase Items ({items.length})
+              </span>
+              <button
+                type="button"
                 onClick={() => setItems((prev) => [...prev, emptyItem()])}
+                className="inline-flex items-center gap-1 px-2.5 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100"
               >
-                <Plus size={16} />
-                <span>Add Another Item</span>
+                <Plus size={13} /> Add Item
+              </button>
+            </div>
+
+            {/* Mobile Item Cards */}
+            <div className="md:hidden p-3 flex flex-col gap-3 max-h-72 overflow-y-auto">
+              {items.map((row, idx) => (
+                <div key={idx} className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-400">Item #{idx + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(idx)}
+                      className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                  <select
+                    className={inputCls}
+                    value={row.ingredientId}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__manual__') updateItem(idx, { ingredientId: '', name: '' });
+                      else updateItem(idx, { ingredientId: val });
+                    }}
+                  >
+                    <option value="">— Select ingredient —</option>
+                    {ingredients.map((ing) => (
+                      <option key={ing._id} value={ing._id}>
+                        {ing.name} ({ing.unit})
+                      </option>
+                    ))}
+                    <option value="__manual__">✏ Type manually</option>
+                  </select>
+                  {!row.ingredientId && (
+                    <input
+                      className={inputCls}
+                      value={row.name}
+                      placeholder="Type item name..."
+                      onChange={(e) => updateItem(idx, { name: e.target.value })}
+                    />
+                  )}
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Qty</label>
+                      <input
+                        type="number"
+                        className={inputCls}
+                        value={row.qty}
+                        onChange={(e) => updateItem(idx, { qty: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-0.5">UOM</label>
+                      <input
+                        className={inputCls}
+                        value={row.uom}
+                        placeholder="kg/ltr"
+                        onChange={(e) => updateItem(idx, { uom: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 mb-0.5">Rate</label>
+                      <input
+                        type="number"
+                        className={inputCls}
+                        value={row.rate}
+                        onChange={(e) => updateItem(idx, { rate: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                    <span className="text-slate-400 font-semibold">Line Total</span>
+                    <span className="font-extrabold text-slate-900">Rs {Number(row.amount || 0).toFixed(2)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-auto max-h-64">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 z-10 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                  <tr>
+                    <th className="px-3 py-2.5 text-center w-10">#</th>
+                    <th className="px-3 py-2.5 text-left min-w-[210px]">Item / Ingredient</th>
+                    <th className="px-3 py-2.5 text-right w-24">Qty</th>
+                    <th className="px-3 py-2.5 text-center w-20">UOM</th>
+                    <th className="px-3 py-2.5 text-right w-28">Rate</th>
+                    <th className="px-3 py-2.5 text-right w-24">Amount</th>
+                    <th className="px-3 py-2.5 text-left w-32">Account</th>
+                    <th className="px-3 py-2.5 w-10"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/60 bg-white">
+                  {items.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="px-3 py-2 text-center text-slate-400 font-semibold">{idx + 1}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex flex-col gap-1.5">
+                          <div className="relative">
+                            <select
+                              className={`${inputCls} pr-7 appearance-none`}
+                              value={row.ingredientId}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val === '__manual__') updateItem(idx, { ingredientId: '', name: '' });
+                                else updateItem(idx, { ingredientId: val });
+                              }}
+                            >
+                              <option value="">— Select ingredient —</option>
+                              {ingredients.map((ing) => (
+                                <option key={ing._id} value={ing._id}>
+                                  {ing.name} ({ing.unit})
+                                </option>
+                              ))}
+                              <option value="__manual__">✏ Type manually</option>
+                            </select>
+                            <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                          </div>
+                          {!row.ingredientId && (
+                            <input
+                              className="w-full h-8 px-2.5 rounded-lg border border-slate-200 text-xs"
+                              value={row.name}
+                              placeholder="Type item name..."
+                              onChange={(e) => updateItem(idx, { name: e.target.value })}
+                            />
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-2 py-2">
+                        <input
+                          type="number"
+                          className={`${inputCls} text-right`}
+                          value={row.qty}
+                          onChange={(e) => updateItem(idx, { qty: e.target.value })}
+                        />
+                      </td>
+                      <td className="px-2 py-2">
+                        <input
+                          className={`${inputCls} text-center`}
+                          value={row.uom}
+                          placeholder="kg"
+                          onChange={(e) => updateItem(idx, { uom: e.target.value })}
+                        />
+                      </td>
+                      <td className="px-2 py-2">
+                        <input
+                          type="number"
+                          className={`${inputCls} text-right`}
+                          value={row.rate}
+                          onChange={(e) => updateItem(idx, { rate: e.target.value })}
+                        />
+                      </td>
+                      <td className="px-3 py-2 text-right font-extrabold text-slate-900">
+                        {Number(row.amount || 0).toFixed(2)}
+                      </td>
+                      <td className="px-2 py-2">
+                        <input
+                          className={inputCls}
+                          value={row.accountHead}
+                          placeholder="Account..."
+                          onChange={(e) => updateItem(idx, { accountHead: e.target.value })}
+                        />
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => removeItem(idx)}
+                          className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="p-3 bg-slate-50 border-t border-slate-200/70">
+              <button
+                type="button"
+                onClick={() => setItems((prev) => [...prev, emptyItem()])}
+                className="w-full h-9 rounded-xl border border-dashed border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Plus size={14} /> Add Another Item
               </button>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', alignItems: 'start' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div className="fd-form-row">
-                  <label><CreditCard size={12} style={{ marginRight: 6 }} />Payment Mode</label>
-                  <select 
-                    style={{ height: '40px', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 12px' }}
-                    value={paymentMethod} 
+          {/* Bottom Split: Payment Options & Summary */}
+          <div className="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-7 flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                    <CreditCard size={12} className="text-slate-400" /> Payment Mode
+                  </label>
+                  <select
+                    className={inputCls}
+                    value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
                   >
                     <option value="cash">Cash</option>
@@ -334,11 +471,13 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
                     <option value="owner">Owner</option>
                   </select>
                 </div>
-                <div className="fd-form-row">
-                  <label><FileText size={12} style={{ marginRight: 6 }} />Status</label>
-                  <select 
-                    style={{ height: '40px', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 12px' }}
-                    value={paymentStatus} 
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1">
+                    <FileText size={12} className="text-slate-400" /> Status
+                  </label>
+                  <select
+                    className={inputCls}
+                    value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value)}
                   >
                     <option value="paid">Paid</option>
@@ -346,104 +485,109 @@ export default function PurchaseBillFormModal({ open, onClose, onSaved }) {
                   </select>
                 </div>
               </div>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                <div className="fd-form-row">
-                  <label>Discount Type</label>
-                  <select 
-                    style={{ height: '40px', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0 10px' }}
-                    value={discountType} 
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Discount Type</label>
+                  <select
+                    className={inputCls}
+                    value={discountType}
                     onChange={(e) => setDiscountType(e.target.value)}
                   >
-                    <option value="amount">Fixed</option>
+                    <option value="amount">Fixed (Rs)</option>
                     <option value="percent">Percent (%)</option>
                   </select>
                 </div>
-                <div className="fd-form-row">
-                  <label>Discount Value</label>
-                  <input 
-                    type="number" 
-                    className="fd-date-input" 
-                    style={{ height: '40px' }}
-                    value={discountValue} 
-                    onChange={(e) => setDiscountValue(e.target.value)} 
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Discount</label>
+                  <input
+                    type="number"
+                    className={inputCls}
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(e.target.value)}
                   />
                 </div>
-                <div className="fd-form-row">
-                  <label>Tax (%)</label>
-                  <input 
-                    type="number" 
-                    className="fd-date-input" 
-                    style={{ height: '40px' }}
-                    value={taxRate} 
-                    onChange={(e) => setTaxRate(e.target.value)} 
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Tax (%)</label>
+                  <input
+                    type="number"
+                    className={inputCls}
+                    value={taxRate}
+                    onChange={(e) => setTaxRate(e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="fd-form-row">
-                <label>Remarks / Notes</label>
-                <textarea 
-                  className="fd-date-input"
-                  style={{ height: '80px', padding: '12px' }}
-                  value={note} 
-                  onChange={(e) => setNote(e.target.value)} 
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Remarks / Notes</label>
+                <textarea
+                  rows={2}
+                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
                   placeholder="Additional information about this purchase..."
                 />
               </div>
             </div>
 
-            <div style={{ background: '#0f172a', borderRadius: '16px', padding: '24px', color: '#fff' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', borderBottom: '1px solid #334155', paddingBottom: '12px' }}>
-                <Calculator size={18} color="#f5a524" />
-                <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>Payment Summary</h4>
+            {/* Dark Payment Summary Card */}
+            <div className="lg:col-span-5 rounded-2xl bg-slate-900 text-white p-5 shadow-lg flex flex-col gap-3">
+              <div className="flex items-center gap-2 pb-3 border-b border-slate-700">
+                <Calculator size={17} className="text-amber-400" />
+                <h4 className="text-sm font-extrabold m-0">Payment Summary</h4>
               </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#94a3b8' }}>
+
+              <div className="flex flex-col gap-2 text-xs">
+                <div className="flex justify-between text-slate-300">
                   <span>Subtotal</span>
-                  <span style={{ color: '#fff' }}>Rs {totalAmount.toFixed(2)}</span>
+                  <span className="font-bold text-white">Rs {totalAmount.toFixed(2)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#94a3b8' }}>
+                <div className="flex justify-between text-slate-300">
                   <span>Discount {discountType === 'percent' ? `(${discountValue}%)` : ''}</span>
-                  <span style={{ color: '#ef4444' }}>- Rs {discountAmount.toFixed(2)}</span>
+                  <span className="font-bold text-rose-400">- Rs {discountAmount.toFixed(2)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#94a3b8' }}>
+                <div className="flex justify-between text-slate-300">
                   <span>Tax ({taxRate}%)</span>
-                  <span style={{ color: '#fff' }}>+ Rs {taxAmount.toFixed(2)}</span>
+                  <span className="font-bold text-white">+ Rs {taxAmount.toFixed(2)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#94a3b8' }}>
+                <div className="flex justify-between items-center text-slate-300">
                   <span>Round Off</span>
-                  <input 
-                    type="number" 
-                    style={{ background: 'transparent', border: 'none', borderBottom: '1px dashed #334155', color: '#fff', width: '60px', textAlign: 'right', outline: 'none' }}
-                    value={roundOff} 
-                    onChange={(e) => setRoundOff(e.target.value)} 
+                  <input
+                    type="number"
+                    className="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-right text-xs text-white outline-none focus:border-amber-400"
+                    value={roundOff}
+                    onChange={(e) => setRoundOff(e.target.value)}
                   />
                 </div>
-                
-                <div style={{ marginTop: '12px', paddingTop: '16px', borderTop: '2px solid #1e293b', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '16px', fontWeight: 600 }}>Grand Total</span>
-                  <span style={{ fontSize: '24px', fontWeight: 800, color: '#f5a524' }}>Rs {estimatedGrandTotal.toFixed(2)}</span>
-                </div>
+              </div>
+
+              <div className="pt-3 mt-1 border-t border-slate-700 flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-200">Grand Total</span>
+                <span className="text-xl font-extrabold text-amber-400">
+                  Rs {estimatedGrandTotal.toFixed(2)}
+                </span>
               </div>
             </div>
           </div>
-        </div>
 
-        {err && <div style={{ padding: '12px 24px', background: '#fef2f2', color: '#dc2626', fontSize: '13px', borderTop: '1px solid #fee2e2' }}>{err}</div>}
-
-        <div className="fd-modal-form" style={{ padding: '16px 24px', background: '#f8fafc', borderTop: '1px solid #e2e8f0', flexDirection: 'row', justifyContent: 'flex-end', gap: '12px', marginTop: 0 }}>
-          <button className="fd-action-btn ghost" onClick={onClose} style={{ minWidth: '100px' }}>Cancel</button>
-          <button 
-            className="fd-action-btn primary" 
-            onClick={handleSave} 
-            disabled={saving}
-            style={{ minWidth: '160px', height: '40px' }}
-          >
-            {saving ? 'Processing...' : 'Complete Purchase'}
-          </button>
-        </div>
+          {/* Footer */}
+          <div className="shrink-0 flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 h-10 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 h-10 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold shadow-md shadow-orange-500/20 disabled:opacity-50"
+            >
+              {saving ? 'Processing...' : 'Complete Purchase'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

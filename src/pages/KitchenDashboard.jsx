@@ -366,6 +366,31 @@ const KitchenDashboard = () => {
                 </div>
               </div>
 
+              {/* Mobile Live Status Filter Pills */}
+              {orderSection === 'active' && (
+                <div className="md:hidden px-4 pt-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                  {[
+                    { id: '', label: `All (${activeOrders.length})` },
+                    { id: 'pending', label: `Pending (${activeOrders.filter((o) => o.status === 'pending').length})` },
+                    { id: 'preparing', label: `Preparing (${activeOrders.filter((o) => o.status === 'preparing').length})` },
+                    { id: 'ready', label: `Ready (${activeOrders.filter((o) => o.status === 'ready').length})` }
+                  ].map((st) => (
+                    <button
+                      key={st.id || 'all'}
+                      type="button"
+                      onClick={() => setStatusFilter(statusFilter === st.id ? '' : st.id)}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border shrink-0 transition-all ${
+                        statusFilter === st.id
+                          ? 'bg-orange-500 border-orange-500 text-white shadow-sm'
+                          : 'bg-white border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <KitchenOrdersGrid
                 orders={displayedOrders}
                 mode={orderSection}

@@ -135,14 +135,13 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
       animate={{ y: 0, opacity: 1 }}
       exit={{ scale: 0.96, opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className={`relative w-full rounded-2xl bg-white border overflow-hidden flex flex-col shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 ${
+      className={`relative w-full h-full rounded-2xl bg-white border overflow-hidden flex flex-col shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 ${
         isUrgent
-          ? 'border-rose-300 ring-1 ring-rose-200'
+          ? 'border-rose-300 ring-2 ring-rose-100'
           : isPaid
           ? 'border-emerald-200/80'
           : 'border-slate-200/90 hover:border-orange-300'
       }`}
-      style={{ maxWidth: 620 }}
     >
       {/* ─── Status accent top strip ─── */}
       <div className={`h-1.5 w-full bg-gradient-to-r ${accent} shrink-0`} />
@@ -280,28 +279,30 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
 
                 {/* Per-item quick status controls */}
                 {!isPaid && onUpdateItemStatus && (
-                  <div className="flex items-center gap-1.5 pl-8">
-                    {[
-                      { status: 'preparing', label: 'Prep', cls: 'text-blue-700 border-blue-200 hover:bg-blue-50', activeCls: 'bg-blue-600 text-white border-blue-600' },
-                      { status: 'ready', label: 'Ready', cls: 'text-amber-700 border-amber-200 hover:bg-amber-50', activeCls: 'bg-amber-500 text-white border-amber-500' },
-                      { status: 'served', label: 'Served', cls: 'text-emerald-700 border-emerald-200 hover:bg-emerald-50', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
-                    ].map((btn) => {
-                      const isCurrent = itemStatus === btn.status;
-                      const isBusy = updatingItemKey === `${itemKey}:${btn.status}`;
-                      return (
-                        <button
-                          key={btn.status}
-                          type="button"
-                          disabled={Boolean(updatingItemKey) || isCurrent}
-                          onClick={() => handleItemAction(itemKey, btn.status)}
-                          className={`min-w-14 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
-                            isCurrent ? btn.activeCls : `bg-white ${btn.cls}`
-                          } ${isBusy ? 'opacity-60' : ''}`}
-                        >
-                          {isBusy ? '...' : btn.label}
-                        </button>
-                      );
-                    })}
+                  <div className="inline-flex items-center gap-1 pl-8">
+                    <div className="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 gap-0.5">
+                      {[
+                        { status: 'preparing', label: 'Prep', cls: 'text-slate-600 hover:text-blue-700 hover:bg-white', activeCls: 'bg-blue-600 text-white shadow-sm' },
+                        { status: 'ready', label: 'Ready', cls: 'text-slate-600 hover:text-amber-700 hover:bg-white', activeCls: 'bg-amber-500 text-white shadow-sm' },
+                        { status: 'served', label: 'Served', cls: 'text-slate-600 hover:text-emerald-700 hover:bg-white', activeCls: 'bg-emerald-600 text-white shadow-sm' },
+                      ].map((btn) => {
+                        const isCurrent = itemStatus === btn.status;
+                        const isBusy = updatingItemKey === `${itemKey}:${btn.status}`;
+                        return (
+                          <button
+                            key={btn.status}
+                            type="button"
+                            disabled={Boolean(updatingItemKey) || isCurrent}
+                            onClick={() => handleItemAction(itemKey, btn.status)}
+                            className={`min-w-12 px-2.5 py-1 rounded-md text-[10.5px] font-bold transition-all ${
+                              isCurrent ? btn.activeCls : btn.cls
+                            } ${isBusy ? 'opacity-60' : ''}`}
+                          >
+                            {isBusy ? '...' : btn.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>

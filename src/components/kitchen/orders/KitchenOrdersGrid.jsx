@@ -59,10 +59,7 @@ const KitchenOrdersGrid = ({
   }
 
   return (
-    <div
-      className="grid w-full justify-items-start items-start gap-4 p-4 sm:gap-5 sm:p-5 lg:p-6"
-      style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))' }}
-    >
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 w-full items-stretch gap-4 p-4 sm:gap-5 sm:p-5 lg:p-6">
       <AnimatePresence>
         {orders.map((order) => (
           <KitchenOrderCard

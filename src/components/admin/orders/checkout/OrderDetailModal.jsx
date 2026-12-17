@@ -27,6 +27,7 @@ const OrderDetailModal = ({
 }) => {
   const [localOrder, setLocalOrder] = useState(order);
   const [activeTab, setActiveTab] = useState('customer');
+  const [mobileSection, setMobileSection] = useState('items'); // 'items' | 'summary' | 'invoice'
   const [paymentStatus, setPaymentStatus] = useState(order.paymentStatus || 'paid');
   const initialMethod = order.paymentMethod || paymentMethods?.[order._id] || '';
   // Payment objects use { type, amount } — not method
@@ -245,19 +246,25 @@ const OrderDetailModal = ({
   return createPortal(
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-[1200] flex bg-gray-50"
+        className="fixed inset-0 z-[1200] flex items-end lg:items-stretch bg-slate-900/50 backdrop-blur-[2px] lg:bg-gray-50 lg:backdrop-blur-none"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        onClick={onClose}
       >
         <motion.div
-          className="relative w-full h-full bg-gray-50 flex flex-col overflow-hidden"
-          initial={{ y: -40, opacity: 0, scale: 0.97 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 40, opacity: 0, scale: 0.97 }}
-          transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+          className="relative w-full h-[92dvh] lg:h-full bg-gray-50 flex flex-col overflow-hidden rounded-t-3xl lg:rounded-none shadow-2xl lg:shadow-none"
+          initial={{ y: '100%', opacity: 0.9 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '100%', opacity: 0.9 }}
+          transition={{ type: 'spring', damping: 30, stiffness: 310 }}
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Mobile Sheet Grabber */}
+          <div className="lg:hidden flex justify-center pt-2 pb-1 bg-white shrink-0">
+            <span className="w-10 h-1 rounded-full bg-gray-300" />
+          </div>
+
           {/* Header */}
           <OrderHeader
             title={`Checkout — Table ${order.table?.tableNumber || '–'}`}
@@ -265,10 +272,32 @@ const OrderDetailModal = ({
             onPrint={() => onPrint(order._id)}
           />
 
+          {/* Mobile Section Tabs */}
+          <div className="lg:hidden grid grid-cols-3 gap-1.5 px-3 py-2 bg-white border-b border-gray-100 shrink-0">
+            {[
+              { id: 'items', label: `Items (${items.length})` },
+              { id: 'summary', label: 'Summary' },
+              { id: 'invoice', label: 'Invoice' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMobileSection(tab.id)}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition ${
+                  mobileSection === tab.id
+                    ? 'bg-orange-500 text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Body */}
-          <div className="flex flex-1 overflow-hidden">
+          <div className="flex flex-col lg:flex-row flex-1 min-h-0 overflow-hidden">
             {/* ─── Left column: items + customer + remarks + payment ─── */}
-            <div className="flex flex-col flex-1 min-w-0 gap-3 p-4 overflow-y-auto">
+            <div className={`${mobileSection === 'items' ? 'flex' : 'hidden'} lg:flex flex-col flex-1 min-w-0 gap-3 p-3 sm:p-4 overflow-y-auto`}>
               {/* Section header */}
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-700">Order Items</h3>
@@ -324,7 +353,7 @@ const OrderDetailModal = ({
             </div>
 
             {/* ─── Middle column: summary ─── */}
-            <div className="w-80 flex flex-col gap-3 p-4 border-l border-gray-100 overflow-y-auto shrink-0">
+            <div className={`${mobileSection === 'summary' ? 'flex' : 'hidden'} lg:flex w-full lg:w-80 flex-1 lg:flex-none flex-col gap-3 p-3 sm:p-4 lg:border-l border-gray-100 overflow-y-auto shrink-0`}>
               <h3 className="text-sm font-semibold text-gray-700">Bill Summary</h3>
 
               <OrderSummaryPanel
@@ -385,7 +414,7 @@ const OrderDetailModal = ({
             </div>
 
             {/* ─── Right column: invoice preview (independently scrollable) ─── */}
-            <div className="w-96 flex flex-col p-4 border-l border-gray-100 shrink-0 overflow-hidden">
+            <div className={`${mobileSection === 'invoice' ? 'flex' : 'hidden'} lg:flex w-full lg:w-96 flex-1 lg:flex-none flex-col p-3 sm:p-4 lg:border-l border-gray-100 shrink-0 overflow-hidden`}>
               <h3 className="text-sm font-semibold text-gray-700 mb-3 shrink-0">Invoice Preview</h3>
               <div className="flex-1 overflow-y-auto">
                 <OrderInvoicePanel
@@ -411,6 +440,60 @@ const OrderDetailModal = ({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Mobile Sticky Checkout Footer */}
+          <div className="lg:hidden shrink-0 bg-white border-t border-gray-200 px-3 py-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                {selectedPaymentMethod ? `Pay via ${selectedPaymentMethod}` : 'Total Amount'}
+              </div>
+              <div className="text-base font-extrabold text-gray-900">
+                Rs {total.toFixed(2)}
+              </div>
+            </div>
+            {!isPaid ? (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleManualSave}
+                  disabled={isSyncing}
+                  className="flex items-center justify-center gap-1 px-3 h-10 text-xs font-bold text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 disabled:opacity-50"
+                >
+                  <Save size={14} />
+                  <span>{isSyncing ? 'Saving' : 'Save'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!selectedPaymentMethod) {
+                      setMobileSection('items');
+                      return;
+                    }
+                    handleConfirmPay();
+                  }}
+                  disabled={isSyncing}
+                  className="flex items-center justify-center gap-1.5 px-4 h-10 text-xs font-bold text-white bg-primary rounded-xl shadow-md disabled:opacity-50"
+                >
+                  <CreditCard size={14} />
+                  <span>
+                    {isSyncing
+                      ? 'Processing...'
+                      : !selectedPaymentMethod
+                        ? 'Select Method'
+                        : 'Confirm Pay'}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { setFinalOrder(order); setShowReceipt(true); }}
+                className="flex items-center justify-center gap-1.5 px-4 h-10 text-xs font-bold text-green-700 border border-green-300 bg-green-50 rounded-xl"
+              >
+                <Receipt size={14} /> Print Receipt
+              </button>
+            )}
           </div>
         </motion.div>
       </motion.div>

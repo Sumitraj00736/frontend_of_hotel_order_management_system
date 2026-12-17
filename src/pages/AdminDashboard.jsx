@@ -1863,25 +1863,29 @@ const AdminDashboard = () => {
           )}
 
           {showAdminSuccessPopup && lastCreatedOrder && (
-            <div className="checkout-overlay">
+            <div
+              className="fixed inset-0 z-[1300] flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-sm sm:p-4"
+              onClick={() => setShowAdminSuccessPopup(false)}
+            >
               <div
-                className="checkout-panel text-center p-5"
-                style={{ maxWidth: '400px', height: 'auto', borderRadius: '12px', background: '#fff' }}
+                className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-100 p-6 pb-[calc(24px+env(safe-area-inset-bottom))] text-center animate-in"
+                onClick={(e) => e.stopPropagation()}
               >
-                <div className="mb-4 text-success">
-                  <div
-                    className="icon-circle bg-success-soft text-success mx-auto mb-3"
-                    style={{ width: '80px', height: '80px' }}
-                  >
-                    <CheckCircle size={48} />
-                  </div>
-                  <h3 className="fw-bold">Order Confirmed!</h3>
-                  <p className="text-muted">
-                    Table {lastCreatedOrder.table?.tableNumber} is successfully booked.
-                  </p>
+                <div className="sm:hidden flex justify-center pb-3">
+                  <span className="w-10 h-1 rounded-full bg-slate-200" />
                 </div>
+                <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                  <CheckCircle size={34} strokeWidth={2.2} />
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900 mb-1">Order Confirmed!</h3>
+                <p className="text-sm text-slate-500 mb-5">
+                  {lastCreatedOrder.table?.tableNumber
+                    ? `Table ${lastCreatedOrder.table.tableNumber} has been sent to the kitchen.`
+                    : 'Your order has been sent to the kitchen.'}
+                </p>
                 <button
-                  className="btn btn-primary w-100 py-2 fw-bold"
+                  type="button"
+                  className="w-full h-11 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-md shadow-orange-500/20 transition-all active:scale-[0.98]"
                   onClick={() => setShowAdminSuccessPopup(false)}
                 >
                   Great!
