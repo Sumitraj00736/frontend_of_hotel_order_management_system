@@ -19,8 +19,14 @@ import './common/css/admin/orders/orderDetail.css';
 import './common/css/admin/tables/tables.css';
 import './common/css/admin/users/users.css';
 import App from './App.jsx';
-import { ThemeProvider } from './components/ThemeContext.jsx';
 import { AuthProvider } from './contexts/AuthContext.jsx';
+
+if (typeof document !== 'undefined') {
+  document.body.classList.remove('dark-mode');
+}
+if (typeof localStorage !== 'undefined') {
+  localStorage.removeItem('theme');
+}
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
@@ -40,12 +46,10 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </AuthProvider>
   </React.StrictMode>
 );

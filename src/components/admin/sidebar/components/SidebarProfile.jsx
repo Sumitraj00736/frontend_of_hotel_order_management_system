@@ -7,7 +7,6 @@ import {
   ChevronsUpDown, UserRound, LogOut, Maximize2,
   CalendarDays, MessageSquare, MessageCircle, Share2, Bell,
 } from 'lucide-react';
-import ThemeToggle from '../../../ThemeToggle.jsx';
 
 const ProfileAction = ({ icon, label, bg, text, onClick }) => (
   <button
@@ -126,7 +125,6 @@ const SidebarProfile = ({
           {/* Actions */}
           <div className="p-2 flex flex-col gap-0.5">
             <ProfileAction icon={<UserRound size={14} />}    label="Profile Setting"    bg="bg-blue-50"   text="text-blue-500"   onClick={onProfileSetting} />
-            <div className="px-3 py-2"><ThemeToggle /></div>
             <ProfileAction icon={<Maximize2 size={14} />}    label="Enter Full Screen"  bg="bg-purple-50" text="text-purple-500" onClick={onFullScreen} />
 
             {/* Date mode toggle */}
