@@ -2,39 +2,39 @@ import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const TransactionPagination = ({ page, limit, total, rowsCount, onPrev, onNext }) => {
-  if (total <= limit && page === 1) return null;
+  const totalPages = total > 0 ? Math.ceil(total / limit) : 1;
+
+  if (total === 0) return null;
 
   return (
-    <div style={{ 
-      marginTop: '24px', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'space-between',
-      padding: '0 8px'
-    }}>
-      <div style={{ fontSize: '13px', color: '#64748b', fontWeight: 500 }}>
-        Showing <span style={{ color: '#0f172a', fontWeight: 700 }}>{rowsCount}</span> of <span style={{ color: '#0f172a', fontWeight: 700 }}>{total}</span> transactions
+    <div className="mt-6 flex items-center justify-between px-6 py-3 border-t border-slate-100 bg-slate-50">
+      <div className="text-sm text-slate-600">
+        Showing <span className="font-semibold text-slate-900">{rowsCount}</span> of{' '}
+        <span className="font-semibold text-slate-900">{total}</span> transactions
       </div>
-      
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <button 
-          className="fd-action-btn ghost" 
-          disabled={page <= 1} 
+
+      <div className="flex items-center gap-2">
+        <button
           onClick={onPrev}
-          style={{ padding: '6px 12px' }}
+          disabled={page <= 1}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft size={16} />
           <span>Previous</span>
         </button>
-        <button 
-          className="fd-action-btn ghost" 
-          disabled={page * limit >= total} 
+        <button
           onClick={onNext}
-          style={{ padding: '6px 12px' }}
+          disabled={page >= totalPages}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <span>Next</span>
           <ChevronRight size={16} />
         </button>
+        <select className="px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          {[10, 20, 50].map((size) => (
+            <option key={size} value={size}>{size} / page</option>
+          ))}
+        </select>
       </div>
     </div>
   );

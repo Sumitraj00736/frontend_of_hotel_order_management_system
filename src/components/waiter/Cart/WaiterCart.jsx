@@ -43,9 +43,9 @@ const WaiterCart = ({
           </div>
           <h5 className="m-0 fw-bold">Order Details</h5>
         </div>
-        
+
         <div className="header-actions">
-           {selectedTable && (
+          {selectedTable && (
             <button className="btn-clear-table" onClick={onFreeTable}>
               Clear T-{tables.find(t => t._id === selectedTable)?.tableNumber}
             </button>
@@ -57,13 +57,13 @@ const WaiterCart = ({
       </div>
 
       <div className="pos-order-type-tabs">
-        <button 
+        <button
           className={`tab-btn ${orderType === 'dine_in' ? 'active' : ''}`}
           onClick={() => onOrderTypeChange?.('dine_in')}
         >
           <UtensilsCrossed size={16} /> <span>Dine-in</span>
         </button>
-        <button 
+        <button
           className={`tab-btn ${orderType === 'takeaway' ? 'active' : ''}`}
           onClick={() => onOrderTypeChange?.('takeaway')}
         >
@@ -208,7 +208,7 @@ const WaiterCart = ({
       <div className="pos-cart-footer">
         <div className="total-container">
           <span className="total-label">Subtotal</span>
-          <span className="total-value">NPR {cartTotal.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+          <span className="total-value">NPR {cartTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
         </div>
         <button className="place-order-btn" onClick={onPlaceOrder}>
           {editing ? 'UPDATE ORDER' : 'CONFIRM ORDER'}

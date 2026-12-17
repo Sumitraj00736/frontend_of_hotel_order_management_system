@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchFinanceDashboard, fetchTransactions } from './transactionsApi.js';
-import '../../../../common/css/admin/finance/finance.css';
 
 // Modular Components
 import SectionHeader from '../shared/SectionHeader.jsx';
@@ -51,9 +50,10 @@ export default function TransactionsPage() {
   }, [load]);
 
   return (
-    <div className="fd-root">
-      <SectionHeader 
-        title="Transaction History"
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Header */}
+      <SectionHeader
+        title="Transactions"
         dateFrom={dateFrom}
         onDateFromChange={setDateFrom}
         dateTo={dateTo}
@@ -62,18 +62,29 @@ export default function TransactionsPage() {
         loading={loading}
       />
 
-      <TransactionKpiGrid kpis={kpis} />
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+        {/* KPI Grid */}
+        <section className="mb-6">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">Financial Overview</h2>
+          <TransactionKpiGrid kpis={kpis} loading={loading} />
+        </section>
 
-      <TransactionTable rows={rows} loading={loading} />
+        {/* Transaction Table */}
+        <section className="bg-white rounded-xl shadow-sm border border-slate-200">
+          <TransactionTable rows={rows} loading={loading} />
 
-      <TransactionPagination 
-        page={page} 
-        limit={limit} 
-        total={total} 
-        rowsCount={rows.length}
-        onPrev={() => setPage((p) => Math.max(1, p - 1))}
-        onNext={() => setPage((p) => p + 1)}
-      />
+          {/* Pagination */}
+          <TransactionPagination
+            page={page}
+            limit={limit}
+            total={total}
+            rowsCount={rows.length}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => p + 1)}
+          />
+        </section>
+      </main>
     </div>
   );
 }

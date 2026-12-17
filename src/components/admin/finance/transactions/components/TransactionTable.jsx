@@ -1,57 +1,66 @@
 import React from 'react';
+import { FileDown } from 'lucide-react';
 import { formatMoney } from '../../shared/formatMoney.js';
 
 const TransactionTable = ({ rows, loading }) => {
-  if (loading) return <div className="fd-empty">Loading transactions...</div>;
-  if (!rows?.length) return <div className="fd-empty">No transactions found for the selected range.</div>;
+  if (loading) return <div className="text-center py-12">Loading transactions...</div>;
+  if (!rows?.length) return <div className="text-center py-12">No transactions found for the selected range.</div>;
+
+  const getStatusClass = (status = '') => {
+    const normalized = status.toLowerCase();
+    if (normalized.includes('paid')) return 'bg-emerald-100 text-emerald-800';
+    if (normalized.includes('pending')) return 'bg-amber-100 text-amber-800';
+    if (normalized.includes('cancel')) return 'bg-slate-100 text-slate-800';
+    return 'bg-slate-100 text-slate-800';
+  };
+
+  const getTypeClass = (type = '') => {
+    const normalized = type.toLowerCase();
+    if (normalized.includes('sales')) return 'bg-green-100 text-green-800';
+    if (normalized.includes('expense') || normalized.includes('purchase')) return 'bg-red-100 text-red-800';
+    return 'bg-slate-100 text-slate-800';
+  };
 
   return (
-    <div className="fd-table-card" style={{ padding: '0', overflow: 'hidden' }}>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="fd-table">
-          <thead>
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200">
+      <div className="px-6 py-4 border-b border-slate-100">
+        <h3 className="text-lg font-semibold text-slate-900">Transactions</h3>
+        <p className="text-sm text-slate-500">Recent financial activities</p>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-slate-100">
+          <thead className="bg-slate-50">
             <tr>
-              <th>Entry Date</th>
-              <th>TXN Date</th>
-              <th>TXN No</th>
-              <th>Particular</th>
-              <th>TXN Type</th>
-              <th>Parties</th>
-              <th>PMT Mode</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Entry By</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Ref</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Particular</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Type</th>
+              <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-100">
             {rows.map((row, i) => (
-              <tr key={i}>
-                <td>{row.entryDate ? new Date(row.entryDate).toLocaleDateString() : '—'}</td>
-                <td>{row.txnDate ? new Date(row.txnDate).toLocaleDateString() : '—'}</td>
-                <td>
-                  <span className="fd-inv-link">{row.txnNo}</span>
-                </td>
-                <td style={{ fontWeight: 600 }}>{row.particular}</td>
-                <td>
-                  <span className={`fd-type-badge ${row.txnType?.toLowerCase().includes('sales') ? 'sales' : row.txnType?.toLowerCase().includes('expense') ? 'expense' : ''}`}>
-                    {row.txnType}
-                  </span>
-                </td>
-                <td>{row.parties}</td>
-                <td>
-                  <span style={{ fontSize: '12px', color: '#64748b', background: '#f8fafc', padding: '2px 8px', borderRadius: '4px' }}>
-                    {row.paymentMode}
-                  </span>
-                </td>
-                <td style={{ fontWeight: 700, color: '#0f172a' }}>
-                  {formatMoney(row.amount)}
-                </td>
-                <td>
-                  <span className={`fd-status-badge ${row.status === 'paid' ? 'paid' : 'unpaid'}`}>
+              <tr key={i} className="hover:bg-slate-50 transition-colors">
+                <td className="px-4 py-3">
+                  <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${getStatusClass(row.status)}`}>
                     {row.status}
                   </span>
                 </td>
-                <td style={{ color: '#94a3b8', fontSize: '12px' }}>{row.entryBy}</td>
+                <td className="px-4 py-3 text-sm text-slate-700">
+                  {row.entryDate ? new Date(row.entryDate).toLocaleDateString() : '-'}
+                </td>
+                <td className="px-4 py-3 text-sm font-mono text-slate-900">{row.txnNo || '-'}</td>
+                <td className="px-4 py-3 text-sm font-medium text-slate-900">{row.particular || '-'}</td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${getTypeClass(row.txnType)}`}>
+                    {row.txnType}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-sm font-semibold text-slate-900 text-right">
+                  {formatMoney(row.amount)}
+                </td>
               </tr>
             ))}
           </tbody>

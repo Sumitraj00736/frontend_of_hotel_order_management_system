@@ -3,30 +3,41 @@ import { formatMoney } from '../../shared/formatMoney.js';
 
 const Cell = ({ b, isBold = false }) => {
   const x = b || { bank: 0, counter: 0, owner: 0, total: 0, creditDue: 0 };
-  const style = isBold ? { fontWeight: 700, color: '#0f172a' } : {};
-  
+  const baseStyle = {
+    fontWeight: isBold ? '700' : '500',
+    color: isBold ? '#0f172a' : '#334155'
+  };
+
   return (
     <>
-      <td style={style}>{formatMoney(x.bank)}</td>
-      <td style={style}>{formatMoney(x.counter)}</td>
-      <td style={style}>{formatMoney(x.owner)}</td>
-      <td style={{ ...style, color: '#f5a524' }}>{formatMoney(x.total)}</td>
-      <td style={{ ...style, color: (x.creditDue || 0) !== 0 ? '#dc2626' : '#94a3b8' }}>
-        {(x.creditDue || 0) !== 0 ? formatMoney(x.creditDue) : '—'}
+      <td style={baseStyle}>{formatMoney(x.bank)}</td>
+      <td style={baseStyle}>{formatMoney(x.counter)}</td>
+      <td style={baseStyle}>{formatMoney(x.owner)}</td>
+      <td style={{ ...baseStyle, color: '#16a34a' }}>{formatMoney(x.total)}</td>
+      <td style={{ ...baseStyle, color: x.creditDue && x.creditDue !== 0 ? '#dc2626' : '#64748b' }}>
+        {x.creditDue && x.creditDue !== 0 ? formatMoney(x.creditDue) : '—'}
       </td>
     </>
   );
 };
 
 const DayBookGrid = ({ summary, totals }) => {
-  if (!summary || !totals) return <div className="fd-empty">No daybook data available for this date.</div>;
+  if (!summary || !totals) {
+    return (
+      <div className="text-center py-12 px-4">
+        <div className="text-4xl mb-2">📊</div>
+        <h3 className="text-lg font-semibold text-slate-900 mb-1">No Daybook Data</h3>
+        <p className="text-slate-500">No daybook data available for this date.</p>
+      </div>
+    );
+  }
 
-  const { 
-    totalReceiptsBuckets, 
-    totalPaymentsBuckets, 
-    netReceiptBuckets, 
-    openingBalanceBuckets, 
-    closingBalanceBuckets 
+  const {
+    totalReceiptsBuckets,
+    totalPaymentsBuckets,
+    netReceiptBuckets,
+    openingBalanceBuckets,
+    closingBalanceBuckets
   } = totals;
 
   const rowsReceipt = [
@@ -46,63 +57,63 @@ const DayBookGrid = ({ summary, totals }) => {
   ];
 
   return (
-    <div className="fd-table-card" style={{ padding: '0', overflow: 'hidden' }}>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="fd-table">
-          <thead>
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-slate-200">
+          <thead className="bg-slate-50">
             <tr>
-              <th style={{ width: '220px' }}>PMT Accounts</th>
-              <th>Bank Account</th>
-              <th>Counter</th>
-              <th>Owner's Account</th>
-              <th>Total</th>
-              <th>Credit (Due)</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">PMT Accounts</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank Account</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Counter</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner's Account</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Total</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Credit (Due)</th>
             </tr>
           </thead>
-          <tbody>
-            <tr style={{ background: '#f8fafc' }}>
-              <td colSpan={6} style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', padding: '10px 16px' }}>
+          <tbody className="divide-y divide-slate-100">
+            <tr className="bg-slate-100">
+              <td colSpan={6} className="px-4 py-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
                 Receipts
               </td>
             </tr>
             {rowsReceipt.map(({ key, label }) => (
               <tr key={key}>
-                <td style={{ fontWeight: 600, color: '#334155' }}>{label}</td>
+                <td className="px-4 py-2 font-medium text-slate-700">{label}</td>
                 <Cell b={summary[key]} />
               </tr>
             ))}
-            <tr style={{ background: '#f0fdf4' }}>
-              <td style={{ fontWeight: 800, color: '#16a34a' }}>Total Receipts [A]</td>
+            <tr className="bg-emerald-50">
+              <td className="px-4 py-2 font-bold text-emerald-600">Total Receipts [A]</td>
               <Cell b={totalReceiptsBuckets} isBold />
             </tr>
 
-            <tr style={{ background: '#f8fafc' }}>
-              <td colSpan={6} style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', padding: '10px 16px' }}>
+            <tr className="bg-slate-100">
+              <td colSpan={6} className="px-4 py-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
                 Payments
               </td>
             </tr>
             {rowsPay.map(({ key, label }) => (
               <tr key={key}>
-                <td style={{ fontWeight: 600, color: '#334155' }}>{label}</td>
+                <td className="px-4 py-2 font-medium text-slate-700">{label}</td>
                 <Cell b={summary[key]} />
               </tr>
             ))}
-            <tr style={{ background: '#fef2f2' }}>
-              <td style={{ fontWeight: 800, color: '#dc2626' }}>Total Payments [B]</td>
+            <tr className="bg-rose-50">
+              <td className="px-4 py-2 font-bold text-rose-600">Total Payments [B]</td>
               <Cell b={totalPaymentsBuckets} isBold />
             </tr>
 
-            <tr style={{ background: '#fffbeb' }}>
-              <td style={{ fontWeight: 800, color: '#d97706' }}>Net Receipt [C = A − B]</td>
+            <tr className="bg-amber-50">
+              <td className="px-4 py-2 font-bold text-amber-700">Net Receipt [C = A − B]</td>
               <Cell b={netReceiptBuckets} isBold />
             </tr>
 
-            <tr style={{ borderTop: '2px solid #f1f5f9' }}>
-              <td style={{ fontWeight: 600, color: '#64748b' }}>Opening balance (D)</td>
+            <tr className="border-t-2 border-slate-200">
+              <td className="px-4 py-2 font-medium text-slate-600">Opening balance (D)</td>
               <Cell b={openingBalanceBuckets} />
             </tr>
-            <tr style={{ background: '#f5a52410', borderTop: '1px solid #f5a52420' }}>
-              <td style={{ fontWeight: 800, color: '#f5a524' }}>Closing Balance [E = C + D]</td>
+            <tr className="bg-amber-100 border-t border-amber-200">
+              <td className="px-4 py-2 font-bold text-amber-900">Closing Balance [E = C + D]</td>
               <Cell b={closingBalanceBuckets} isBold />
             </tr>
           </tbody>

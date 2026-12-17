@@ -3,37 +3,33 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import api from '../../../../api/client.js';
-import {
-  TrendingUp, ShoppingCart, DollarSign, Receipt,
-  ArrowDownCircle, ArrowUpCircle, RefreshCw, Calendar
-} from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
-// Refactored Components
+// Components
 import FinanceDashboardHeader from './components/FinanceDashboardHeader.jsx';
 import FinanceKpiGrid from './components/FinanceKpiGrid.jsx';
 import FinanceSalesOverview from './components/FinanceSalesOverview.jsx';
 import FinanceSalesSummary from './components/FinanceSalesSummary.jsx';
-import FinanceTransactionHistory from './components/FinanceTransactionHistory.jsx'; // Using existing component
-import FinancePaymentMethods from './components/FinancePaymentMethods.jsx';
+import FinanceTransactionHistory from './components/FinanceTransactionHistory.jsx';
 
-const KPI_CONFIG = [
-  { key: 'sales',      label: 'Sales',       icon: TrendingUp,      color: '#7c3aed', bg: '#f5f3ff' },
-  { key: 'purchase',   label: 'Purchase',    icon: ShoppingCart,    color: '#ea580c', bg: '#fff7ed' },
-  { key: 'income',     label: 'Income',      icon: DollarSign,      color: '#16a34a', bg: '#f0fdf4' },
-  { key: 'expenses',   label: 'Expenses',    icon: Receipt,         color: '#dc2626', bg: '#fef2f2' },
-  { key: 'paymentIn',  label: 'Payment In',  icon: ArrowDownCircle, color: '#0891b2', bg: '#ecfeff' },
-  { key: 'paymentOut', label: 'Payment Out', icon: ArrowUpCircle,   color: '#9333ea', bg: '#faf5ff' },
-];
+// Tailwind CSS color palette for finance dashboard
+const TONES = {
+  sales: 'bg-blue-50 border-blue-100 text-blue-600',
+  income: 'bg-emerald-50 border-emerald-100 text-emerald-600',
+  paymentIn: 'bg-cyan-50 border-cyan-100 text-cyan-600',
+  purchase: 'bg-amber-50 border-amber-100 text-amber-600',
+  expenses: 'bg-rose-50 border-rose-100 text-rose-600',
+  paymentOut: 'bg-violet-50 border-violet-100 text-violet-600',
+};
 
 function fmt(n) { return `Rs ${Number(n || 0).toLocaleString()}`; }
 
 export default function FinanceDashboard({ financeDashboardData, report, transactionHistory }) {
-  const [kpis,         setKpis]         = useState(null);
-  const [chartData,    setChartData]    = useState([]);
-  const [recentTxns,   setRecentTxns]   = useState([]);
-  const [payMethods,   setPayMethods]   = useState([]);
-  const [loading,      setLoading]      = useState(true);
-  const [range,        setRange]        = useState('today'); 
+  const [kpis, setKpis] = useState(null);
+  const [chartData, setChartData] = useState([]);
+  const [recentTxns, setRecentTxns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState('today');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -55,20 +51,21 @@ export default function FinanceDashboard({ financeDashboardData, report, transac
 
       const [dashRes, txnRes] = await Promise.all([
         api.get('/api/reports/finance-dashboard', { params: { dateFrom } }),
-        api.get('/api/reports/transactions', { params: { limit: 10 } }) // Removed dateFrom to show "Recent"
+        api.get('/api/reports/transactions', { params: { limit: 10, dateFrom } })
       ]);
 
       const dash = dashRes.data || {};
-      const txnData = txnRes.data?.data || txnRes.data || [];
-      console.log('Finance Dashboard TXN Data:', txnData);
+      const txnResp = txnRes.data;
+      const txnData = Array.isArray(txnResp?.data) ? txnResp.data : (Array.isArray(txnResp) ? txnResp : []);
 
+      // Ensure all KPI values are properly set, defaulting to 0 for empty/null values
       setKpis({
-        sales:      dash.kpis?.sales       ?? 0,
-        purchase:   dash.kpis?.purchase    ?? 0,
-        income:     dash.kpis?.income      ?? 0,
-        expenses:   dash.kpis?.expenses    ?? 0,
-        paymentIn:  dash.kpis?.paymentIn   ?? 0,
-        paymentOut: dash.kpis?.paymentOut  ?? 0,
+        sales:      dash.kpis?.sales      !== undefined && dash.kpis?.sales !== null ? Number(dash.kpis.sales) : 0,
+        purchase:   dash.kpis?.purchase   !== undefined && dash.kpis?.purchase !== null ? Number(dash.kpis.purchase) : 0,
+        income:     dash.kpis?.income     !== undefined && dash.kpis?.income !== null ? Number(dash.kpis.income) : 0,
+        expenses:   dash.kpis?.expenses   !== undefined && dash.kpis?.expenses !== null ? Number(dash.kpis.expenses) : 0,
+        paymentIn:  dash.kpis?.paymentIn  !== undefined && dash.kpis?.paymentIn !== null ? Number(dash.kpis.paymentIn) : 0,
+        paymentOut: dash.kpis?.paymentOut !== undefined && dash.kpis?.paymentOut !== null ? Number(dash.kpis.paymentOut) : 0,
       });
 
       const raw = Array.isArray(dash.salesSeries) ? dash.salesSeries : [];
@@ -82,9 +79,17 @@ export default function FinanceDashboard({ financeDashboardData, report, transac
       );
 
       setRecentTxns(Array.isArray(txnData) ? txnData.slice(0, 10) : []);
-      setPayMethods(dash.paymentBreakdown || []);
     } catch (err) {
       console.error('Failed to load finance data:', err);
+      // Set default values on error
+      setKpis({
+        sales: 0,
+        purchase: 0,
+        income: 0,
+        expenses: 0,
+        paymentIn: 0,
+        paymentOut: 0
+      });
     } finally {
       setLoading(false);
     }
@@ -95,39 +100,44 @@ export default function FinanceDashboard({ financeDashboardData, report, transac
   }, [loadData]);
 
   return (
-    <div className="fd-root">
-      <FinanceDashboardHeader 
-        range={range} 
-        setRange={setRange} 
-        loading={loading} 
-        onRefresh={loadData} 
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <FinanceDashboardHeader
+        range={range}
+        setRange={setRange}
+        loading={loading}
+        onRefresh={loadData}
       />
 
-      <FinanceKpiGrid kpis={kpis} loading={loading} />
+      {/* Main Content Area */}
+      <main className="flex-1 overflow-y-auto p-6 md:p-8 lg:p-10">
+        {/* KPI Section */}
+        <section className="mb-8" aria-label="Key performance indicators">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">Financial Overview</h2>
+          <FinanceKpiGrid kpis={kpis} loading={loading} tones={TONES} />
+        </section>
 
-      <div className="fd-mid-row">
-        <FinanceSalesOverview chartData={chartData} />
-        <FinanceSalesSummary totalSales={kpis?.sales} loading={loading} />
-      </div>
+        {/* Sales Analysis Row */}
+        <section className="mb-8" aria-label="Sales analysis">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <FinanceSalesOverview chartData={chartData} />
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <FinanceSalesSummary totalSales={kpis?.sales} loading={loading} />
+            </div>
+          </div>
+        </section>
 
-      <div className="fd-bottom-row">
-        <div className="fd-table-card glass-card">
+        {/* Transaction History Section */}
+        <section aria-label="Recent transactions">
           <FinanceTransactionHistory rows={recentTxns} loading={loading} />
-        </div>
-        <FinancePaymentMethods payMethods={payMethods} />
-      </div>
+        </section>
+      </main>
     </div>
   );
 }
 
 function generatePlaceholder() {
-  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return days.map(label => ({ label, revenue: 0 }));
-}
-
-function formatTxnDate(value) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-CA').replace(/-/g, '.');
 }

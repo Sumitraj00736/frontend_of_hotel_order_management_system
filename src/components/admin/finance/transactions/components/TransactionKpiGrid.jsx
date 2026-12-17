@@ -1,45 +1,63 @@
 import React from 'react';
-import { 
-  TrendingUp, ShoppingCart, DollarSign, 
-  ArrowDownCircle, ArrowUpCircle, Wallet 
+import {
+  TrendingUp, ShoppingCart, DollarSign,
+  ArrowDownCircle, ArrowUpCircle, Wallet
 } from 'lucide-react';
 import { formatMoney } from '../../shared/formatMoney.js';
 
 const KPI_CONFIG = [
-  { key: 'sales',      label: 'Sales',       icon: TrendingUp,      color: '#7c3aed' },
-  { key: 'purchase',   label: 'Purchase',    icon: ShoppingCart,    color: '#ea580c' },
-  { key: 'income',     label: 'Income',      icon: DollarSign,      color: '#16a34a' },
-  { key: 'expenses',   label: 'Expenses',    icon: ArrowDownCircle, color: '#dc2626' },
-  { key: 'paymentIn',  label: 'Payment In',  icon: ArrowUpCircle,   color: '#0d9488' },
-  { key: 'paymentOut', label: 'Payment Out', icon: Wallet,          color: '#9333ea' }
+  { key: 'sales',      label: 'Sales',       icon: TrendingUp,      tone: 'sales' },
+  { key: 'purchase',   label: 'Purchase',    icon: ShoppingCart,    tone: 'purchase' },
+  { key: 'income',     label: 'Income',      icon: DollarSign,      tone: 'income' },
+  { key: 'expenses',   label: 'Expenses',    icon: ArrowDownCircle, tone: 'expenses' },
+  { key: 'paymentIn',  label: 'Payment In',  icon: ArrowUpCircle,   tone: 'paymentIn' },
+  { key: 'paymentOut', label: 'Payment Out', icon: Wallet,          tone: 'paymentOut' },
 ];
 
-const TransactionKpiGrid = ({ kpis }) => {
+// Color tones mapping
+const TONE_COLORS = {
+  sales: 'bg-blue-50 border-blue-100 text-blue-600',
+  income: 'bg-emerald-50 border-emerald-100 text-emerald-600',
+  paymentIn: 'bg-cyan-50 border-cyan-100 text-cyan-600',
+  purchase: 'bg-amber-50 border-amber-100 text-amber-600',
+  expenses: 'bg-rose-50 border-rose-100 text-rose-600',
+  paymentOut: 'bg-violet-50 border-violet-100 text-violet-600',
+};
+
+const TransactionKpiGrid = ({ kpis, loading }) => {
   if (!kpis) return null;
 
   return (
-    <div className="fd-kpi-grid">
-      {KPI_CONFIG.map((item, idx) => (
-        <div 
-          key={item.key} 
-          className="fd-kpi-card"
-          style={{ '--card-index': idx }}
-        >
-          <div 
-            className="fd-account-icon" 
-            style={{ background: `${item.color}15`, color: item.color }}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      {KPI_CONFIG.map((item, idx) => {
+        const Icon = item.icon;
+        const val = kpis[item.key] ?? 0;
+        const toneClass = TONE_COLORS[item.tone] || 'bg-slate-50 border-slate-100 text-slate-600';
+        const [bgClass, borderClass, textClass] = toneClass.split(' ');
+
+        return (
+          <div
+            key={item.key}
+            className={`${bgClass} ${borderClass} rounded-xl p-4 flex items-center gap-3 transition-all duration-200 hover:shadow-md`}
           >
-            <item.icon size={20} />
-          </div>
-          <div>
-            <div className="fd-account-label">{item.label}</div>
-            <div className="fd-account-balance" style={{ fontSize: '18px' }}>
-              {formatMoney(kpis[item.key] ?? 0)}
+            <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg">
+              <Icon className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+                {item.label}
+              </p>
+              {loading ? (
+                <div className="h-6 w-3/4 bg-slate-200 rounded animate-pulse" />
+              ) : (
+                <p className={`text-xl font-bold ${textClass} mt-1`}>
+                  {formatMoney(val)}
+                </p>
+              )}
             </div>
           </div>
-          <div className="fd-kpi-accent" style={{ background: item.color }} />
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
