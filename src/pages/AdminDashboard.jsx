@@ -677,6 +677,12 @@ const AdminDashboard = () => {
         });
       }
       if (payload.type === 'order:paid') {
+        pushToast({
+          id: payload._id || payload.id || `order-paid-${payload.orderId || Date.now()}`,
+          title: 'Order Checkout Completed',
+          message: payload.message || 'An order has been checked out.',
+          type: 'success'
+        });
         pushSystemNotification({
           title: 'Order Checkout Completed',
           body: payload.message || 'An order has been checked out.',
