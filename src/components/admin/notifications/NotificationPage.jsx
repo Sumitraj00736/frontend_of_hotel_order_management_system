@@ -87,7 +87,10 @@ const NotificationPage = ({ notifications = [], onMarkAll, filters, onFilterChan
       }
     };
     load();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+      initAttemptedRef.current = false;
+    };
   }, []);
 
   /* ── Group notifications by day ─────────────────────────── */
