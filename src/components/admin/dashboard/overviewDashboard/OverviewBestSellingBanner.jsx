@@ -13,7 +13,7 @@ const BannerCard = ({ icon, title, subtitle, items, emptyMsg }) => (
         {items.slice(0, 5).map((row, index) => (
           <div key={row._id || index} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/60 transition-colors">
             <span className="text-xs font-semibold text-slate-700 truncate">
-              {index + 1}. {row._id || row.name}
+              {index + 1}. {row.name || row._id}
             </span>
             <span className="text-xs font-black text-slate-800">{row.qty || row.total || 0}</span>
           </div>

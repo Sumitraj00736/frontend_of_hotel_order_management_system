@@ -129,7 +129,7 @@ export default function ViewTableModal({ open, onClose, table, qrMeta, onEdit })
 
         <div>
           {tab === 'qr' ? (
-            <QrCodeCard url={url} labelTop="RestroX" labelBottom={table.name || `Table ${table.tableNumber}`} />
+            <QrCodeCard url={url} labelTop="MeroRestro" labelBottom={table.name || `Table ${table.tableNumber}`} />
           ) : (
             <div className="ts-detail-box">
               <div className="text-muted small">No recent activity recorded for this table.</div>
