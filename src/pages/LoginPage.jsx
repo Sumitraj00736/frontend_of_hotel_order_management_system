@@ -75,6 +75,8 @@ const LoginPage = () => {
       const code = err.response?.data?.code;
       if (code === 'USER_NOT_LINKED') {
         setError("No restaurant account found for this Google email. Please sign up on the Register page first.");
+      } else if (code === 'SUBSCRIPTION_EXPIRED' || code === 'SUBSCRIPTION_SUSPENDED') {
+        setError(err.response?.data?.message || "Your subscription has expired. Please contact your branch administrator to renew your application subscription.");
       } else {
         setError(err.response?.data?.message || "Google login failed");
       }
@@ -95,8 +97,13 @@ const LoginPage = () => {
     } catch (err) {
       console.error("Auth error:", err);
       triggerShake();
-      const message = err.response?.data?.message || err.message || "Invalid credentials";
-      setError(message === "auth/invalid-credential" ? "Invalid email or password" : message);
+      const code = err.response?.data?.code;
+      if (code === 'SUBSCRIPTION_EXPIRED' || code === 'SUBSCRIPTION_SUSPENDED') {
+        setError(err.response?.data?.message || "Your subscription has expired. Please contact your branch administrator to renew your application subscription.");
+      } else {
+        const message = err.response?.data?.message || err.message || "Invalid credentials";
+        setError(message === "auth/invalid-credential" ? "Invalid email or password" : message);
+      }
     } finally {
       setLoading(false);
     }

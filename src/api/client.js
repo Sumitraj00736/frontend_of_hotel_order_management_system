@@ -45,7 +45,14 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error?.response?.status === 403 && ['PLAN_LIMIT_REACHED', 'SUBSCRIPTION_EXPIRED', 'FEATURE_LOCKED'].includes(error.response.data?.code)) {
+    if (
+      error?.response?.status === 403 &&
+      ['SUBSCRIPTION_EXPIRED', 'SUBSCRIPTION_SUSPENDED'].includes(error.response.data?.code)
+    ) {
+      window.dispatchEvent(new CustomEvent('app:subscription-blocked', { detail: error.response.data }));
+    }
+
+    if (error?.response?.status === 403 && ['PLAN_LIMIT_REACHED', 'SUBSCRIPTION_EXPIRED', 'SUBSCRIPTION_SUSPENDED', 'FEATURE_LOCKED'].includes(error.response.data?.code)) {
       window.dispatchEvent(new CustomEvent('app:plan-limit-reached', { detail: error.response.data }));
     }
 

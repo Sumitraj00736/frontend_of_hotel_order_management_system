@@ -22,6 +22,7 @@ const BranchManagement = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [subscription, setSubscription] = useState(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -32,9 +33,13 @@ const BranchManagement = () => {
   const loadBranches = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/api/branches');
+      const [res, subRes] = await Promise.all([
+        api.get('/api/branches'),
+        api.get('/api/subscription/my').catch(() => ({ data: null }))
+      ]);
       setBranchesList(res.data || []);
       setBranches(res.data || []);
+      setSubscription(subRes?.data || null);
     } catch (err) {
       console.error('Failed to load branches:', err);
       setError('Failed to load branches');
@@ -83,7 +88,11 @@ const BranchManagement = () => {
               Branch Management
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 m-0 mt-0.5">
-              Manage multiple locations of your restaurant ({branches.length} total)
+              Manage multiple locations under your organization ({branches.length}
+              {subscription?.limits?.maxBranches != null
+                ? ` / ${Number(subscription.limits.maxBranches) === -1 ? 'Unlimited' : subscription.limits.maxBranches}`
+                : ''}{' '}
+              used)
             </p>
           </div>
         </div>

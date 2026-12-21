@@ -188,6 +188,8 @@ const AdminDashboard = () => {
   const [financeDashboardData, setFinanceDashboardData] = useState(null);
   const [transactionHistory, setTransactionHistory] = useState([]);
   const [transactionMeta, setTransactionMeta] = useState({ page: 1, limit: 20, total: 0 });
+  const [subscriptionInfo, setSubscriptionInfo] = useState(null);
+  const [subscriptionBlocked, setSubscriptionBlocked] = useState(null);
   const [transactionFilters, setTransactionFilters] = useState({ dateFrom: '', dateTo: '' });
   const [toasts, setToasts] = useState([]);
   const dashboardLoadedRef = React.useRef(false);
@@ -466,11 +468,15 @@ const AdminDashboard = () => {
     loadAll();
     loadNotifications();
     loadRoles();
+    api.get('/api/subscription/my')
+      .then((res) => setSubscriptionInfo(res.data || null))
+      .catch(() => {});
 
     const handlePlanLimit = (e) => {
       const { message, code } = e.detail || {};
       let title = 'Subscription Limit';
       if (code === 'SUBSCRIPTION_EXPIRED') title = 'Subscription Expired';
+      if (code === 'SUBSCRIPTION_SUSPENDED') title = 'Subscription Suspended';
       if (code === 'FEATURE_LOCKED') title = 'Feature Locked';
 
       pushToast({
@@ -481,8 +487,19 @@ const AdminDashboard = () => {
       });
     };
 
+    const handleSubscriptionBlocked = (e) => {
+      setSubscriptionBlocked(e.detail || {
+        code: 'SUBSCRIPTION_EXPIRED',
+        message: 'Your subscription has expired. Please contact your branch administrator to renew your application subscription.'
+      });
+    };
+
     window.addEventListener('app:plan-limit-reached', handlePlanLimit);
-    return () => window.removeEventListener('app:plan-limit-reached', handlePlanLimit);
+    window.addEventListener('app:subscription-blocked', handleSubscriptionBlocked);
+    return () => {
+      window.removeEventListener('app:plan-limit-reached', handlePlanLimit);
+      window.removeEventListener('app:subscription-blocked', handleSubscriptionBlocked);
+    };
   }, [pushToast]);
 
   useEffect(() => {
@@ -1430,6 +1447,90 @@ const AdminDashboard = () => {
         </div>
 
         <div className="content">
+          {subscriptionBlocked && (
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9999,
+              background: 'rgba(15, 23, 42, 0.92)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '24px'
+            }}>
+              <div style={{
+                maxWidth: '460px',
+                width: '100%',
+                background: '#ffffff',
+                borderRadius: '20px',
+                padding: '28px',
+                textAlign: 'center',
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)'
+              }}>
+                <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a', margin: '0 0 10px' }}>
+                  {subscriptionBlocked.code === 'SUBSCRIPTION_SUSPENDED' ? 'Subscription Suspended' : 'Subscription Expired'}
+                </h2>
+                <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 20px' }}>
+                  {subscriptionBlocked.message || 'Your subscription has expired. Please contact your branch administrator to renew your application subscription.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleMobileLogout}
+                  style={{
+                    background: '#ea580c',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '12px',
+                    padding: '10px 22px',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Back to Login
+                </button>
+              </div>
+            </div>
+          )}
+
+          {subscriptionInfo?.trialNotification && !subscriptionBlocked && (
+            <div
+              onClick={() => setActiveSection('settings:billing')}
+              style={{
+                cursor: 'pointer',
+                margin: '12px 16px 0',
+                padding: '10px 14px',
+                borderRadius: '12px',
+                fontSize: '12px',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                border: subscriptionInfo.trialNotification.level === 'critical'
+                  ? '1px solid #fecdd3'
+                  : subscriptionInfo.trialNotification.level === 'warning'
+                    ? '1px solid #fde68a'
+                    : '1px solid #bfdbfe',
+                background: subscriptionInfo.trialNotification.level === 'critical'
+                  ? '#fff1f2'
+                  : subscriptionInfo.trialNotification.level === 'warning'
+                    ? '#fffbeb'
+                    : '#eff6ff',
+                color: subscriptionInfo.trialNotification.level === 'critical'
+                  ? '#be123c'
+                  : subscriptionInfo.trialNotification.level === 'warning'
+                    ? '#b45309'
+                    : '#1d4ed8'
+              }}
+            >
+              <span>
+                <strong>{subscriptionInfo.trialNotification.title}:</strong> {subscriptionInfo.trialNotification.message}
+              </span>
+              <span style={{ textDecoration: 'underline', whiteSpace: 'nowrap' }}>View Billing</span>
+            </div>
+          )}
+
           <div
             className={`section-wrapper${activeSection === 'settings:invoice-setting' ? ' invoice-settings-wrapper' : ''}`}
             key={activeSection}
