@@ -121,6 +121,66 @@ export const AuthProvider = ({ children }) => {
     return payload;
   };
 
+  const signUpWithGoogle = async () => {
+    isRegistering.current = true;
+    try {
+      const provider = new GoogleAuthProvider();
+      const userCredential = await signInWithPopup(auth, provider);
+      const firebaseUser = userCredential.user;
+      const idToken = await firebaseUser.getIdToken();
+
+      try {
+        const response = await axios.post(`${API_BASE_URL}/api/auth/firebase-login`, { idToken });
+        const payload = { ...response.data, token: idToken };
+        setUserData(payload);
+        saveSession(idToken, payload.user, payload.branches, 'firebase');
+        return { alreadyRegistered: true, payload };
+      } catch (err) {
+        if (err?.response?.status === 401 && err?.response?.data?.code === 'USER_NOT_LINKED') {
+          return {
+            needsRegistration: true,
+            idToken,
+            firebaseUser: {
+              uid: firebaseUser.uid,
+              name: firebaseUser.displayName || '',
+              email: firebaseUser.email || ''
+            }
+          };
+        }
+        throw err;
+      }
+    } finally {
+      isRegistering.current = false;
+    }
+  };
+
+  const completeGoogleRegistration = async ({ idToken, name, email, phone, cafeName, branchName }) => {
+    isRegistering.current = true;
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/api/auth/register`,
+        {
+          name,
+          email,
+          phone,
+          cafeName,
+          branchName: branchName || cafeName,
+          role: 'admin'
+        },
+        {
+          headers: { Authorization: `Bearer ${idToken}` },
+          withCredentials: true
+        }
+      );
+      const payload = { ...response.data, token: idToken };
+      setUserData(payload);
+      saveSession(idToken, payload.user, payload.branches, 'firebase');
+      return payload;
+    } finally {
+      isRegistering.current = false;
+    }
+  };
+
   const logout = async () => {
     clearSession();
     setUserData(null);
@@ -147,6 +207,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const resetRecaptcha = () => {
+    if (window.recaptchaVerifier) {
+      try {
+        window.recaptchaVerifier.clear();
+      } catch (_) {
+        // ignore clear errors
+      }
+      window.recaptchaVerifier = null;
+    }
+  };
+
   const setupRecaptcha = (containerId) => {
     if (!containerId) return null;
     if (window.recaptchaVerifier) return window.recaptchaVerifier;
@@ -156,11 +227,15 @@ export const AuthProvider = ({ children }) => {
         size: 'invisible',
         callback: () => {
           // reCAPTCHA solved
+        },
+        'expired-callback': () => {
+          resetRecaptcha();
         }
       });
       return window.recaptchaVerifier;
     } catch (err) {
       console.error('[Auth] Recaptcha setup failed:', err);
+      resetRecaptcha();
       return null;
     }
   };
@@ -307,9 +382,12 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     loginWithGoogle,
+    signUpWithGoogle,
+    completeGoogleRegistration,
     logout,
     resetPassword,
     setupRecaptcha,
+    resetRecaptcha,
     signInWithPhone,
     verifyOtp,
     isAuthenticated: !!userData?.token

@@ -18,7 +18,7 @@ const GoogleIcon = () => (
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login, loginWithGoogle, setupRecaptcha, signInWithPhone, verifyOtp, isAuthenticated, userData } = useAuth();
+  const { login, loginWithGoogle, setupRecaptcha, resetRecaptcha, signInWithPhone, verifyOtp, isAuthenticated, userData } = useAuth();
 
   const [loginMethod, setLoginMethod] = useState("email"); // "email" or "phone"
   const [identifier, setIdentifier] = useState("");
@@ -72,7 +72,12 @@ const LoginPage = () => {
       finalizeLogin(data);
     } catch (err) {
       console.error("Google login error:", err);
-      setError(err.response?.data?.message || "Google login failed");
+      const code = err.response?.data?.code;
+      if (code === 'USER_NOT_LINKED') {
+        setError("No restaurant account found for this Google email. Please sign up on the Register page first.");
+      } else {
+        setError(err.response?.data?.message || "Google login failed");
+      }
       triggerShake();
     } finally {
       setLoading(false);
@@ -116,12 +121,16 @@ const LoginPage = () => {
       }
       
       const verifier = setupRecaptcha("recaptcha-container");
-      
+      if (!verifier) {
+        setError("Could not initialize reCAPTCHA. Please reload and try again.");
+        triggerShake();
+        return;
+      }
+
       // ✅ Security Check: Verify if number exists in DB BEFORE sending SMS
       try {
         await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/check-phone`, { phone: formattedNumber });
       } catch (checkErr) {
-        setLoading(false);
         const msg = checkErr.response?.data?.message || "This phone number is not registered.";
         setError(msg);
         triggerShake();
@@ -133,7 +142,17 @@ const LoginPage = () => {
       setShowOtpField(true);
     } catch (err) {
       console.error("OTP Send Error:", err);
-      setError("Failed to send SMS. Please check your number.");
+      resetRecaptcha();
+      const fbCode = err?.code || '';
+      if (fbCode === 'auth/billing-not-enabled') {
+        setError("Phone OTP SMS requires Firebase Blaze plan (or a configured test phone number in Firebase Console).");
+      } else if (fbCode === 'auth/too-many-requests') {
+        setError("Too many OTP attempts. Please wait a bit and try again.");
+      } else if (fbCode === 'auth/invalid-phone-number') {
+        setError("Invalid phone number format. Include country code (e.g. +97798...).");
+      } else {
+        setError(err?.message || "Failed to send SMS. Please check your number.");
+      }
       triggerShake();
     } finally {
       setLoading(false);
@@ -268,7 +287,7 @@ const LoginPage = () => {
                   {loading ? <Loader2 size={20} className="spinner" /> : "Verify & Login"}
                 </button>
                 <div className="forgot-link">
-                  <button type="button" className="text-btn" onClick={() => setShowOtpField(false)}>Change Phone Number</button>
+                  <button type="button" className="text-btn" onClick={() => { resetRecaptcha(); setShowOtpField(false); }}>Change Phone Number</button>
                 </div>
               </form>
             )}
