@@ -6,6 +6,7 @@ import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import NotificationPage from '../components/admin/notifications/NotificationPage.jsx';
 import { escapeHtml } from '../utils/security/escapeHtml.js';
+import { isOrderNewerOrEqual } from '../utils/orders/orderSync.js';
 import { createSocket } from '../api/socket.js';
 import AdminSidebar from '../components/admin/sidebar/AdminSidebar.jsx';
 import { clearSession, getBranchId, getBranches, getCurrentUser, hasPermission, setBranchId } from '../api/session.js';
@@ -750,7 +751,9 @@ const AdminDashboard = () => {
           return prev.filter((o) => o._id !== order._id);
         }
         if (exists) {
-          return prev.map((o) => (o._id === order._id ? order : o));
+          return prev.map((o) =>
+            o._id === order._id ? (isOrderNewerOrEqual(order, o) ? order : o) : o
+          );
         }
         return [order, ...prev];
       });
@@ -1590,8 +1593,29 @@ const AdminDashboard = () => {
               onPrint={printBill}
               onUpdateOrder={async (payload) => {
                 const res = await api.put(`/api/orders/${payload.orderId}`, payload);
-                await loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
-                return res.data;
+                const updated = res.data;
+                if (updated?._id) {
+                  setOrders((prev) =>
+                    prev.map((o) =>
+                      o._id === updated._id ? (isOrderNewerOrEqual(updated, o) ? updated : o) : o
+                    )
+                  );
+                }
+                void loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
+                return updated;
+              }}
+              onAddOrderItems={async (orderId, itemsToAdd) => {
+                const res = await api.post(`/api/orders/${orderId}/items`, { items: itemsToAdd });
+                const updated = res.data;
+                if (updated?._id) {
+                  setOrders((prev) =>
+                    prev.map((o) =>
+                      o._id === updated._id ? (isOrderNewerOrEqual(updated, o) ? updated : o) : o
+                    )
+                  );
+                }
+                void loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
+                return updated;
               }}
               onKotStatusUpdate={async (orderId, status) => {
                 await api.patch(`/api/orders/${orderId}/status`, { status });

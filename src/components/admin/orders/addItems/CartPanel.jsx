@@ -20,7 +20,8 @@ const CartPanel = ({
   onClearCart,
   onConfirm,
   confirmLabel = 'Confirm Order',
-  confirmDisabled = false
+  confirmDisabled = false,
+  isSaving = false
 }) => {
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
 
@@ -70,8 +71,8 @@ const CartPanel = ({
 
             <button
               onClick={onClearCart}
-              disabled={items.length === 0}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-500 hover:bg-red-50 disabled:opacity-30 transition"
+              disabled={isSaving || items.length === 0}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
             >
               <Trash2 size={13} />
               Clear
@@ -242,6 +243,7 @@ const CartPanel = ({
                         <div className="flex items-center gap-1 p-1 bg-gray-50 border border-gray-100 rounded-lg shrink-0">
 
                           <button
+                            disabled={isSaving}
                             onClick={() =>
                               onUpdateItemQuantity?.(
                                 menuId,
@@ -249,7 +251,7 @@ const CartPanel = ({
                                 quantity - 1
                               )
                             }
-                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition"
+                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-500 hover:border-red-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
                           >
                             <Minus size={11} />
                           </button>
@@ -259,6 +261,7 @@ const CartPanel = ({
                           </span>
 
                           <button
+                            disabled={isSaving}
                             onClick={() =>
                               onUpdateItemQuantity?.(
                                 menuId,
@@ -266,7 +269,7 @@ const CartPanel = ({
                                 quantity + 1
                               )
                             }
-                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-primary hover:text-white hover:border-primary transition"
+                            className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed transition"
                           >
                             <Plus size={11} />
                           </button>
@@ -283,7 +286,8 @@ const CartPanel = ({
                         />
 
                         <input
-                          className="flex-1 min-w-0 text-[10px] text-gray-600 placeholder:text-gray-300 focus:outline-none bg-transparent"
+                          disabled={isSaving}
+                          className="flex-1 min-w-0 text-[10px] text-gray-600 placeholder:text-gray-300 focus:outline-none bg-transparent disabled:opacity-50"
                           placeholder="Add special instructions..."
                           defaultValue={item.itemNote || ''}
                           onBlur={(e) =>
@@ -339,12 +343,12 @@ const CartPanel = ({
             {/* Confirm Button */}
             <button
               onClick={() => onConfirm?.({ print: false })}
-              disabled={isConfirmDisabled}
+              disabled={isConfirmDisabled || isSaving}
               className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-hover hover:shadow-md active:scale-[0.99] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
             >
               <ClipboardList size={16} />
-              {confirmLabel}
-              {!isConfirmDisabled && (
+              {isSaving ? 'Saving...' : confirmLabel}
+              {!isConfirmDisabled && !isSaving && (
                 <ChevronRight size={16} />
               )}
             </button>

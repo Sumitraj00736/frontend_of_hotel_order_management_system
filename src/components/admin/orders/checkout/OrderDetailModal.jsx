@@ -10,6 +10,11 @@ import OrderPaymentPanel from './OrderPaymentPanel.jsx';
 import OrderSummaryPanel from './OrderSummaryPanel.jsx';
 import OrderInvoicePanel from './OrderInvoicePanel.jsx';
 import ThermalReceiptModal from './ThermalReceiptModal.jsx';
+import {
+  getOrderItemKey,
+  getOrderVersion,
+  isOrderNewerOrEqual,
+} from '../../../../utils/orders/orderSync.js';
 
 const OrderDetailModal = ({
   order,
@@ -22,6 +27,7 @@ const OrderDetailModal = ({
   onPay,
   onPrint,
   onUpdateOrder,
+  onAddOrderItems,
   onClose,
   initialShowAddItem = false,
 }) => {
@@ -47,13 +53,55 @@ const OrderDetailModal = ({
   const [taxRate, setTaxRate] = useState(order.taxRate || 0);
   const [tipsAmount, setTipsAmount] = useState(order.tipsAmount || 0);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncError, setSyncError] = useState('');
+  const [stagedAddItems, setStagedAddItems] = useState([]);
+  const [isSavingStaged, setIsSavingStaged] = useState(false);
   const [lastSaved, setLastSaved] = useState(new Date(order.updatedAt || order.createdAt));
 
   const updateTimersRef = React.useRef({});
-  const pendingUpdateRef = React.useRef({ items: null, customerName: null, assignedStaff: null });
+  const pendingUpdateRef = React.useRef({
+    items: null,
+    customerName: null,
+    customerId: undefined,
+    assignedStaff: null,
+  });
   const lastPayloadRef = React.useRef('');
+  const requestSeqRef = React.useRef(0);
+  const lastAppliedReqIdRef = React.useRef(0);
+  const mutationSeqRef = React.useRef(0);
+  const orderVersionRef = React.useRef(getOrderVersion(order));
+  const localOrderRef = React.useRef(order);
+
+  const hasPendingLocalChanges = () => {
+    const p = pendingUpdateRef.current;
+    return (
+      p.items !== null ||
+      p.customerName !== null ||
+      p.customerId !== undefined ||
+      p.assignedStaff !== null
+    );
+  };
+
+  const applyServerOrder = React.useCallback((incoming) => {
+    if (!incoming) return false;
+    if (!isOrderNewerOrEqual(incoming, localOrderRef.current)) {
+      return false;
+    }
+    localOrderRef.current = incoming;
+    orderVersionRef.current = getOrderVersion(incoming);
+    setLocalOrder(incoming);
+    latestItemsRef.current = incoming.items || [];
+    setLastSaved(new Date());
+    return true;
+  }, []);
 
   React.useEffect(() => {
+    // Ignore stale incoming prop updates or updates that would clobber active local edits
+    if (isSyncing || isSavingStaged || hasPendingLocalChanges()) return;
+    if (!isOrderNewerOrEqual(order, localOrderRef.current)) return;
+
+    localOrderRef.current = order;
+    orderVersionRef.current = getOrderVersion(order);
     setLocalOrder(order);
     setPaymentStatus(order.paymentStatus || 'paid');
     const nextMethod = order.paymentMethod || paymentMethods?.[order._id] || '';
@@ -61,7 +109,15 @@ const OrderDetailModal = ({
     setAssignedStaffId(order.assignedStaff?._id || '');
     setCustomerName(order.customerName || '');
     setCustomerId(order.customerId || '');
-  }, [order, paymentMethods]);
+  }, [order, paymentMethods, isSyncing, isSavingStaged]);
+
+  React.useEffect(() => {
+    return () => {
+      if (updateTimersRef.current.order) {
+        clearTimeout(updateTimersRef.current.order);
+      }
+    };
+  }, []);
 
   const items = localOrder?.items || [];
   const latestItemsRef = React.useRef(items);
@@ -99,40 +155,91 @@ const OrderDetailModal = ({
   });
 
   const syncWithBackend = async (options = {}) => {
-    const payloadItems = (pendingUpdateRef.current.items || latestItemsRef.current).map(buildItemPayload);
+    const snapshot = {
+      items: pendingUpdateRef.current.items || latestItemsRef.current,
+      customerName: pendingUpdateRef.current.customerName,
+      customerId: pendingUpdateRef.current.customerId,
+      assignedStaff: pendingUpdateRef.current.assignedStaff,
+    };
+    const payloadItems = snapshot.items.map(buildItemPayload);
     const payload = { orderId: order._id, items: payloadItems };
-    if (pendingUpdateRef.current.customerName !== null)
-      payload.customerName = pendingUpdateRef.current.customerName;
-    if (pendingUpdateRef.current.customerId !== undefined)
-      payload.customerId = pendingUpdateRef.current.customerId;
-    if (pendingUpdateRef.current.assignedStaff !== null)
-      payload.assignedStaff = pendingUpdateRef.current.assignedStaff;
+    if (orderVersionRef.current !== null) {
+      payload.expectedVersion = orderVersionRef.current;
+    }
+    if (snapshot.customerName !== null) payload.customerName = snapshot.customerName;
+    if (snapshot.customerId !== undefined) payload.customerId = snapshot.customerId;
+    if (snapshot.assignedStaff !== null) payload.assignedStaff = snapshot.assignedStaff;
 
-    const nextKey = JSON.stringify(payload);
-    if (!options.force && nextKey === lastPayloadRef.current) return;
+    const nextKey = JSON.stringify({ ...payload, expectedVersion: undefined });
+    if (!options.force && nextKey === lastPayloadRef.current) return null;
+
+    const reqId = ++requestSeqRef.current;
+    const mutationAtStart = mutationSeqRef.current;
     lastPayloadRef.current = nextKey;
 
     setIsSyncing(true);
+    setSyncError('');
     try {
       const updated = await onUpdateOrder?.(payload);
-      if (updated) {
-        setLocalOrder(updated);
-        setLastSaved(new Date());
+      // Drop stale responses if a newer request has already been applied
+      if (reqId < lastAppliedReqIdRef.current) {
+        return null;
       }
+      if (updated) {
+        lastAppliedReqIdRef.current = reqId;
+        // Only overwrite local items if the user hasn't made newer edits while this request was in flight
+        if (mutationSeqRef.current === mutationAtStart) {
+          applyServerOrder(updated);
+          pendingUpdateRef.current = {
+            items: null,
+            customerName: null,
+            customerId: undefined,
+            assignedStaff: null,
+          };
+        } else {
+          // Keep latest local edits, just advance our known server version
+          orderVersionRef.current = getOrderVersion(updated);
+        }
+      }
+      return updated;
+    } catch (err) {
+      if (err?.response?.status === 409 && err?.response?.data?.order) {
+        const latest = err.response.data.order;
+        applyServerOrder(latest);
+        pendingUpdateRef.current = {
+          items: null,
+          customerName: null,
+          customerId: undefined,
+          assignedStaff: null,
+        };
+        setSyncError('Order was updated elsewhere. Latest items have been loaded — please review and save again.');
+      } else {
+        setSyncError(err?.response?.data?.message || 'Failed to save order changes. Please try again.');
+      }
+      lastPayloadRef.current = '';
+      return null;
     } finally {
-      setIsSyncing(false);
-      pendingUpdateRef.current = { items: null, customerName: null, assignedStaff: null };
+      if (reqId === requestSeqRef.current) {
+        setIsSyncing(false);
+      }
     }
   };
 
   const scheduleOrderSync = (updates = {}) => {
-    const { items: nextItems, customerName: nextCustomer, assignedStaff: nextStaff } = updates;
+    if (isSyncing || isSavingStaged) return;
+    const { items: nextItems, customerName: nextCustomer, customerId: nextCustomerId, assignedStaff: nextStaff } = updates;
+    mutationSeqRef.current += 1;
     if (nextItems) {
       latestItemsRef.current = nextItems;
-      setLocalOrder((prev) => ({ ...prev, items: nextItems }));
+      setLocalOrder((prev) => {
+        const next = { ...prev, items: nextItems };
+        localOrderRef.current = next;
+        return next;
+      });
       pendingUpdateRef.current.items = nextItems;
     }
     if (typeof nextCustomer === 'string') pendingUpdateRef.current.customerName = nextCustomer;
+    if (nextCustomerId !== undefined) pendingUpdateRef.current.customerId = nextCustomerId;
     if (nextStaff !== undefined) pendingUpdateRef.current.assignedStaff = nextStaff;
     if (updateTimersRef.current.order) clearTimeout(updateTimersRef.current.order);
     updateTimersRef.current.order = setTimeout(() => syncWithBackend(), 1500);
@@ -184,21 +291,122 @@ const OrderDetailModal = ({
     }
   };
 
-  const handleAddItem = (payload) => {
-    // Use latestItemsRef (not stale `items` state) to avoid duplicate rows
-    const existing = latestItemsRef.current.map((i) => ({ ...i }));
-    const payloadMenuId = payload.menuItem?._id || payload.menuItem;
-    const idx = existing.findIndex((i) => {
-      const menuId = i.menuItem?._id || i.menuItem;
-      const variantId = i.variantId || i.variant?._id || null;
-      return menuId === payloadMenuId && (variantId || null) === (payload.variantId || null);
+  const handleStageAddItem = (payload) => {
+    if (isSavingStaged || isSyncing) return;
+    setSyncError('');
+    setStagedAddItems((prev) => {
+      const next = prev.map((i) => ({ ...i }));
+      const key = getOrderItemKey(payload);
+      const idx = next.findIndex((i) => getOrderItemKey(i) === key);
+      if (idx >= 0) {
+        next[idx] = { ...next[idx], quantity: (next[idx].quantity || 0) + (payload.quantity || 1) };
+      } else {
+        next.push({ ...payload, quantity: payload.quantity || 1 });
+      }
+      return next;
     });
-    if (idx >= 0) {
-      existing[idx] = { ...existing[idx], quantity: (existing[idx].quantity || 0) + payload.quantity };
-    } else {
-      existing.push(payload);
+  };
+
+  const handleUpdateStagedItemQuantity = (menuItemId, variantId, nextQty) => {
+    if (isSavingStaged || isSyncing) return;
+    const targetKey = `${String(menuItemId)}::${variantId || ''}`;
+    const existingItem = items.find((i) => getOrderItemKey(i) === targetKey);
+    const existingQty = existingItem?.quantity || 0;
+    const desiredStagedQty = Number(nextQty || 0) - existingQty;
+
+    setStagedAddItems((prev) => {
+      const copy = prev.map((i) => ({ ...i }));
+      const idx = copy.findIndex((i) => getOrderItemKey(i) === targetKey);
+      if (desiredStagedQty <= 0) {
+        if (idx >= 0) copy.splice(idx, 1);
+        return copy;
+      }
+      if (idx >= 0) {
+        copy[idx] = { ...copy[idx], quantity: desiredStagedQty };
+      } else if (existingItem) {
+        copy.push({ ...existingItem, quantity: desiredStagedQty });
+      }
+      return copy;
+    });
+  };
+
+  const handleUpdateStagedItemNote = (menuItemId, variantId, note) => {
+    if (isSavingStaged || isSyncing) return;
+    const targetKey = `${String(menuItemId)}::${variantId || ''}`;
+    setStagedAddItems((prev) => {
+      const idx = prev.findIndex((i) => getOrderItemKey(i) === targetKey);
+      if (idx < 0) return prev;
+      const copy = prev.map((i) => ({ ...i }));
+      copy[idx] = { ...copy[idx], itemNote: note };
+      return copy;
+    });
+  };
+
+  const addModalItems = useMemo(() => {
+    const merged = items.map((i) => ({ ...i }));
+    const indexByKey = new Map(merged.map((i, idx) => [getOrderItemKey(i), idx]));
+    stagedAddItems.forEach((staged) => {
+      const key = getOrderItemKey(staged);
+      const idx = indexByKey.get(key);
+      if (idx !== undefined) {
+        merged[idx] = {
+          ...merged[idx],
+          quantity: (merged[idx].quantity || 0) + (staged.quantity || 0),
+          itemNote: staged.itemNote ?? merged[idx].itemNote,
+        };
+      } else {
+        merged.push({ ...staged });
+        indexByKey.set(key, merged.length - 1);
+      }
+    });
+    return merged;
+  }, [items, stagedAddItems]);
+
+  const handleConfirmAddItems = async (options) => {
+    if (isSavingStaged || isSyncing) return;
+
+    // Flush any pending checkout edits first so server state is up-to-date
+    if (updateTimersRef.current.order) {
+      clearTimeout(updateTimersRef.current.order);
+      updateTimersRef.current.order = null;
     }
-    scheduleOrderSync({ items: existing });
+
+    if (stagedAddItems.length === 0) {
+      if (options?.print) onPrint(order._id);
+      setShowAddItem(false);
+      return;
+    }
+
+    setIsSavingStaged(true);
+    setSyncError('');
+    try {
+      const itemsToAdd = stagedAddItems.map(buildItemPayload);
+      let updated = null;
+      if (onAddOrderItems) {
+        updated = await onAddOrderItems(order._id, itemsToAdd);
+      } else {
+        // Fallback: merge into latest items and send versioned update
+        updated = await onUpdateOrder?.({
+          orderId: order._id,
+          items: addModalItems.map(buildItemPayload),
+          ...(orderVersionRef.current !== null ? { expectedVersion: orderVersionRef.current } : {}),
+        });
+      }
+      if (updated) {
+        applyServerOrder(updated);
+      }
+      setStagedAddItems([]);
+      if (options?.print) onPrint(order._id);
+      setShowAddItem(false);
+    } catch (err) {
+      setSyncError(
+        err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          'Failed to add items. Please try again.'
+      );
+    } finally {
+      setIsSavingStaged(false);
+    }
   };
 
   const updateItemQuantity = (menuItemId, variantId, nextQty) => {
@@ -372,8 +580,13 @@ const OrderDetailModal = ({
               />
 
               {/* Sync status */}
+              {syncError && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 text-center">
+                  {syncError}
+                </p>
+              )}
               <p className="text-xs text-gray-400 text-center">
-                {isSyncing
+                {isSyncing || isSavingStaged
                   ? 'Syncing...'
                   : `Saved ${lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
               </p>
@@ -501,25 +714,25 @@ const OrderDetailModal = ({
       {showAddItem && (
         <AddItemsModal
           open={showAddItem}
-          onClose={() => setShowAddItem(false)}
+          onClose={() => {
+            if (isSavingStaged) return;
+            setStagedAddItems([]);
+            setShowAddItem(false);
+          }}
           menus={menus}
           staff={staff}
           assignedStaffId={assignedStaffId}
           onAssignStaff={assignStaff}
           orderTableNumber={order.table?.tableNumber}
-          items={items}
-          onAddItem={handleAddItem}
-          onUpdateItemQuantity={updateItemQuantity}
-          onUpdateItemNote={updateItemNote}
+          items={addModalItems}
+          onAddItem={handleStageAddItem}
+          onUpdateItemQuantity={handleUpdateStagedItemQuantity}
+          onUpdateItemNote={handleUpdateStagedItemNote}
           categories={categories}
-          onClearCart={() => scheduleOrderSync({ items: [] })}
-          onConfirm={(options) => {
-            if (options?.print) {
-              onPrint(order._id);
-            }
-            setShowAddItem(false);
-          }}
-          confirmDisabled={isSyncing}
+          onClearCart={() => setStagedAddItems([])}
+          onConfirm={handleConfirmAddItems}
+          confirmDisabled={isSyncing || isSavingStaged}
+          isSaving={isSavingStaged}
         />
       )}
 

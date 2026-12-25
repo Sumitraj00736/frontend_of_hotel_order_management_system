@@ -12,7 +12,8 @@ const MenuSection = ({
   onAdd,
   onCustomize,
   onClose,
-  cartItemQuantities = {}
+  cartItemQuantities = {},
+  disabled = false
 }) => {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
 
@@ -191,8 +192,10 @@ const MenuSection = ({
                 {/* Add Button */}
                 <div className="relative mt-auto">
                   <button
-                    className="w-full h-9 rounded-md border border-gray-300 bg-gray-50 text-gray-900 text-[12px] font-semibold hover:bg-primary hover:text-white hover:border-primary active:scale-[0.98] transition-all"
+                    disabled={disabled}
+                    className="w-full h-9 rounded-md border border-gray-300 bg-gray-50 text-gray-900 text-[12px] font-semibold hover:bg-primary hover:text-white hover:border-primary active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 disabled:hover:text-gray-900 disabled:hover:border-gray-300"
                     onClick={() => {
+                      if (disabled) return;
                       if (variantCount > 0) {
                         onCustomize(m);
                       } else {

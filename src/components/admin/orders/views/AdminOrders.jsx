@@ -5,6 +5,7 @@ import OrderHeader from "./OrderHeader.jsx";
 import OrdersFilterTabs from "./OrdersFilterTabs.jsx";
 import OrdersGrid from "./OrdersGrid.jsx";
 import OrderAnalytics from "./OrderAnalytics.jsx";
+import { isOrderNewerOrEqual } from "../../../../utils/orders/orderSync.js";
 
 const AdminOrders = ({
   orders = [],
@@ -19,6 +20,7 @@ const AdminOrders = ({
   onPrint,
   onKotPrint,
   onUpdateOrder,
+  onAddOrderItems,
   onKotStatusUpdate,
   page = 1,
   limit = 12,
@@ -207,7 +209,16 @@ const AdminOrders = ({
             onPrint={onPrint}
             onUpdateOrder={async (payload) => {
               const updated = await onUpdateOrder?.(payload);
-              if (updated) setSelected(updated);
+              if (updated) {
+                setSelected((prev) => (isOrderNewerOrEqual(updated, prev) ? updated : prev));
+              }
+              return updated;
+            }}
+            onAddOrderItems={async (orderId, itemsToAdd) => {
+              const updated = await onAddOrderItems?.(orderId, itemsToAdd);
+              if (updated) {
+                setSelected((prev) => (isOrderNewerOrEqual(updated, prev) ? updated : prev));
+              }
               return updated;
             }}
             onClose={closeDetails}

@@ -24,6 +24,7 @@ const AddItemsModal = ({
   assignedStaffId,
   onAssignStaff,
   confirmDisabled = false,
+  isSaving = false,
   onConfirm,
   confirmLabel = 'Confirm Order',
   clearLabel = 'Clear',
@@ -109,7 +110,8 @@ const AddItemsModal = ({
               </div>
               <button
                 onClick={onClose}
-                className="flex items-center justify-center w-8 h-8 rounded-full text-gray-400 hover:bg-red-50 hover:text-red-500 transition"
+                disabled={isSaving}
+                className="flex items-center justify-center w-8 h-8 rounded-full text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
                 <X size={18} />
               </button>
@@ -135,6 +137,7 @@ const AddItemsModal = ({
                   onCustomize={setCustomizeItem}
                   onClose={onClose}
                   cartItemQuantities={cartItemQuantities}
+                  disabled={isSaving}
                 />
               </div>
 
@@ -156,6 +159,7 @@ const AddItemsModal = ({
                   onConfirm={handleConfirmAction}
                   confirmLabel={confirmLabel}
                   confirmDisabled={confirmDisabled}
+                  isSaving={isSaving}
                 />
               </div>
             </div>
@@ -205,6 +209,7 @@ const AddItemsModal = ({
                         onConfirm={handleConfirmAction}
                         confirmLabel={confirmLabel}
                         confirmDisabled={confirmDisabled}
+                        isSaving={isSaving}
                       />
                     </div>
                   </motion.div>
