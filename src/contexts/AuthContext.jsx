@@ -321,32 +321,8 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     });
 
-    // Background profile polling to instantly reflect role/permission changes made by superadmin
-    const profileInterval = setInterval(async () => {
-      const token = getToken();
-      if (!token) return;
-      try {
-        const res = await axios.get(`${API_BASE_URL}/api/profile/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-          withCredentials: true
-        });
-        if (res.data) {
-          const currentUserData = getCurrentUser();
-          if (currentUserData && currentUserData.role !== res.data.role) {
-            // Role changed! Update local session and reload to apply correct dashboard view
-            currentUserData.role = res.data.role;
-            localStorage.setItem('hotel_user', JSON.stringify(currentUserData));
-            window.location.reload();
-          }
-        }
-      } catch (e) {
-        // Ignore network errors during polling
-      }
-    }, 15000);
-
     return () => {
       unsubscribe();
-      clearInterval(profileInterval);
     };
   }, []);
 

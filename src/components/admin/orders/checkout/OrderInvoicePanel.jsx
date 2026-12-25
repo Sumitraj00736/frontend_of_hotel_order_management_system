@@ -3,7 +3,7 @@ import api from '../../../../api/client.js';
 import InvoicePreviewCard from '../../settings/order/InvoicePreviewCard.jsx';
 import { buildInvoicePreviewData, mergeInvoiceSettings } from '../../settings/order/invoicePreviewUtils.js';
 
-const OrderInvoicePanel = ({ order, total, previewState = {}, staff = [] }) => {
+const OrderInvoicePanel = ({ order, total, previewState = {}, staff = [], panelRef }) => {
   const [settings, setSettings] = useState(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const OrderInvoicePanel = ({ order, total, previewState = {}, staff = [] }) => {
   );
 
   return (
-    <div className="rounded-xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+    <div ref={panelRef} className="rounded-xl border border-gray-100 bg-white shadow-sm overflow-hidden">
       <InvoicePreviewCard preview={preview} settings={settings || {}} />
     </div>
   );

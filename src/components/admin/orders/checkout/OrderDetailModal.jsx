@@ -10,6 +10,7 @@ import OrderPaymentPanel from './OrderPaymentPanel.jsx';
 import OrderSummaryPanel from './OrderSummaryPanel.jsx';
 import OrderInvoicePanel from './OrderInvoicePanel.jsx';
 import ThermalReceiptModal from './ThermalReceiptModal.jsx';
+import { printInvoiceElement } from '../../../../utils/orders/printInvoice.js';
 import {
   getOrderItemKey,
   getOrderVersion,
@@ -71,6 +72,7 @@ const OrderDetailModal = ({
   const mutationSeqRef = React.useRef(0);
   const orderVersionRef = React.useRef(getOrderVersion(order));
   const localOrderRef = React.useRef(order);
+  const invoicePanelRef = React.useRef(null);
 
   const hasPendingLocalChanges = () => {
     const p = pendingUpdateRef.current;
@@ -477,7 +479,14 @@ const OrderDetailModal = ({
           <OrderHeader
             title={`Checkout — Table ${order.table?.tableNumber || '–'}`}
             onClose={onClose}
-            onPrint={() => onPrint(order._id)}
+            printLabel="Print Estimate"
+            onPrint={() => {
+              const printed = printInvoiceElement(
+                invoicePanelRef.current,
+                `Estimate - Table ${order.table?.tableNumber || order._id?.slice(-6) || ''}`
+              );
+              if (!printed) onPrint?.(order._id);
+            }}
           />
 
           {/* Mobile Section Tabs */}
@@ -631,6 +640,7 @@ const OrderDetailModal = ({
               <h3 className="text-sm font-semibold text-gray-700 mb-3 shrink-0">Invoice Preview</h3>
               <div className="flex-1 overflow-y-auto">
                 <OrderInvoicePanel
+                  panelRef={invoicePanelRef}
                   order={localOrder}
                   total={total}
                   staff={staff}
@@ -740,8 +750,24 @@ const OrderDetailModal = ({
         <ThermalReceiptModal
           isOpen={showReceipt}
           order={finalOrder}
-          storeName={finalOrder.branchName || finalOrder.orgName || 'Restaurant'}
-          storePhone={finalOrder.branchPhone || ''}
+          total={total}
+          staff={staff}
+          previewState={{
+            subtotal,
+            discountType,
+            discountValue: discount,
+            taxableAmount,
+            taxRate,
+            taxAmount,
+            tipsAmount,
+            roundOff: 0,
+            tenderAmount: Number(tenderAmount || 0),
+            paymentStatus,
+            paymentMethod: payments[0]?.type,
+            payments,
+            customerName,
+            assignedStaffId,
+          }}
           onClose={() => {
             setShowReceipt(false);
             onClose();
