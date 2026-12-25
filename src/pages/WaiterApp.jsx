@@ -15,7 +15,8 @@ import WaiterMenu from '../components/waiter/Menu/WaiterMenu.jsx';
 import WaiterHeader from '../components/waiter/Header/WaiterHeader.jsx';
 import WaiterOrders from '../components/waiter/Orders/WaiterOrders.jsx';
 import WaiterOrdersContainer from '../components/waiter/Orders/WaiterOrdersContainer.jsx';
-import WaiterCheckoutModal from '../components/waiter/Orders/WaiterCheckoutModal.jsx';
+import OrderDetailModal from '../components/admin/orders/checkout/OrderDetailModal.jsx';
+import { isOrderNewerOrEqual } from '../utils/orders/orderSync.js';
 import WaiterPOSDashboard from '../components/waiter/Dashboard/WaiterPOSDashboard.jsx';
 import WaiterProfile from '../components/waiter/Profile/WaiterProfile.jsx';
 import WaiterAnalytics from '../components/waiter/Analytics/WaiterAnalytics.jsx';
@@ -161,16 +162,8 @@ const WaiterApp = () => {
       api.get('/api/menus'),
       api.get('/api/orders', { params: ordersScope === 'all' ? { scope: 'all' } : {} }),
       api.get('/api/profile/me'),
-      api.get('/api/analytics/waiter/me').catch(() => ({ data: null })),
-      api.get('/api/analytics/promotions/me').catch(() => ({ data: [] }))
+      api.get('/api/profile/waiter/analytics').catch(() => ({ data: null }))
     ];
-
-    // Optional fetches based on implicit or explicit permissions
-    const analyticsIdx = fetchPromises.length;
-    fetchPromises.push(api.get('/api/waiter/analytics').catch(() => ({ data: null })));
-    
-    const promoIdx = fetchPromises.length;
-    fetchPromises.push(api.get('/api/analytics/promotions/me').catch(() => ({ data: [] })));
 
     const results = await Promise.allSettled(fetchPromises);
 
@@ -181,17 +174,8 @@ const WaiterApp = () => {
       setOrders(Array.isArray(payload?.data) ? payload.data : payload);
     }
     if (results[3].status === 'fulfilled') setProfile(results[3].value.data);
-    const waiterAnalyticsRes = results[analyticsIdx];
-    const promotionsRes = results[promoIdx];
-    if (waiterAnalyticsRes?.status === 'fulfilled' && waiterAnalyticsRes.value.data) {
-      setMyAnalytics(waiterAnalyticsRes.value.data);
-    } else if (results[4]?.status === 'fulfilled' && results[4].value.data) {
+    if (results[4]?.status === 'fulfilled' && results[4].value.data) {
       setMyAnalytics(results[4].value.data);
-    }
-    if (promotionsRes?.status === 'fulfilled') {
-      setPromotions(promotionsRes.value.data || []);
-    } else if (results[5]?.status === 'fulfilled') {
-      setPromotions(results[5].value.data || []);
     }
   };
 
@@ -565,22 +549,44 @@ const WaiterApp = () => {
   const confirmCheckoutOrder = async (payload) => {
     const paymentMethod = payload?.paymentMethod;
     if (!['cash', 'fonepay', 'card', 'bank'].includes(paymentMethod)) {
-      alert('Invalid payment method. Use: cash, fonepay, card, bank');
-      return false;
+      pushToast({
+        id: `checkout-err-${Date.now()}`,
+        title: 'Invalid Payment Method',
+        message: 'Please choose Cash, Fonepay, Card, or Bank.',
+        type: 'error',
+      });
+      throw new Error('Invalid payment method');
     }
     try {
-      await api.post(`/api/bills/${payload.orderId}/pay`, {
+      const res = await api.post(`/api/bills/${payload.orderId}/pay`, {
         paymentMethod,
+        payments: payload.payments,
         paymentStatus: payload.paymentStatus || 'paid',
         discountType: payload.discountType,
-        discountValue: payload.discountValue
+        discountValue: payload.discountValue,
+        taxRate: payload.taxRate,
+        tipsAmount: payload.tipsAmount,
+        roundOff: payload.roundOff,
+        tenderAmount: payload.tenderAmount,
+        customerName: payload.customerName,
+        customerId: payload.customerId,
       });
-      alert('Order checked out successfully.');
+      pushToast({
+        id: `checkout-ok-${Date.now()}`,
+        title: 'Checkout Complete',
+        message: 'Order payment recorded successfully.',
+        type: 'success',
+      });
       loadData('all');
-      return true;
+      return res.data;
     } catch (error) {
-      alert(error.response?.data?.message || 'Checkout failed');
-      return false;
+      pushToast({
+        id: `checkout-fail-${Date.now()}`,
+        title: 'Checkout Failed',
+        message: error.response?.data?.message || 'Unable to process payment.',
+        type: 'error',
+      });
+      throw error;
     }
   };
 
@@ -642,7 +648,13 @@ const WaiterApp = () => {
             <div className="waiter-pos-layout flex-grow-1 p-4 bg-white overflow-hidden">
               <div className="pos-menu-section h-100 overflow-auto pe-2" style={{ paddingBottom: '80px' }}>
                 {can('menu:view') ? (
-                  <WaiterMenu search={search} onSearch={setSearch} menuItems={filteredMenu} onAdd={addToCart} />
+                  <WaiterMenu
+                    search={search}
+                    onSearch={setSearch}
+                    menuItems={filteredMenu}
+                    onAdd={addToCart}
+                    showHeader={false}
+                  />
                 ) : <div />}
               </div>
               <div className="pos-cart-section h-100 overflow-hidden">
@@ -727,13 +739,43 @@ const WaiterApp = () => {
       )}
 
       {checkoutOrderData && (
-        <WaiterCheckoutModal
+        <OrderDetailModal
           order={checkoutOrderData}
           menus={menus}
-          onClose={() => setCheckoutOrderData(null)}
-          onConfirm={confirmCheckoutOrder}
+          categories={[]}
+          staff={currentUser ? [currentUser] : []}
+          customers={customers}
+          paymentMethods={{}}
+          onChangePaymentMethod={() => {}}
+          onPay={confirmCheckoutOrder}
           onPrint={generateBill}
-          checkoutUser={currentUser}
+          onUpdateOrder={async (payload) => {
+            const res = await api.put(`/api/orders/${payload.orderId}`, payload);
+            const updated = res.data;
+            if (updated?._id) {
+              setOrders((prev) =>
+                prev.map((o) =>
+                  o._id === updated._id ? (isOrderNewerOrEqual(updated, o) ? updated : o) : o
+                )
+              );
+              setCheckoutOrderData((prev) => (isOrderNewerOrEqual(updated, prev) ? updated : prev));
+            }
+            return updated;
+          }}
+          onAddOrderItems={async (orderId, itemsToAdd) => {
+            const res = await api.post(`/api/orders/${orderId}/items`, { items: itemsToAdd });
+            const updated = res.data;
+            if (updated?._id) {
+              setOrders((prev) =>
+                prev.map((o) =>
+                  o._id === updated._id ? (isOrderNewerOrEqual(updated, o) ? updated : o) : o
+                )
+              );
+              setCheckoutOrderData((prev) => (isOrderNewerOrEqual(updated, prev) ? updated : prev));
+            }
+            return updated;
+          }}
+          onClose={() => setCheckoutOrderData(null)}
         />
       )}
 
@@ -826,18 +868,37 @@ const WaiterApp = () => {
 
         {(activeSection === 'takeaway' || activeSection === 'orders') && (can('orders:view') || activeSection === 'takeaway') && (
           <div className="content waiter-orders-content position-relative p-0 pt-3 flex-column d-flex">
-            <WaiterOrdersContainer 
-               orders={filteredOrders} 
-               onEdit={loadOrderToEdit} 
-               onBill={generateBill} 
-               onCheckout={checkoutOrder} 
+            <WaiterOrdersContainer
+              orders={filteredOrders}
+              onEdit={loadOrderToEdit}
+              onBill={generateBill}
+              onCheckout={checkoutOrder}
+              onCreateOrder={(type) => {
+                setOrderType(type || 'dine_in');
+                setEditingOrderId(null);
+                setCart([]);
+                setActiveSection('dashboard');
+              }}
             />
           </div>
         )}
 
         {activeSection === 'menu' && can('menu:view') && (
-          <div className="content">
-            <WaiterMenu search={search} onSearch={setSearch} menuItems={filteredMenu} onAdd={addToCart} />
+          <div className="content p-0">
+            <WaiterMenu
+              search={search}
+              onSearch={setSearch}
+              menuItems={menus}
+              onAdd={(item) => {
+                addToCart(item);
+                setActiveSection('dashboard');
+              }}
+              onCreateOrder={(type) => {
+                setOrderType(type || 'dine_in');
+                setEditingOrderId(null);
+                setActiveSection('dashboard');
+              }}
+            />
           </div>
         )}
 

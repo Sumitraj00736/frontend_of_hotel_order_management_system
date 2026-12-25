@@ -71,6 +71,61 @@ const AdminCategoryList = ({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SearchInput
+              value={search}
+              onChange={(e) => onSearch(e.target ? e.target.value : e)}
+              placeholder="Search categories..."
+            />
+            <button
+              type="button"
+              onClick={cycleSort}
+              title={`Sort: ${SORTS[sortMode]}`}
+              className={`${control} ${sortMode !== 'default' ? active : idle} cursor-pointer`}
+            >
+              <ListOrdered size={16} />
+              <span className="hidden sm:inline">{SORTS[sortMode]}</span>
+            </button>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() => onViewChange('list')}
+                aria-label="List view"
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                  view === 'list' ? 'bg-orange-50 text-orange-600' : 'text-slate-500 hover:bg-slate-50'
+                }`}
+              >
+                <LayoutList size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewChange('grid')}
+                aria-label="Grid view"
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                  view === 'grid' ? 'bg-orange-50 text-orange-600' : 'text-slate-500 hover:bg-slate-50'
+                }`}
+              >
+                <LayoutGrid size={16} />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={onRefresh}
+              aria-label="Refresh categories"
+              title="Refresh"
+              className={`${control} ${idle} w-10 px-0 cursor-pointer`}
+            >
+              <RefreshCw size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={onAdd}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
+            >
+              <Plus size={16} />
+              <span>Add Category</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -90,6 +145,16 @@ const AdminCategoryList = ({
           <p className={`mt-1 text-sm ${muted}`}>
             {search ? `No categories match “${search}”.` : 'Create your first category to start organizing dishes.'}
           </p>
+          {!search && (
+            <button
+              type="button"
+              onClick={onAdd}
+              className={`mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
+            >
+              <Plus size={16} />
+              <span>Add Category</span>
+            </button>
+          )}
         </div>
       ) : view === 'grid' ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">

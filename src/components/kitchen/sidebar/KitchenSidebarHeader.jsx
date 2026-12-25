@@ -3,7 +3,7 @@
  * Brand logo + collapse/expand toggle — mirrors admin SidebarHeader.
  */
 import React from 'react';
-import { X, ChevronRight, ChevronsUpDown, ChefHat } from 'lucide-react';
+import { X, ChevronRight, ChevronsUpDown } from 'lucide-react';
 
 const KitchenSidebarHeader = ({ isOpen, isMobile, onToggleSidebar }) => {
   const compact = !isOpen && !isMobile;
@@ -17,15 +17,15 @@ const KitchenSidebarHeader = ({ isOpen, isMobile, onToggleSidebar }) => {
       {/* Brand */}
       <div className={`flex items-center gap-2.5 ${compact ? 'justify-center' : ''}`}>
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-lg shadow-orange-200 shrink-0">
-          <ChefHat size={18} className="text-white" strokeWidth={2.5} />
+          <span className="text-white font-extrabold text-base leading-none">V</span>
         </div>
         {!compact && (
           <div className="leading-tight">
-            <div className="font-extrabold text-slate-900 text-[15px] tracking-tight leading-none">
-              Kitchen
+            <div className="font-extrabold text-slate-900 text-[15px] leading-tight tracking-tight">
+              merorestro
             </div>
             <div className="text-[10px] font-semibold text-orange-500 tracking-widest uppercase leading-none mt-0.5">
-              Display
+              Kitchen
             </div>
           </div>
         )}

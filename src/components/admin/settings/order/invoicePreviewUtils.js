@@ -116,7 +116,10 @@ const resolvePaymentModeLabel = (payments = [], fallbackMethod = '', paymentStat
   if (paymentStatus === 'unpaid_credit') return 'Unpaid / Credit';
   if (Array.isArray(payments) && payments.length > 0) {
     return payments
-      .map((entry) => `${entry.method}${entry.amount ? ` (${formatMoney(entry.amount)})` : ''}`)
+      .map((entry) => {
+        const mode = entry.method || entry.type || fallbackMethod || 'Cash';
+        return `${mode}${entry.amount ? ` (${formatMoney(entry.amount)})` : ''}`;
+      })
       .join(', ');
   }
   return fallbackMethod || 'Cash';
