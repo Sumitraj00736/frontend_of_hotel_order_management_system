@@ -163,7 +163,7 @@ const MenuSection = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
             {filteredMenus.map((m) => {
               const variantCount = m.variants?.length || 0;
               const minPrice = variantCount
@@ -186,11 +186,11 @@ const MenuSection = ({
                   className={`bg-white border rounded-2xl shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex flex-col overflow-hidden cursor-pointer group ${
                     qtyInCart > 0
                       ? 'border-orange-300 ring-1 ring-orange-200/70'
-                      : 'border-slate-200/80 hover:border-orange-200'
+                      : 'border-slate-200/80 hover:border-slate-300'
                   }`}
                 >
                   {/* Image */}
-                  <div className="relative h-28 w-full bg-slate-100 shrink-0 overflow-hidden">
+                  <div className="relative h-24 w-full bg-slate-100 shrink-0 overflow-hidden">
                     {m.imageUrl ? (
                       <img
                         src={m.imageUrl}
@@ -199,8 +199,8 @@ const MenuSection = ({
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100/70 text-orange-400">
-                        <span className="font-extrabold text-2xl uppercase tracking-tight">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-slate-400">
+                        <span className="font-extrabold text-xl uppercase tracking-tight">
                           {m.name?.charAt(0) || 'M'}
                         </span>
                       </div>
@@ -229,12 +229,14 @@ const MenuSection = ({
 
                   {/* Body */}
                   <div className="p-3 flex-1 flex flex-col gap-2">
-                    <div className="min-w-0">
-                      <h4 className="font-bold text-slate-900 text-[13px] leading-snug line-clamp-1 m-0 group-hover:text-orange-600 transition-colors">
-                        {m.name}
-                      </h4>
-                      <div className="text-[11px] font-medium text-slate-400 truncate mt-0.5">
-                        {categoryLabel || 'Menu Item'}
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-slate-900 text-[13px] leading-snug line-clamp-1 m-0 group-hover:text-orange-600 transition-colors">
+                          {m.name}
+                        </h4>
+                        <div className="text-[11px] font-medium text-slate-400 truncate mt-0.5">
+                          {categoryLabel || 'Menu Item'}
+                        </div>
                       </div>
                     </div>
 
@@ -245,7 +247,7 @@ const MenuSection = ({
                       <button
                         type="button"
                         aria-label={`Add ${m.name}`}
-                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shadow-xs active:scale-95 transition-all shrink-0 whitespace-nowrap cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleQuickAdd();
@@ -259,14 +261,16 @@ const MenuSection = ({
                     {variantCount > 0 && (
                       <button
                         type="button"
-                        className="w-full inline-flex items-center justify-center gap-1 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-100 text-[10px] font-bold transition-colors cursor-pointer"
+                        className="w-full h-7 inline-flex items-center justify-center gap-1.5 px-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           onCustomize(m);
                         }}
                       >
-                        <SlidersHorizontal size={11} />
-                        <span>{variantCount} options · Customize</span>
+                        <SlidersHorizontal size={11} className="shrink-0 text-slate-400" />
+                        <span>
+                          {variantCount} {variantCount === 1 ? 'option' : 'options'} · Customize
+                        </span>
                       </button>
                     )}
                   </div>
