@@ -159,6 +159,11 @@ export const printInvoiceElement = (element, title = 'Estimate Invoice') => {
     return false;
   }
 
+  const paperWidth =
+    element.querySelector('.invoice-preview-card')?.getAttribute('data-paper-width') === '58mm'
+      ? '58mm'
+      : '80mm';
+
   const win = window.open('', '_blank', 'width=420,height=720');
   if (!win) {
     window.alert('Please allow pop-ups to print the invoice.');
@@ -171,7 +176,11 @@ export const printInvoiceElement = (element, title = 'Estimate Invoice') => {
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>
-  <style>${THERMAL_INVOICE_STYLES}</style>
+  <style>
+    ${THERMAL_INVOICE_STYLES}
+    @page { size: ${paperWidth} auto; margin: 0; }
+    body { width: ${paperWidth}; padding: ${paperWidth === '58mm' ? '3mm' : '4mm 5mm'}; }
+  </style>
 </head>
 <body>
   ${element.innerHTML}

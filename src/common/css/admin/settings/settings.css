@@ -117,9 +117,9 @@
 }
 
 .invoice-settings-wrapper {
-  height: calc(100vh - 140px);
-  min-height: 0;
-  overflow: hidden;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
   display: flex;
   flex-direction: column;
 }
@@ -130,10 +130,10 @@
 }
 
 .settings-content-invoice {
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 100%;
   max-height: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .settings-page {
@@ -144,9 +144,9 @@
 
 .invoice-settings-page {
   flex: 1 1 auto;
-  height: 100%;
+  height: auto;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .settings-title {

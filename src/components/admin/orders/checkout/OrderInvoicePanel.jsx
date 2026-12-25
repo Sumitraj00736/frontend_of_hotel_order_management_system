@@ -9,7 +9,7 @@ const OrderInvoicePanel = ({ order, total, previewState = {}, staff = [], panelR
   useEffect(() => {
     let active = true;
     api
-      .get('/api/settings/invoice')
+      .get('/api/settings/invoice', { params: { _ts: Date.now() } })
       .then((res) => {
         if (active) setSettings(mergeInvoiceSettings(res.data || {}));
       })
