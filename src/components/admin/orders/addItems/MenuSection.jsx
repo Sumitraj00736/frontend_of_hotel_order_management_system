@@ -129,14 +129,20 @@ const MenuSection = ({
               : m.price;
 
             const itemQtyInCart = cartItemQuantities[m._id] || 0;
+            const isUnavailable = m.isAvailable === false;
+            const isButtonDisabled = disabled || isUnavailable;
 
             return (
               <div
                 key={m._id}
-                className={`relative bg-white border rounded-lg p-2 flex flex-col justify-between min-w-0 transition-all duration-200 hover:shadow-md ${itemQtyInCart > 0
-                    ? 'border-primary/50 bg-primary/[0.02]'
-                    : 'border-gray-200'
-                  }`}
+                aria-disabled={isUnavailable || undefined}
+                className={`relative bg-white border rounded-lg p-2 flex flex-col justify-between min-w-0 transition-all duration-200 ${
+                  isUnavailable
+                    ? 'border-gray-200 opacity-60 grayscale-[35%] cursor-not-allowed'
+                    : itemQtyInCart > 0
+                      ? 'border-primary/50 bg-primary/[0.02] hover:shadow-md'
+                      : 'border-gray-200 hover:shadow-md'
+                }`}
               >
                 {/* Image and Diet Indicator */}
                 <div className="relative flex items-center justify-between mb-1.5">
@@ -168,21 +174,25 @@ const MenuSection = ({
                     />
                   </div>
 
-                  {/* Cart Quantity */}
-                  {itemQtyInCart > 0 && (
+                  {/* Cart Quantity or Unavailable Badge */}
+                  {isUnavailable ? (
+                    <span className="absolute -top-1 -left-1 bg-slate-800 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                      Unavailable
+                    </span>
+                  ) : itemQtyInCart > 0 ? (
                     <span className="absolute -top-1 -left-1 bg-primary text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
                       {itemQtyInCart}
                     </span>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Menu Details */}
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-[12px] font-semibold text-gray-800 leading-snug line-clamp-2 min-h-[30px]">
+                  <h4 className={`text-[12px] font-semibold leading-snug line-clamp-2 min-h-[30px] ${isUnavailable ? 'text-gray-500' : 'text-gray-800'}`}>
                     {m.name}
                   </h4>
 
-                  <p className="text-[13px] font-bold text-red-600 mt-0.5 mb-2">
+                  <p className={`text-[13px] font-bold mt-0.5 mb-2 ${isUnavailable ? 'text-gray-400' : 'text-red-600'}`}>
                     Rs {minPrice}
                     {variantCount > 0 &&
                       ` - Rs ${Math.max(...m.variants.map(v => v.price))}`}
@@ -192,10 +202,10 @@ const MenuSection = ({
                 {/* Add Button */}
                 <div className="relative mt-auto">
                   <button
-                    disabled={disabled}
-                    className="w-full h-9 rounded-md border border-gray-300 bg-gray-50 text-gray-900 text-[12px] font-semibold hover:bg-primary hover:text-white hover:border-primary active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 disabled:hover:text-gray-900 disabled:hover:border-gray-300"
+                    disabled={isButtonDisabled}
+                    className="w-full h-9 rounded-md border border-gray-300 bg-gray-50 text-gray-900 text-[12px] font-semibold hover:bg-primary hover:text-white hover:border-primary active:scale-[0.98] transition-all disabled:opacity-50 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-500 disabled:hover:border-gray-300"
                     onClick={() => {
-                      if (disabled) return;
+                      if (isButtonDisabled) return;
                       if (variantCount > 0) {
                         onCustomize(m);
                       } else {
@@ -207,12 +217,12 @@ const MenuSection = ({
                       }
                     }}
                   >
-                    Add
+                    {isUnavailable ? 'Unavailable' : 'Add'}
                   </button>
 
                   {variantCount > 0 && (
                     <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 translate-y-1/2 bg-gray-100 border border-gray-200 rounded px-2 text-[9px] text-gray-600 whitespace-nowrap">
-                      {variantCount} options
+                      {variantCount} {variantCount === 1 ? 'option' : 'options'}
                     </span>
                   )}
                 </div>

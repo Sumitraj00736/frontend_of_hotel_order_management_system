@@ -335,7 +335,7 @@
   width: 42px;
   height: 24px;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: #ef4444;
   position: relative;
   cursor: pointer;
   outline: none;
@@ -356,7 +356,7 @@
 }
 
 .switch-lite input:checked {
-  background: rgba(252, 128, 25, 0.95);
+  background: #22c55e;
 }
 
 .switch-lite input:checked::after {

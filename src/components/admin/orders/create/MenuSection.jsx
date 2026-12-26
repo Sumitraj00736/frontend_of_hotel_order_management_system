@@ -173,8 +173,10 @@ const MenuSection = ({
               const categoryLabel =
                 typeof m.category === 'object' ? m.category?.name : m.category;
               const isVeg = Boolean(m.isVeg);
+              const isUnavailable = m.isAvailable === false;
 
               const handleQuickAdd = () => {
+                if (isUnavailable) return;
                 if (variantCount > 0) onCustomize(m);
                 else onAdd({ menuItem: m, quantity: 1, priceAtOrderTime: m.price || 0 });
               };
@@ -183,10 +185,13 @@ const MenuSection = ({
                 <article
                   key={m._id}
                   onClick={handleQuickAdd}
-                  className={`bg-white border rounded-2xl shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex flex-col overflow-hidden cursor-pointer group ${
-                    qtyInCart > 0
-                      ? 'border-orange-300 ring-1 ring-orange-200/70'
-                      : 'border-slate-200/80 hover:border-slate-300'
+                  aria-disabled={isUnavailable || undefined}
+                  className={`bg-white border rounded-2xl shadow-xs transition-all duration-150 flex flex-col overflow-hidden group ${
+                    isUnavailable
+                      ? 'border-slate-200 opacity-60 cursor-not-allowed grayscale-[35%]'
+                      : qtyInCart > 0
+                        ? 'border-orange-300 ring-1 ring-orange-200/70 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
+                        : 'border-slate-200/80 hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
                   }`}
                 >
                   {/* Image */}
@@ -195,7 +200,9 @@ const MenuSection = ({
                       <img
                         src={m.imageUrl}
                         alt={m.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className={`w-full h-full object-cover transition-transform duration-300 ${
+                          isUnavailable ? '' : 'group-hover:scale-105'
+                        }`}
                         loading="lazy"
                       />
                     ) : (
@@ -220,18 +227,22 @@ const MenuSection = ({
                       />
                     </span>
 
-                    {qtyInCart > 0 && (
+                    {isUnavailable ? (
+                      <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold tracking-wide">
+                        Unavailable
+                      </span>
+                    ) : qtyInCart > 0 ? (
                       <span className="absolute top-2 right-2 z-10 min-w-[22px] h-[22px] px-1.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">
                         {qtyInCart}
                       </span>
-                    )}
+                    ) : null}
                   </div>
 
                   {/* Body */}
                   <div className="p-3 flex-1 flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2 min-w-0">
                       <div className="min-w-0">
-                        <h4 className="font-bold text-slate-900 text-[13px] leading-snug line-clamp-1 m-0 group-hover:text-orange-600 transition-colors">
+                        <h4 className={`font-bold text-[13px] leading-snug line-clamp-1 m-0 transition-colors ${isUnavailable ? 'text-slate-500' : 'text-slate-900 group-hover:text-orange-600'}`}>
                           {m.name}
                         </h4>
                         <div className="text-[11px] font-medium text-slate-400 truncate mt-0.5">
@@ -241,29 +252,46 @@ const MenuSection = ({
                     </div>
 
                     <div className="flex justify-between items-center gap-2 mt-auto pt-2 border-t border-slate-100">
-                      <span className="font-extrabold text-[13px] text-slate-900 whitespace-nowrap tabular-nums">
+                      <span className={`font-extrabold text-[13px] whitespace-nowrap tabular-nums ${isUnavailable ? 'text-slate-400' : 'text-slate-900'}`}>
                         Rs {Number(minPrice || 0).toLocaleString()}
                       </span>
                       <button
                         type="button"
-                        aria-label={`Add ${m.name}`}
-                        className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shadow-xs active:scale-95 transition-all shrink-0 whitespace-nowrap cursor-pointer"
+                        disabled={isUnavailable}
+                        aria-label={isUnavailable ? `${m.name} unavailable` : `Add ${m.name}`}
+                        className={`inline-flex items-center gap-1 px-2.5 h-7 rounded-full text-[11px] font-bold shadow-xs transition-all shrink-0 whitespace-nowrap ${
+                          isUnavailable
+                            ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                            : 'bg-orange-500 hover:bg-orange-600 text-white active:scale-95 cursor-pointer'
+                        }`}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleQuickAdd();
                         }}
                       >
-                        <Plus size={12} strokeWidth={2.75} />
-                        <span>Add</span>
+                        {isUnavailable ? (
+                          <span>Disabled</span>
+                        ) : (
+                          <>
+                            <Plus size={12} strokeWidth={2.75} />
+                            <span>Add</span>
+                          </>
+                        )}
                       </button>
                     </div>
 
                     {variantCount > 0 && (
                       <button
                         type="button"
-                        className="w-full h-7 inline-flex items-center justify-center gap-1.5 px-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                        disabled={isUnavailable}
+                        className={`w-full h-7 inline-flex items-center justify-center gap-1.5 px-2 rounded-lg border text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                          isUnavailable
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200 cursor-pointer'
+                        }`}
                         onClick={(e) => {
                           e.stopPropagation();
+                          if (isUnavailable) return;
                           onCustomize(m);
                         }}
                       >

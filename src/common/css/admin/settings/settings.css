@@ -230,8 +230,9 @@
 .switch-lite span {
   position: absolute;
   inset: 0;
-  background: #e9f5ec;
+  background: #fee2e2;
   border-radius: 999px;
+  transition: background 0.2s ease;
 }
 
 .switch-lite span::after {
@@ -239,14 +240,19 @@
   position: absolute;
   width: 18px;
   height: 18px;
-  background: #28a745;
+  background: #ef4444;
   border-radius: 50%;
   top: 2px;
   left: 2px;
   transition: all 0.2s ease;
 }
 
+.switch-lite input:checked + span {
+  background: #dcfce7;
+}
+
 .switch-lite input:checked + span::after {
+  background: #22c55e;
   transform: translateX(20px);
 }
 

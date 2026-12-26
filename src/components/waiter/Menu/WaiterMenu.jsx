@@ -204,34 +204,52 @@ const WaiterMenu = ({
                 ? item.price.base || 0
                 : item.price ?? 0;
             const isVeg = Boolean(item.isVeg);
+            const isUnavailable = item.isAvailable === false;
 
             return (
               <article
                 key={item._id || item.id || item.name}
                 role="listitem"
-                tabIndex={0}
+                tabIndex={isUnavailable ? -1 : 0}
+                aria-disabled={isUnavailable || undefined}
                 onKeyDown={(e) => {
+                  if (isUnavailable) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     onAdd(item);
                   }
                 }}
-                onClick={() => onAdd(item)}
-                aria-label={`Add ${item.name}`}
-                className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-orange-200 hover:-translate-y-0.5 transition-all flex flex-col cursor-pointer group"
+                onClick={() => {
+                  if (isUnavailable) return;
+                  onAdd(item);
+                }}
+                aria-label={isUnavailable ? `${item.name} (Unavailable)` : `Add ${item.name}`}
+                className={`bg-white border rounded-2xl overflow-hidden shadow-xs transition-all flex flex-col group ${
+                  isUnavailable
+                    ? 'border-slate-200 opacity-60 cursor-not-allowed grayscale-[35%]'
+                    : 'border-slate-200/80 hover:shadow-md hover:border-orange-200 hover:-translate-y-0.5 cursor-pointer'
+                }`}
               >
                 <div className="relative h-32 bg-slate-100 overflow-hidden shrink-0">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
                       alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className={`w-full h-full object-cover transition-transform duration-300 ${
+                        isUnavailable ? '' : 'group-hover:scale-105'
+                      }`}
                       loading="lazy"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100/70 text-orange-400 font-extrabold text-3xl uppercase">
                       {item.name?.charAt(0) || 'M'}
                     </div>
+                  )}
+
+                  {isUnavailable && (
+                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold tracking-wide">
+                      Unavailable
+                    </span>
                   )}
 
                   <span
@@ -250,7 +268,7 @@ const WaiterMenu = ({
 
                 <div className="p-3.5 flex-1 flex flex-col gap-2">
                   <div className="min-w-0">
-                    <h3 className="text-[13px] font-bold text-slate-900 line-clamp-1 m-0 group-hover:text-orange-600 transition-colors">
+                    <h3 className={`text-[13px] font-bold line-clamp-1 m-0 transition-colors ${isUnavailable ? 'text-slate-500' : 'text-slate-900 group-hover:text-orange-600'}`}>
                       {item.name}
                     </h3>
                     <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
@@ -259,21 +277,33 @@ const WaiterMenu = ({
                   </div>
 
                   <div className="mt-auto pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-sm font-extrabold text-slate-900 whitespace-nowrap tabular-nums">
+                    <span className={`text-sm font-extrabold whitespace-nowrap tabular-nums ${isUnavailable ? 'text-slate-400' : 'text-slate-900'}`}>
                       Rs {Number(minPrice || 0).toLocaleString()}
                       {hasVariants ? '+' : ''}
                     </span>
                     <button
                       type="button"
-                      aria-label={`Add ${item.name} to order`}
+                      disabled={isUnavailable}
+                      aria-label={isUnavailable ? `${item.name} unavailable` : `Add ${item.name} to order`}
                       onClick={(e) => {
                         e.stopPropagation();
+                        if (isUnavailable) return;
                         onAdd(item);
                       }}
-                      className="inline-flex items-center gap-1 h-7 px-3 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shadow-xs active:scale-95 transition shrink-0 cursor-pointer"
+                      className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold shadow-xs transition shrink-0 ${
+                        isUnavailable
+                          ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                          : 'bg-orange-500 hover:bg-orange-600 text-white active:scale-95 cursor-pointer'
+                      }`}
                     >
-                      <Plus size={12} strokeWidth={2.75} />
-                      Add
+                      {isUnavailable ? (
+                        'Disabled'
+                      ) : (
+                        <>
+                          <Plus size={12} strokeWidth={2.75} />
+                          Add
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

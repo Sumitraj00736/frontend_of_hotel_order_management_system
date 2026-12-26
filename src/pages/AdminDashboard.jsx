@@ -1833,7 +1833,41 @@ const AdminDashboard = () => {
                   categories={categories}
                   submenus={submenus}
                   addOns={addons}
-                  onToggle={async (dish) => { await api.put(`/api/menus/${dish._id}`, { isAvailable: !dish.isAvailable }); loadAll(); }}
+                  onToggle={async (dish) => {
+                    const nextAvailable = !dish.isAvailable;
+                    // Optimistic instant UI update (no full dashboard reload)
+                    setMenus((prev) =>
+                      prev.map((m) =>
+                        m._id === dish._id ? { ...m, isAvailable: nextAvailable } : m
+                      )
+                    );
+                    try {
+                      const res = await api.put(`/api/menus/${dish._id}`, {
+                        isAvailable: nextAvailable,
+                      });
+                      const updated = res.data;
+                      if (updated?._id) {
+                        setMenus((prev) =>
+                          prev.map((m) =>
+                            m._id === updated._id ? { ...m, ...updated } : m
+                          )
+                        );
+                      }
+                    } catch (err) {
+                      // Revert on failure
+                      setMenus((prev) =>
+                        prev.map((m) =>
+                          m._id === dish._id ? { ...m, isAvailable: dish.isAvailable } : m
+                        )
+                      );
+                      pushToast({
+                        id: `dish-toggle-err-${Date.now()}`,
+                        title: 'Update Failed',
+                        message: err?.response?.data?.message || 'Could not update dish availability.',
+                        type: 'error',
+                      });
+                    }
+                  }}
                   onRefresh={loadAll}
                   onCreate={createDish}
                   onUpdate={updateDish}

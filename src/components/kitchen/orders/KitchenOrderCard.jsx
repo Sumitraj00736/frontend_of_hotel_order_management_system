@@ -169,7 +169,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-[13px] font-extrabold text-slate-900 leading-tight">
-                #{(order.kotNo || order._id || '').slice(-5).toUpperCase()}
+                #KO{(order.kotNo || order._id || '').slice(-5).toUpperCase()}
               </span>
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
                 <TypeIcon size={10} className="text-orange-500" />
