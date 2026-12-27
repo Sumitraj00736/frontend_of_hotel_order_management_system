@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Sparkles,
+  MessagesSquare,
   Plus,
   Send,
   Trash2,
@@ -468,7 +468,7 @@ export default function AiChatWorkspace({
           <div className="p-3 border-t border-orange-100/80 bg-white/70">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                <Sparkles size={14} />
+                <MessagesSquare size={14} />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-slate-800 m-0 truncate">
@@ -499,11 +499,11 @@ export default function AiChatWorkspace({
               </button>
             )}
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Sparkles size={15} />
+              <MessagesSquare size={15} />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-extrabold text-slate-900 m-0 leading-tight truncate">
-                Mero Restro AI Advisor
+                AI Advisor
               </h2>
               <p className="text-[11px] text-slate-500 m-0 leading-tight truncate">
                 {aiStatus.providerConfigured
@@ -614,7 +614,7 @@ export default function AiChatWorkspace({
             ) : messages.length === 0 ? (
               <div className="py-8 sm:py-12 space-y-6 text-center">
                 <div className="mx-auto w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shadow-sm">
-                  <Sparkles size={26} />
+                  <MessagesSquare size={26} />
                 </div>
                 <div className="space-y-1.5">
                   <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 m-0 tracking-tight">
@@ -655,7 +655,7 @@ export default function AiChatWorkspace({
                   >
                     {!isUser && (
                       <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                        <Sparkles size={14} />
+                        <MessagesSquare size={14} />
                       </div>
                     )}
 
@@ -684,7 +684,7 @@ export default function AiChatWorkspace({
                             )}
                             {msg.meta?.provider && (
                               <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600 uppercase">
-                                {msg.meta.provider}
+                                {/* {msg.meta.provider} */}
                               </span>
                             )}
                             {(msg.meta?.groundedMetrics || []).slice(0, 3).map((gm) => (
@@ -742,7 +742,7 @@ export default function AiChatWorkspace({
             {sending && (
               <div className="flex gap-3 items-start">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shrink-0">
-                  <Sparkles size={14} className="animate-pulse" />
+                  <MessagesSquare size={14} className="animate-pulse" />
                 </div>
                 <div className="bg-white border border-orange-100 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2 text-xs font-semibold text-slate-500">
                   <Loader2 size={14} className="animate-spin text-orange-500" />

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { MessagesSquare } from 'lucide-react';
 import aiApi from './aiApi.js';
 import AiChatWorkspace from './AiChatWorkspace.jsx';
 
@@ -37,7 +37,7 @@ export default function AiFloatingButton({ isAllowedRole = false, onOpenFullView
         aria-label="Open AI Advisor"
         className="fixed bottom-5 right-5 z-[1100] group inline-flex items-center gap-2 px-4 h-12 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg shadow-orange-500/30 hover:shadow-xl transition-all cursor-pointer border-0"
       >
-        <Sparkles size={18} className="group-hover:rotate-12 transition-transform" />
+        <MessagesSquare size={18} className="group-hover:scale-110 transition-transform" />
         <span className="text-xs font-extrabold tracking-wide hidden sm:inline">AI Advisor</span>
       </button>
 
