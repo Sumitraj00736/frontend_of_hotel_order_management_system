@@ -12,6 +12,8 @@ const tabs = [
 
 const AdminOverview = ({
   report,
+  onNavigate,
+  canNavigate,
   overview,
   orderDashboardData,
   overviewDashboardData,
@@ -30,11 +32,6 @@ const AdminOverview = ({
 
   return (
     <div className="flex flex-col h-screen bg-slate-50/60 overflow-hidden">
-      {!report && (
-        <div role="status" className="px-6 py-2 bg-amber-50 text-sm text-amber-800">
-          Loading dashboard data…
-        </div>
-      )}
       {/* Dashboard Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-slate-100 px-6 pt-5 pb-0 shadow-sm">
         {/* Top Row: Tabs + Alert */}
@@ -132,6 +129,8 @@ const AdminOverview = ({
         {tab === 'overview' && (
           <OverviewDashboard
             report={report}
+            onNavigate={onNavigate}
+            canNavigate={canNavigate}
             data={overviewDashboardData}
             transactions={transactionHistory}
             transactionMeta={transactionMeta}

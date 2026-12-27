@@ -8,21 +8,24 @@ const toneMap = {
   cream:  'bg-rose-50 border-rose-100 text-rose-600',
 };
 
-const OverviewKpiGrid = ({ report }) => {
+const OverviewKpiGrid = ({ report, onNavigate, canNavigate }) => {
   const formatCurrency = (value) => `Rs ${Number(value || 0).toLocaleString()}`;
   const items = [
-    { title: 'Sales',    value: report?.totalSales || 0, tone: 'orange', icon: <DollarSign size={18} />,  noteIcon: <ArrowUpRight size={14} />,   action: 'View Breakdowns' },
-    { title: 'Purchase', value: report?.purchase   || 0, tone: 'sand',   icon: <ArrowDownUp size={18} />, noteIcon: <ArrowDownRight size={14} />, action: 'Add Purchase' },
-    { title: 'Income',   value: report?.income     || 0, tone: 'mint',   icon: <TrendingUp size={18} />,  noteIcon: <ArrowUpRight size={14} />,   action: null },
-    { title: 'Expenses', value: report?.expenses   || 0, tone: 'cream',  icon: <TrendingDown size={18} />,noteIcon: <ArrowDownRight size={14} />, action: null },
+    { title: 'Sales', value: report?.totalSales || 0, tone: 'orange', icon: <DollarSign size={18} />, noteIcon: <ArrowUpRight size={14} />, action: 'View Breakdowns', section: 'finance:sales' },
+    { title: 'Purchase', value: report?.purchase || 0, tone: 'sand', icon: <ArrowDownUp size={18} />, noteIcon: <ArrowDownRight size={14} />, action: 'View Purchases', section: 'finance:purchase' },
+    { title: 'Income', value: report?.income || 0, tone: 'mint', icon: <TrendingUp size={18} />, noteIcon: <ArrowUpRight size={14} />, section: 'finance:income' },
+    { title: 'Expenses', value: report?.expenses || 0, tone: 'cream', icon: <TrendingDown size={18} />, noteIcon: <ArrowDownRight size={14} />, section: 'finance:expenses' },
   ];
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {items.map((item) => (
-        <div
+        <button
+          type="button"
           key={item.title}
-          className={`bg-white border rounded-2xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow ${toneMap[item.tone]}`}
+          disabled={!onNavigate || (canNavigate && !canNavigate(item.section))}
+          onClick={() => onNavigate?.(item.section)}
+          className={`text-left bg-white border rounded-2xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow disabled:cursor-not-allowed ${toneMap[item.tone]}`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-700">
@@ -30,9 +33,9 @@ const OverviewKpiGrid = ({ report }) => {
               {item.title}
             </div>
             {item.action && (
-              <button className="text-[10px] font-bold text-slate-400 hover:text-orange-500 transition-colors border border-slate-200 hover:border-orange-300 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded-md">
                 {item.action}
-              </button>
+              </span>
             )}
           </div>
           <div className="text-xl font-black text-slate-800">{formatCurrency(item.value)}</div>
@@ -40,7 +43,7 @@ const OverviewKpiGrid = ({ report }) => {
             {item.noteIcon}
             No change
           </div>
-        </div>
+        </button>
       ))}
     </div>
   );

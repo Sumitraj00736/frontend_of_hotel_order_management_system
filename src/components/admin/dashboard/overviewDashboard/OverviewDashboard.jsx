@@ -4,9 +4,12 @@ import OverviewSalesByStaff from './OverviewSalesByStaff.jsx';
 import OverviewTopCustomers from './OverviewTopCustomers.jsx';
 import OverviewBestSellingBanner from './OverviewBestSellingBanner.jsx';
 import OverviewTransactionHistory from './OverviewTransactionHistory.jsx';
+import { KpiSkeleton, ChartsSkeleton } from './OverviewSkeleton.jsx';
 
 const OverviewDashboard = ({
   report,
+  onNavigate,
+  canNavigate,
   data,
   transactions,
   transactionMeta,
@@ -18,12 +21,16 @@ const OverviewDashboard = ({
 }) => {
   return (
     <div className="flex flex-col gap-6">
-      <OverviewKpiGrid report={report} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <OverviewSalesByStaff items={data?.salesByStaff || []} />
-        <OverviewTopCustomers items={data?.topCustomers || []} />
-      </div>
-      <OverviewBestSellingBanner bestSelling={data?.bestSelling} />
+      {report ? <OverviewKpiGrid report={report} onNavigate={onNavigate} canNavigate={canNavigate} /> : <KpiSkeleton />}
+      {data ? (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <OverviewSalesByStaff items={data.salesByStaff || []} />
+            <OverviewTopCustomers items={data.topCustomers || []} />
+          </div>
+          <OverviewBestSellingBanner bestSelling={data.bestSelling} />
+        </>
+      ) : <ChartsSkeleton />}
       <OverviewTransactionHistory
         rows={transactions || []}
         page={transactionMeta?.page}

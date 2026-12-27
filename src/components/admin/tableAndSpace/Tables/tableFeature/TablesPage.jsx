@@ -15,7 +15,7 @@ import {
   Pencil,
   Trash2
 } from 'lucide-react';
-import { fetchTables, freeTable, moveToTrash } from './tablesApi.js';
+import { freeTable, moveToTrash } from './tablesApi.js';
 import CreateTableModal from './CreateTableModal.jsx';
 import EditTableModal from './EditTableModal.jsx';
 import ViewTableModal from './ViewTableModal.jsx';
@@ -35,8 +35,7 @@ const buildStats = (rows) => {
   return { total, active, occupied, mostUsed };
 };
 
-export default function TablesPage({ tables: initialTables = [], spaces = [], reload }) {
-  const [rows, setRows] = useState(initialTables);
+export default function TablesPage({ tables: rows = [], spaces = [], reload }) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -47,17 +46,19 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
   const [editing, setEditing] = useState(null);
   const [qrMeta, setQrMeta] = useState(null);
 
-  useEffect(() => {
-    setRows(initialTables);
-  }, [initialTables]);
+  const spacesById = useMemo(
+    () => new Map(spaces.map((space) => [String(space._id), space])),
+    [spaces]
+  );
+  const getSpaceName = (table) => {
+    const id = table.spaceId?._id || table.spaceId;
+    return spacesById.get(String(id))?.name || table.spaceId?.name || '';
+  };
 
   const load = async () => {
     setLoading(true);
     try {
-      const [t, qr] = await Promise.all([fetchTables(), api.get('/api/qr-codes')]);
-      setRows(Array.isArray(t) ? t : []);
-      setQrMeta(qr.data || null);
-      reload?.();
+      await reload?.();
     } catch (e) {
       console.error(e);
     } finally {
@@ -66,8 +67,11 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
   };
 
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let mounted = true;
+    api.get('/api/qr-codes').then(({ data }) => {
+      if (mounted) setQrMeta(data || null);
+    }).catch((error) => console.error('Could not load QR metadata:', error));
+    return () => { mounted = false; };
   }, []);
 
   const counts = useMemo(() => {
@@ -92,11 +96,11 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
       if (!q) return true;
       const name = (t.name || `Table ${t.tableNumber}`).toLowerCase();
       const type = (t.tableTypeId?.name || t.type || '').toLowerCase();
-      const space = (t.spaceId?.name || '').toLowerCase();
+      const space = getSpaceName(t).toLowerCase();
       const num = String(t.tableNumber || '').toLowerCase();
       return name.includes(q) || type.includes(q) || space.includes(q) || num.includes(q);
     });
-  }, [rows, search, statusFilter, spaceFilter]);
+  }, [rows, search, statusFilter, spaceFilter, spacesById]);
 
   const stats = useMemo(() => buildStats(rows), [rows]);
 
@@ -278,10 +282,10 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
                   <span className="ts-tag">{typeName}</span>
                 </span>
                 <span>
-                  {t.spaceId?.name ? (
+                  {getSpaceName(t) ? (
                     <span className="ts-tag">
                       <MapPin size={12} />
-                      {t.spaceId.name}
+                      {getSpaceName(t)}
                     </span>
                   ) : (
                     <span className="text-muted small">-</span>
@@ -365,7 +369,7 @@ export default function TablesPage({ tables: initialTables = [], spaces = [], re
                     <div className="ts-card-meta">
                       <div className="ts-card-meta-item">
                         <span className="ts-card-meta-label">Space</span>
-                        <span className="ts-card-meta-val">{t.spaceId?.name || 'Unassigned'}</span>
+                        <span className="ts-card-meta-val">{getSpaceName(t) || 'Unassigned'}</span>
                       </div>
                       <div className="ts-card-meta-item">
                         <span className="ts-card-meta-label">Capacity</span>

@@ -5,6 +5,7 @@ import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
 import { clearSession } from '../api/session.js';
 import { initPushAndForegroundListener } from '../utils/pushClient.js';
+import { usePaginatedOrders } from '../hooks/usePaginatedOrders.js';
 
 import KitchenSidebar    from '../components/kitchen/KitchenSidebar.jsx';
 import KitchenHeader     from '../components/kitchen/header/KitchenHeader.jsx';
@@ -17,6 +18,7 @@ const MOBILE_BREAKPOINT = 992;
 
 const KitchenDashboard = () => {
   const [orders,              setOrders]              = useState([]);
+  const { loadFirstOrders, loadMoreOrders, hasMore, loadingMore, pageError } = usePaginatedOrders(setOrders);
   const [orderSection,        setOrderSection]        = useState('active'); // 'active' | 'paid'
   const [statusFilter,        setStatusFilter]        = useState('');
   const [orderTypeFilter,     setOrderTypeFilter]     = useState('all');
@@ -61,9 +63,9 @@ const KitchenDashboard = () => {
   const loadOrders = async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true);
     try {
-      const res     = await api.get('/api/orders');
-      const payload = res.data;
-      setOrders(Array.isArray(payload?.data) ? payload.data : payload);
+      await loadFirstOrders();
+    } catch (error) {
+      console.error('Could not load kitchen orders:', error);
     } finally {
       if (showSpinner) setRefreshing(false);
     }
@@ -404,6 +406,14 @@ const KitchenDashboard = () => {
                 onUpdateStatus={updateStatus}
                 onUpdateItemStatus={updateItemStatus}
               />
+              {hasMore && (
+                <div className="flex justify-center p-4">
+                  <button type="button" disabled={loadingMore} onClick={loadMoreOrders} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">
+                    {loadingMore ? 'Loading…' : 'Load more orders'}
+                  </button>
+                </div>
+              )}
+              {pageError && <p role="alert" className="text-center text-red-600">{pageError}</p>}
             </div>
           )}
 

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { getTableQrImage } from '../../../utils/tableQr.js';
 import {
   QrCode,
   Search,
@@ -13,38 +14,35 @@ import {
 } from 'lucide-react';
 import { escapeHtml } from '../../../utils/security/escapeHtml.js';
 
-const getQrUrl = (t) => {
-  const data = encodeURIComponent(t.url || '');
-  return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${data}`;
-};
+const getQrUrl = (table) => getTableQrImage(table.url);
 
-const downloadQrPng = async (url, fileName) => {
+const downloadQrPng = async (table, fileName) => {
   try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName || 'qr.png';
-    link.click();
-    URL.revokeObjectURL(blobUrl);
-  } catch {
+    const url = await getQrUrl(table);
     const link = document.createElement('a');
     link.href = url;
     link.download = fileName || 'qr.png';
-    link.target = '_blank';
     link.click();
+  } catch (error) {
+    console.error('Could not download QR code:', error);
   }
 };
 
-const printQrCard = (t) => {
-  const qrUrl = getQrUrl(t);
+const printQrCard = async (t) => {
   const title = t.name || `Table ${t.tableNumber}`;
   const safeTitle = escapeHtml(title);
   const safeType = escapeHtml(t.type || '');
-  const safeQrUrl = escapeHtml(qrUrl);
   const win = window.open('', '_blank', 'width=420,height=560');
   if (!win) return;
+  let qrUrl;
+  try {
+    qrUrl = await getQrUrl(t);
+  } catch (error) {
+    win.close();
+    console.error('Could not print QR code:', error);
+    return;
+  }
+  const safeQrUrl = escapeHtml(qrUrl);
   win.document.write(`
     <html>
       <head>
@@ -74,7 +72,40 @@ const printQrCard = (t) => {
   win.document.close();
 };
 
-const AdminQrCodes = ({ qrData, search, setSearch }) => {
+const QrImage = ({ table, title }) => {
+  const [image, setImage] = useState('');
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setImage('');
+    setFailed(false);
+    getQrUrl(table).then((url) => active && setImage(url)).catch(() => active && setFailed(true));
+    return () => { active = false; };
+  }, [table.url]);
+  if (failed) return <div className="w-44 h-44 flex items-center justify-center text-sm text-red-600">QR unavailable</div>;
+  if (!image) return <div role="status" aria-label="Loading QR code" className="w-44 h-44 rounded-xl bg-slate-200 animate-pulse motion-reduce:animate-none" />;
+  return <img src={image} alt={`QR for ${title}`} className="w-44 h-44 object-contain rounded-xl bg-white p-1.5" />;
+};
+
+const QrSkeleton = () => (
+  <div role="status" aria-label="Loading table QR codes" className="animate-pulse motion-reduce:animate-none">
+    <div className="ts-header"><div className="h-7 w-56 rounded bg-slate-200" /></div>
+    <div className="ts-stats-grid">
+      {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-200/70" />)}
+    </div>
+    <div className="ts-cards-grid mt-4">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="ts-card items-center">
+          <div className="h-5 w-full rounded bg-slate-200" />
+          <div className="h-44 w-44 rounded-xl bg-slate-200" />
+          <div className="h-8 w-full rounded bg-slate-200" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const AdminQrCodes = ({ qrData, loading, error, onRetry, search, setSearch }) => {
   const [copiedId, setCopiedId] = useState(null);
   const [typeFilter, setTypeFilter] = useState('all');
 
@@ -103,6 +134,9 @@ const AdminQrCodes = ({ qrData, search, setSearch }) => {
     setCopiedId(t.tableId);
     setTimeout(() => setCopiedId((prev) => (prev === t.tableId ? null : prev)), 1800);
   };
+
+  if (!qrData && loading) return <QrSkeleton />;
+  if (!qrData && error) return <div role="alert">{error} <button type="button" onClick={onRetry}>Retry</button></div>;
 
   return (
     <div className="ts-panel">
@@ -138,7 +172,7 @@ const AdminQrCodes = ({ qrData, search, setSearch }) => {
             type="button"
             className="ts-add-btn"
             disabled={filtered.length === 0}
-            onClick={() => filtered.forEach((t) => downloadQrPng(getQrUrl(t), `${t.name || t.tableNumber}-qr.png`))}
+            onClick={() => filtered.forEach((t) => downloadQrPng(t, `${t.name || t.tableNumber}-qr.png`))}
           >
             <Download size={16} />
             Download All ({filtered.length})
@@ -230,11 +264,7 @@ const AdminQrCodes = ({ qrData, search, setSearch }) => {
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center w-full">
-                  <img
-                    src={getQrUrl(t)}
-                    alt={`QR for ${title}`}
-                    className="w-44 h-44 object-contain rounded-xl bg-white p-1.5"
-                  />
+                  <QrImage table={t} title={title} />
                 </div>
 
                 <div className="flex items-center gap-2 w-full pt-1">
@@ -249,7 +279,7 @@ const AdminQrCodes = ({ qrData, search, setSearch }) => {
                     type="button"
                     className="ts-add-btn flex-1 justify-center"
                     style={{ padding: '7px 12px', fontSize: '0.78rem' }}
-                    onClick={() => downloadQrPng(getQrUrl(t), `${title}-qr.png`)}
+                    onClick={() => downloadQrPng(t, `${title}-qr.png`)}
                   >
                     <Download size={14} />
                     Save

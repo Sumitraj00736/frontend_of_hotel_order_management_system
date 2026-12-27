@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Copy, Check, ExternalLink, Download, Printer, QrCode } from 'lucide-react';
 import { escapeHtml } from '../../../../../../utils/security/escapeHtml.js';
-
-const buildQrImageUrl = (url, size = 260) =>
-  url ? `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(url)}` : '';
+import { getTableQrImage } from '../../../../../../utils/tableQr.js';
 
 export default function QrCodeCard({ url, labelTop, labelBottom }) {
   const [copied, setCopied] = useState(false);
-  const qrImg = buildQrImageUrl(url, 260);
+  const [qrImg, setQrImg] = useState('');
+  const [qrError, setQrError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setQrImg('');
+    setQrError(false);
+    if (url) getTableQrImage(url).then((image) => active && setQrImg(image)).catch(() => active && setQrError(true));
+    return () => { active = false; };
+  }, [url]);
 
   const handleCopy = async () => {
     if (!url || !navigator.clipboard?.writeText) return;
@@ -81,6 +87,8 @@ export default function QrCodeCard({ url, labelTop, labelBottom }) {
       <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center">
         {qrImg ? (
           <img src={qrImg} alt={`QR for ${labelBottom || 'table'}`} className="w-48 h-48 object-contain rounded-xl bg-white p-1.5" />
+        ) : url && !qrError ? (
+          <div role="status" aria-label="Loading QR code" className="w-48 h-48 rounded-xl bg-slate-200 animate-pulse motion-reduce:animate-none" />
         ) : (
           <div className="w-48 h-48 rounded-xl bg-slate-100 flex flex-col items-center justify-center text-slate-400 gap-2 text-xs font-semibold">
             <QrCode size={28} />

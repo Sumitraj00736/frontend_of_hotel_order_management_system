@@ -92,6 +92,8 @@ const AdminDashboard = () => {
       'finance/daybook': 'finance:daybook',
       'finance/sales': 'finance:sales',
       'finance/purchase': 'finance:purchase',
+      'finance/income': 'finance:income',
+      'finance/expenses': 'finance:expenses',
       'finance/transactions': 'finance:transactions',
       'website': 'website',
       'profile': 'profile',
@@ -117,6 +119,8 @@ const AdminDashboard = () => {
   const [tables, setTables] = useState([]);
   const [spaces, setSpaces] = useState([]);
   const [qrData, setQrData] = useState(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState('');
   const [menus, setMenus] = useState([]);
   const [categories, setCategories] = useState([]);
   const [submenus, setSubmenus] = useState([]);
@@ -327,6 +331,15 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadOrderTables = async () => {
+    try {
+      const { data } = await api.get('/api/tables');
+      setTables(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Could not refresh tables:', error);
+    }
+  };
+
   const loadOverviewOnly = async () => {
     try {
       const [ov, r] = await Promise.all([api.get('/api/reports/overview'), api.get('/api/reports/summary')]);
@@ -405,8 +418,16 @@ const AdminDashboard = () => {
   };
 
   const loadQrCodes = async () => {
-    const res = await api.get('/api/qr-codes');
-    setQrData(res.data || null);
+    setQrLoading(true);
+    setQrError('');
+    try {
+      const res = await api.get('/api/qr-codes');
+      setQrData(res.data || null);
+    } catch (error) {
+      setQrError(error.response?.data?.message || 'Could not load QR codes.');
+    } finally {
+      setQrLoading(false);
+    }
   };
 
   const loadRoles = async () => {
@@ -644,12 +665,11 @@ const AdminDashboard = () => {
   }, [activeSection, ordersPage, ordersLimit, ordersFilter, orderTypeFilter]);
 
   useEffect(() => {
-    if (activeSection.startsWith('tables')) {
-      loadAll();
+    if (activeSection === 'tables:qr') {
+      loadQrCodes();
+    } else if (activeSection.startsWith('tables')) {
+      if (activeSection === 'tables:table') void loadOrderTables();
       loadSpaces();
-      if (activeSection === 'tables:qr') {
-        loadQrCodes();
-      }
     }
   }, [activeSection]);
 
@@ -975,7 +995,9 @@ const AdminDashboard = () => {
       setShowAdminSuccessPopup(true);
       playSound('success');
       pushToast({ title: 'Delivery Confirmed', message: `Delivery Order is now booked.`, type: 'success' });
-      loadAll();
+      setOrders((previous) => [res.data, ...previous.filter((order) => order._id !== res.data._id)]);
+      void loadOrderTables();
+      if (activeSection.startsWith('orders')) void loadOrdersPage().catch(console.error);
       setAdminOrderItems([]);
     } catch (error) {
       pushToast({ title: 'Order Failed', message: error.response?.data?.message || 'Failed to create delivery order', type: 'error' });
@@ -1015,7 +1037,9 @@ const AdminDashboard = () => {
       playSound('success');
       const targetLabel = res.data.table ? `Table ${res.data.table.tableNumber}` : `${res.data.orderType} Order`;
       pushToast({ title: 'Order Confirmed', message: `${targetLabel} is now booked.`, type: 'success' });
-      loadAll();
+      setOrders((previous) => [res.data, ...previous.filter((order) => order._id !== res.data._id)]);
+      void loadOrderTables();
+      if (activeSection.startsWith('orders')) void loadOrdersPage().catch(console.error);
       // Reset form
       setAdminOrderItems([]);
       setAdminOrderWaiterId('');
@@ -1344,6 +1368,8 @@ const AdminDashboard = () => {
       'finance/daybook': 'finance:daybook',
       'finance/sales': 'finance:sales',
       'finance/purchase': 'finance:purchase',
+      'finance/income': 'finance:income',
+      'finance/expenses': 'finance:expenses',
       'finance/transactions': 'finance:transactions',
       'website': 'website',
       'profile': 'profile',
@@ -1404,6 +1430,8 @@ const AdminDashboard = () => {
       'finance:daybook': '/admin/finance/daybook',
       'finance:sales': '/admin/finance/sales',
       'finance:purchase': '/admin/finance/purchase',
+      'finance:income': '/admin/finance/income',
+      'finance:expenses': '/admin/finance/expenses',
       'finance:transactions': '/admin/finance/transactions',
       'website': '/admin/website',
       'profile': '/admin/profile',
@@ -1560,6 +1588,8 @@ const AdminDashboard = () => {
           {activeSection === 'dashboard' && canAccessAdminSection('dashboard') && (
             <AdminOverview
               report={report}
+              onNavigate={setActiveSection}
+              canNavigate={canAccessAdminSection}
               overview={overview}
               orderDashboardData={orderDashboardData}
               overviewDashboardData={overviewDashboardData}
@@ -1726,13 +1756,13 @@ const AdminDashboard = () => {
             />
           )}
           {activeSection === 'tables:table' && canAccessAdminSection('tables:table') && (
-            <Table tables={tables} spaces={spaces} reload={loadAll} />
+            <Table tables={tables} spaces={spaces} reload={loadOrderTables} />
           )}
           {activeSection === 'tables:space' && canAccessAdminSection('tables:space') && (
             <Space spaces={spaces} reload={loadSpaces} />
           )}
           {activeSection === 'tables:qr' && canAccessAdminSection('tables:qr') && (
-            <AdminQrCodes qrData={qrData} search={qrSearch} setSearch={setQrSearch} />
+            <AdminQrCodes qrData={qrData} loading={qrLoading || (!qrData && !qrError)} error={qrError} onRetry={loadQrCodes} search={qrSearch} setSearch={setQrSearch} />
           )}
           {activeSection === 'menus' && canAccessAdminSection('menus') && (
             <AdminMenus

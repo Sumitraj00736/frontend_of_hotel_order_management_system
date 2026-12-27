@@ -72,6 +72,8 @@ const adminPaths = [
   '/admin/finance/daybook',
   '/admin/finance/sales',
   '/admin/finance/purchase',
+  '/admin/finance/income',
+  '/admin/finance/expenses',
   '/admin/finance/transactions',
   '/admin/website',
   '/admin/profile',

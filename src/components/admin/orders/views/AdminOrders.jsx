@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useLayoutEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import OrderDetailModal from "../checkout/OrderDetailModal.jsx";
 import OrderHeader from "./OrderHeader.jsx";
@@ -38,6 +38,24 @@ const AdminOrders = ({
   const [selected, setSelected] = useState(null);
   const [autoAddItem, setAutoAddItem] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const stickyHeaderRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const topbar = document.querySelector('.mobile-admin-topbar');
+    const updateOffset = () => {
+      const height = topbar && getComputedStyle(topbar).position === 'sticky'
+        ? topbar.getBoundingClientRect().height : 0;
+      stickyHeaderRef.current?.style.setProperty('--orders-sticky-top', `${height}px`);
+    };
+    updateOffset();
+    const observer = topbar && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateOffset) : null;
+    if (topbar) observer?.observe(topbar);
+    window.addEventListener('resize', updateOffset);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateOffset);
+    };
+  }, []);
 
   const openDetails = (order, triggerAdd = false) => {
     if (!paymentMethods[order._id] && order.paymentMethod) {
@@ -74,7 +92,7 @@ const AdminOrders = ({
   return (
     <div className="flex flex-col min-h-full bg-slate-50/40 p-4 md:p-6 gap-4">
       {/* Header & Filter Tabs */}
-      <div className="flex flex-col gap-3">
+      <div ref={stickyHeaderRef} className="sticky top-[var(--orders-sticky-top,0px)] z-40 flex flex-col gap-3 bg-slate-50 pb-3 pt-2">
         <OrderHeader
           title="Orders"
           countLabel={countLabel}

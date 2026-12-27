@@ -34,7 +34,17 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowDropdown(false);
+        setShowMoreMenu(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   const orderTypes = [
@@ -46,7 +56,7 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
 
   return (
     <div className="relative z-30 bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-sm transition-all">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         {/* Title, Icon Badge & Live Count */}
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
@@ -69,14 +79,14 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
         </div>
 
         {/* Action Controls - Uniform h-10 height */}
-        <div className="flex items-center flex-wrap gap-2">
+        <div className="flex min-w-0 max-w-full items-center flex-wrap gap-2">
           {/* Search Input Container */}
           <div className="relative flex items-center">
             <AnimatePresence>
               {isSearching ? (
                 <motion.div
                   initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: 220, opacity: 1 }}
+                  animate={{ width: 'min(220px, 55vw)', opacity: 1 }}
                   exit={{ width: 0, opacity: 0 }}
                   className="relative flex items-center"
                 >
@@ -115,7 +125,7 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
           </div>
 
           {/* Create Order Dropdown */}
-          <div className="relative" ref={dropdownRef}>
+          <div className="relative order-first sm:order-none" ref={dropdownRef}>
             <button
               type="button"
               className={`h-10 flex items-center gap-2 px-4 border rounded-xl text-xs font-bold transition-all shadow-sm ${
@@ -124,6 +134,7 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
               }`}
               onClick={() => setShowDropdown(!showDropdown)}
+              aria-expanded={showDropdown}
             >
               <span>Create Order</span>
               <ChevronDown size={14} className={`transition-transform duration-200 ${showDropdown ? 'rotate-180' : ''}`} />
@@ -135,7 +146,7 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
-                  className="absolute right-0 top-full mt-2 z-50 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 w-[265px]"
+                  className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 w-[min(265px,75vw)]"
                 >
                   <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-2">
                     Select Order Mode
@@ -183,6 +194,7 @@ const OrderHeader = ({ title, countLabel, onNewOrder, onAddTable, onFilterChange
               className="h-10 w-10 flex items-center justify-center bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors"
               onClick={() => setShowMoreMenu(!showMoreMenu)}
               aria-label="More order views"
+              aria-expanded={showMoreMenu}
             >
               <MoreVertical size={17} />
             </button>

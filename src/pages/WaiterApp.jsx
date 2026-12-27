@@ -17,6 +17,7 @@ import WaiterOrders from '../components/waiter/Orders/WaiterOrders.jsx';
 import WaiterOrdersContainer from '../components/waiter/Orders/WaiterOrdersContainer.jsx';
 import OrderDetailModal from '../components/admin/orders/checkout/OrderDetailModal.jsx';
 import { isOrderNewerOrEqual } from '../utils/orders/orderSync.js';
+import { usePaginatedOrders } from '../hooks/usePaginatedOrders.js';
 import WaiterPOSDashboard from '../components/waiter/Dashboard/WaiterPOSDashboard.jsx';
 import WaiterProfile from '../components/waiter/Profile/WaiterProfile.jsx';
 import WaiterAnalytics from '../components/waiter/Analytics/WaiterAnalytics.jsx';
@@ -33,6 +34,7 @@ const WaiterApp = () => {
   const [tables, setTables] = useState([]);
   const [menus, setMenus] = useState([]);
   const [orders, setOrders] = useState([]);
+  const { loadFirstOrders, loadMoreOrders, hasMore, loadingMore, pageError } = usePaginatedOrders(setOrders, 'all');
   const [customers, setCustomers] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [selectedTable, setSelectedTable] = useState(null);
@@ -157,26 +159,13 @@ const WaiterApp = () => {
   const [notificationFilters, setNotificationFilters] = useState({});
 
   const loadData = async (ordersScope = 'all') => {
-    const fetchPromises = [
-      api.get('/api/tables'),
-      api.get('/api/menus'),
-      api.get('/api/orders', { params: ordersScope === 'all' ? { scope: 'all' } : {} }),
-      api.get('/api/profile/me'),
-      api.get('/api/profile/waiter/analytics').catch(() => ({ data: null }))
-    ];
-
-    const results = await Promise.allSettled(fetchPromises);
-
-    if (results[0].status === 'fulfilled') setTables(results[0].value.data);
-    if (results[1].status === 'fulfilled') setMenus(results[1].value.data);
-    if (results[2].status === 'fulfilled') {
-      const payload = results[2].value.data;
-      setOrders(Array.isArray(payload?.data) ? payload.data : payload);
-    }
-    if (results[3].status === 'fulfilled') setProfile(results[3].value.data);
-    if (results[4]?.status === 'fulfilled' && results[4].value.data) {
-      setMyAnalytics(results[4].value.data);
-    }
+    await Promise.allSettled([
+      api.get('/api/tables').then(({ data }) => setTables(data)),
+      api.get('/api/menus').then(({ data }) => setMenus(data)),
+      loadFirstOrders(),
+      api.get('/api/profile/me').then(({ data }) => setProfile(data)),
+      api.get('/api/profile/waiter/analytics').then(({ data }) => data && setMyAnalytics(data))
+    ]);
   };
 
   const loadCustomers = async () => {
@@ -244,14 +233,6 @@ const WaiterApp = () => {
     loadNotifications();
     loadCustomers();
   }, []);
-
-  useEffect(() => {
-    if (activeSection === 'allOrders') {
-      loadData('all');
-    } else if (activeSection === 'myOrders' || activeSection === 'orders' || activeSection === 'dashboard') {
-      loadData('all');
-    }
-  }, [activeSection]);
 
   useEffect(() => {
     if (!availableSections.includes(activeSection) && !['myOrders', 'allOrders'].includes(activeSection)) {
@@ -516,7 +497,7 @@ const WaiterApp = () => {
     setEditingOrderId(null);
     setSpiceLevel('medium');
     setInstructions('');
-    loadData();
+    void loadFirstOrders().catch(console.error);
     setShowEditModal(false);
   };
 
@@ -577,7 +558,7 @@ const WaiterApp = () => {
         message: 'Order payment recorded successfully.',
         type: 'success',
       });
-      loadData('all');
+      void loadFirstOrders().catch(console.error);
       return res.data;
     } catch (error) {
       pushToast({
@@ -594,7 +575,7 @@ const WaiterApp = () => {
     if (!selectedTable) return;
     await api.patch(`/api/tables/${selectedTable}/free`);
     setSelectedTable(null);
-    loadData();
+    void api.get('/api/tables').then(({ data }) => setTables(data)).catch(console.error);
   };
 
   const markAllRead = async () => {
@@ -880,6 +861,12 @@ const WaiterApp = () => {
                 setActiveSection('dashboard');
               }}
             />
+            {hasMore && (
+              <button type="button" className="btn btn-outline-secondary mx-auto my-3" disabled={loadingMore} onClick={loadMoreOrders}>
+                {loadingMore ? 'Loading…' : 'Load more orders'}
+              </button>
+            )}
+            {pageError && <p role="alert" className="text-danger text-center">{pageError}</p>}
           </div>
         )}
 
