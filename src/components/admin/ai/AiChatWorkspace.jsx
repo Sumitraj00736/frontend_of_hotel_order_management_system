@@ -385,11 +385,10 @@ export default function AiChatWorkspace({
               key={sess.id}
               type="button"
               onClick={() => handleSelectSession(sess.id)}
-              className={`group w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors ${
-                isActive
-                  ? 'bg-orange-100/80 text-orange-950 font-bold'
-                  : 'text-slate-700 hover:bg-orange-50/70'
-              }`}
+              className={`group w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors ${isActive
+                ? 'bg-orange-100/80 text-orange-950 font-bold'
+                : 'text-slate-700 hover:bg-orange-50/70'
+                }`}
             >
               <MessageSquare
                 size={13}
@@ -415,9 +414,8 @@ export default function AiChatWorkspace({
 
   return (
     <div
-      className={`w-full flex overflow-hidden bg-white border border-orange-100/90 shadow-sm ${
-        compact ? 'h-full rounded-none sm:rounded-2xl' : 'h-[calc(100vh-116px)] min-h-[600px] rounded-2xl'
-      }`}
+      className={`w-full flex overflow-hidden bg-white border border-orange-100/90 shadow-sm ${compact ? 'h-full rounded-none sm:rounded-2xl' : 'h-[calc(100vh-116px)] min-h-[600px] rounded-2xl'
+        }`}
     >
       {/* Left ChatGPT-Style Sidebar */}
       {sidebarOpen && (
@@ -509,7 +507,8 @@ export default function AiChatWorkspace({
               </h2>
               <p className="text-[11px] text-slate-500 m-0 leading-tight truncate">
                 {aiStatus.providerConfigured
-                  ? `${aiStatus.provider.toUpperCase()} • ${aiStatus.model}`
+                  ? `Verified Local Insights`
+                  // ? `${aiStatus.provider.toUpperCase()} • ${aiStatus.model}`
                   : 'Verified Local Insights'}
               </p>
             </div>
