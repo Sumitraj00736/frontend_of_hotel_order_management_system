@@ -2140,7 +2140,6 @@ const AdminDashboard = () => {
       <AiFloatingButton
         isAllowedRole={isSuperAdmin || userRole === 'admin'}
         hidden={activeSection === 'finance:ai'}
-        onOpenFullView={() => setActiveSection('finance:ai')}
       />
     </div>
   );

@@ -10,7 +10,7 @@ import ExpensesPage from './expenses/ExpensesPage.jsx';
 import PaymentsPage from './payments/PaymentsPage.jsx';
 import CashBanksPage from './cashbanks/CashBanksPage.jsx';
 import FinanceReports from './reports/FinanceReports.jsx';
-import { AiChatWorkspace } from '../ai/index.js';
+import AiFullscreen from '../ai/AiFullscreen.jsx';
 import '../../../common/css/admin/finance/finance.css';
 
 export default function AdminFinance({ section, onNavigate, financeDashboardData, report, transactionHistory }) {
@@ -28,7 +28,7 @@ export default function AdminFinance({ section, onNavigate, financeDashboardData
     if (view === 'payments')        return <PaymentsPage />;
     if (view === 'cashbanks')       return <CashBanksPage />;
     if (view === 'reports')         return <FinanceReports />;
-    if (view === 'ai')              return <AiChatWorkspace />;
+    if (view === 'ai')              return <AiFullscreen onClose={() => onNavigate('finance:dashboard')} />;
     if (view === 'sales') {
       const tab = sub || 'invoices';
       return (

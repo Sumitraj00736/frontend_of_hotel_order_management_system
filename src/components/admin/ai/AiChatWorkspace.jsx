@@ -20,6 +20,7 @@ import {
   Loader2,
   ShieldCheck,
   Maximize2,
+  Minimize2,
   X
 } from 'lucide-react';
 import aiApi from './aiApi.js';
@@ -89,7 +90,9 @@ const isToday = (iso) => {
 
 export default function AiChatWorkspace({
   compact = false,
+  fullScreen = false,
   onExpandFull = null,
+  onExitFull = null,
   onCloseDrawer = null
 }) {
   const [statusLoading, setStatusLoading] = useState(true);
@@ -101,7 +104,10 @@ export default function AiChatWorkspace({
   const [messages, setMessages] = useState([]);
   const [loadingSession, setLoadingSession] = useState(false);
 
-  const [sidebarOpen, setSidebarOpen] = useState(!compact);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !compact && (!fullScreen || window.innerWidth >= 768));
+  useEffect(() => {
+    setSidebarOpen(fullScreen ? window.innerWidth >= 768 : !compact);
+  }, [fullScreen, compact]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [scope, setScope] = useState('branch');
@@ -414,12 +420,11 @@ export default function AiChatWorkspace({
 
   return (
     <div
-      className={`w-full flex overflow-hidden bg-white border border-orange-100/90 shadow-sm ${compact ? 'h-full rounded-none sm:rounded-2xl' : 'h-[calc(100vh-116px)] min-h-[600px] rounded-2xl'
-        }`}
+      className={`relative w-full min-h-0 flex overflow-hidden bg-white ${fullScreen ? 'h-full rounded-none' : compact ? 'h-full rounded-none sm:rounded-2xl border border-orange-100/90' : 'h-[calc(100vh-116px)] min-h-[600px] rounded-2xl border border-orange-100/90'} shadow-sm`}
     >
       {/* Left ChatGPT-Style Sidebar */}
       {sidebarOpen && (
-        <aside className="w-[260px] shrink-0 bg-orange-50/45 border-r border-orange-100 flex flex-col">
+        <aside className={`w-[260px] shrink-0 bg-orange-50 border-r border-orange-100 flex flex-col ${fullScreen ? 'absolute inset-y-0 left-0 z-10 shadow-lg md:static md:shadow-none' : ''}`}>
           <div className="p-3 border-b border-orange-100/80 flex items-center gap-2">
             <button
               type="button"
@@ -484,9 +489,9 @@ export default function AiChatWorkspace({
       )}
 
       {/* Main Chat Panel */}
-      <div className="flex-1 min-w-0 flex flex-col bg-white">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col bg-white">
         {/* Top Control Bar */}
-        <header className="px-3 sm:px-4 py-2.5 border-b border-orange-100/80 bg-white flex flex-wrap items-center justify-between gap-2">
+        <header className="shrink-0 px-3 sm:px-4 py-2.5 border-b border-orange-100/80 bg-white flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {!sidebarOpen && (
               <button
@@ -588,6 +593,13 @@ export default function AiChatWorkspace({
                 className="w-8 h-8 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 flex items-center justify-center"
               >
                 <Maximize2 size={14} />
+              </button>
+            )}
+            {onExitFull && (
+              <button type="button" onClick={onExitFull} title="Return to floating chat"
+                aria-label="Return to floating chat"
+                className="w-8 h-8 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 flex items-center justify-center">
+                <Minimize2 size={14} />
               </button>
             )}
             {onCloseDrawer && (
@@ -763,7 +775,7 @@ export default function AiChatWorkspace({
         </div>
 
         {/* Bottom Composer */}
-        <footer className="px-3 sm:px-6 py-3 border-t border-orange-100/80 bg-white">
+        <footer className="shrink-0 px-3 sm:px-6 py-3 border-t border-orange-100/80 bg-white">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-end gap-2 bg-orange-50/40 border border-orange-200/90 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-500/15 rounded-2xl px-3 py-2 transition-all">
               <textarea

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MessagesSquare } from 'lucide-react';
 import aiApi from './aiApi.js';
 import AiChatWorkspace from './AiChatWorkspace.jsx';
@@ -7,8 +8,9 @@ import AiChatWorkspace from './AiChatWorkspace.jsx';
  * Floating AI Chat button shown ONLY to Admin and Super Admin when Central Control
  * has enabled AI Assistant for the organization.
  */
-export default function AiFloatingButton({ isAllowedRole = false, onOpenFullView = null, hidden = false }) {
+export default function AiFloatingButton({ isAllowedRole = false, hidden = false }) {
   const [open, setOpen] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(false);
 
   useEffect(() => {
@@ -27,6 +29,27 @@ export default function AiFloatingButton({ isAllowedRole = false, onOpenFullView
     };
   }, [isAllowedRole]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (fullScreen) setFullScreen(false);
+      else setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, fullScreen]);
+
+  const close = () => {
+    setOpen(false);
+    setFullScreen(false);
+  };
+
   if (!isAllowedRole || !aiEnabled || hidden) return null;
 
   return (
@@ -41,29 +64,32 @@ export default function AiFloatingButton({ isAllowedRole = false, onOpenFullView
         <span className="text-xs font-extrabold tracking-wide hidden sm:inline">AI Advisor</span>
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
-          className="fixed inset-0 z-[1200] bg-slate-900/35 backdrop-blur-[2px] flex items-end sm:items-center justify-end sm:p-5"
-          onClick={() => setOpen(false)}
+          className={fullScreen
+            ? 'fixed inset-0 z-[1500] h-[100dvh] w-full bg-white overflow-hidden'
+            : 'fixed inset-0 z-[1200] bg-slate-900/35 backdrop-blur-[2px] flex items-end sm:items-center justify-end sm:p-5'}
+          onClick={close}
         >
           <div
-            className="w-full sm:w-[92vw] sm:max-w-[980px] h-[90vh] sm:h-[82vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden border border-orange-200/80"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="AI Advisor"
+            className={fullScreen
+              ? 'h-full w-full'
+              : 'w-full sm:w-[92vw] sm:max-w-[980px] h-[90vh] sm:h-[82vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden border border-orange-200/80'}
+            onClick={(event) => event.stopPropagation()}
           >
             <AiChatWorkspace
-              compact
-              onCloseDrawer={() => setOpen(false)}
-              onExpandFull={
-                onOpenFullView
-                  ? () => {
-                      setOpen(false);
-                      onOpenFullView();
-                    }
-                  : null
-              }
+              compact={!fullScreen}
+              fullScreen={fullScreen}
+              onExpandFull={fullScreen ? null : () => setFullScreen(true)}
+              onExitFull={fullScreen ? () => setFullScreen(false) : null}
+              onCloseDrawer={close}
             />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
