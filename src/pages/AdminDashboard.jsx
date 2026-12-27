@@ -195,6 +195,8 @@ const AdminDashboard = () => {
   const [transactionFilters, setTransactionFilters] = useState({ dateFrom: '', dateTo: '' });
   const [toasts, setToasts] = useState([]);
   const dashboardLoadedRef = React.useRef(false);
+  const dashboardRequestsRef = useRef(new Map());
+  const dashboardSnapshotLoadedRef = useRef(false);
 
   // Admin Order Creation Flow
   const [showAdminAddOrderModal, setShowAdminAddOrderModal] = useState(false); // Step 1 modal
@@ -283,15 +285,23 @@ const AdminDashboard = () => {
   }, [playBell]);
 
   const loadAll = async (options = dashboardOptions) => {
-    const res = await api.get('/api/dashboard', {
-      params: {
-        ordersLimit: 100,
-        includeAnalytics: options.includeAnalytics,
-        includeStock: options.includeStock,
-        includeHistory: options.includeHistory,
-        includeNotifications: options.includeNotifications
-      }
-    });
+    const params = {
+      ordersLimit: 100,
+      includeAnalytics: options.includeAnalytics,
+      includeStock: options.includeStock,
+      includeHistory: options.includeHistory,
+      includeNotifications: options.includeNotifications
+    };
+    const key = JSON.stringify([getBranchId(), params]);
+    let request = dashboardRequestsRef.current.get(key);
+    if (!request) {
+      request = api.get('/api/dashboard', { params }).finally(() => {
+        dashboardRequestsRef.current.delete(key);
+      });
+      dashboardRequestsRef.current.set(key, request);
+    }
+    const res = await request;
+    dashboardSnapshotLoadedRef.current = true;
     const data = res.data || {};
     const normalizedUsers = (data.users || []).map((u) => ({ ...u, _id: u._id || u.id }));
     setUsers(normalizedUsers);
@@ -467,7 +477,6 @@ const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    loadAll();
     loadNotifications();
     loadRoles();
     api.get('/api/subscription/my')
@@ -505,6 +514,15 @@ const AdminDashboard = () => {
   }, [pushToast]);
 
   useEffect(() => {
+    if (activeSection === 'dashboard' && !dashboardSnapshotLoadedRef.current) {
+      api.get('/api/dashboard', { params: { view: 'initial' } })
+        .then(({ data }) => {
+          if (dashboardSnapshotLoadedRef.current || data.pending) return;
+          setReport(data.report);
+          setOverview(data.overview);
+        })
+        .catch(() => {});
+    }
     loadAll(dashboardOptions);
   }, [dashboardOptions]);
 
