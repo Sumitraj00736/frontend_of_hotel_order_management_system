@@ -31,6 +31,7 @@ import AdminHistory from '../components/admin/history/AdminHistory.jsx';
 import AdminPromotionTimeline from '../components/admin/promotions/AdminPromotionTimeline.jsx';
 import AdminInventory from '../components/admin/inventory/AdminInventory.jsx';
 import AdminFinance from '../components/admin/finance/AdminFinance.jsx';
+import { AiFloatingButton } from '../components/admin/ai/index.js';
 import AdminWebsite from '../components/admin/website/AdminWebsite.jsx';
 import AdminSettings from '../components/admin/settings/AdminSettings.jsx';
 import AdminCustomers from '../components/admin/customers/AdminCustomers.jsx';
@@ -2086,6 +2087,12 @@ const AdminDashboard = () => {
         activeSection={activeSection}
         onChangeSection={setActiveSection}
         canAccess={canAccessAdminSection}
+      />
+
+      <AiFloatingButton
+        isAllowedRole={isSuperAdmin || userRole === 'admin'}
+        hidden={activeSection === 'finance:ai'}
+        onOpenFullView={() => setActiveSection('finance:ai')}
       />
     </div>
   );

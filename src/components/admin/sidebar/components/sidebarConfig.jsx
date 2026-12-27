@@ -10,7 +10,7 @@ import {
   Wheat, Soup, PackageSearch, BarChart3, Layers2, ChefHat,
   ArrowUpDown, Book, FileText, ShoppingCart, Coins, TrendingDown,
   CreditCard, Landmark, Percent, ClipboardList, Network, HelpCircle,
-  Clock, ScrollText, Printer, ShieldAlert,
+  Clock, ScrollText, Printer, ShieldAlert, Sparkles,
 } from 'lucide-react';
 
 export const MOBILE_BREAKPOINT = 900;
@@ -99,6 +99,7 @@ export const financeNavItems = [
   { id: 'payments',     label: 'Payments',         icon: <CreditCard size={15} /> },
   { id: 'cashbanks',    label: 'Cash & Banks',     icon: <Landmark size={15} /> },
   { id: 'reports',      label: 'Reports',          icon: <BarChart3 size={15} /> },
+  { id: 'ai',           label: 'AI Advisor',       icon: <Sparkles size={15} /> },
 ];
 
 /** Settings sub-navigation sections configuration */
