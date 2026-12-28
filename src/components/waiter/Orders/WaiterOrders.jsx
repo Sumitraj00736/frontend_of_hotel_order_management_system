@@ -44,7 +44,14 @@ const WaiterOrders = ({ orders, onEdit, onBill, onCheckout }) => (
           <div className="waiter-order-items">
             {(order.items || []).slice(0, 3).map((item, idx) => (
               <div key={item._id || idx} className="waiter-order-item">
-                <span className="waiter-order-item-name">{item.menuItem?.name || item.name || 'Item'}</span>
+                <span className={`waiter-order-item-name ${item.voided ? 'line-through text-rose-600' : ''}`}>
+                  {item.menuItem?.name || item.name || 'Item'}
+                  {item.voided && (
+                    <span className="ml-1.5 rounded bg-rose-100 px-1 py-0.5 text-[9px] font-extrabold text-rose-700">
+                      VOID
+                    </span>
+                  )}
+                </span>
                 <span className="waiter-order-item-qty">x{item.quantity || 1}</span>
               </div>
             ))}

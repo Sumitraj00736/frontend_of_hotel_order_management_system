@@ -1894,7 +1894,36 @@ const AdminDashboard = () => {
                 onSetStatus={setUserStatus}
                 onAssignRole={assignUserRole}
                 onDeleteUser={deleteUser}
+                onToggleVoidPermission={async (userId, enabled) => {
+                  try {
+                    const res = await api.patch(`/api/users/${userId}/void-permission`, { enabled });
+                    const { canVoidItem, permissions, message } = res.data || {};
+                    setUsers((prev) =>
+                      prev.map((u) =>
+                        u._id === userId
+                          ? { ...u, canVoidItem: Boolean(canVoidItem), permissions: permissions || u.permissions }
+                          : u
+                      )
+                    );
+                    pushToast({
+                      id: `void-perm-${userId}-${Date.now()}`,
+                      title: enabled ? 'Void Permission Granted' : 'Void Permission Revoked',
+                      message: message || `Updated void permission.`,
+                      type: 'success',
+                      sound: false
+                    });
+                  } catch (err) {
+                    pushToast({
+                      id: `void-perm-err-${Date.now()}`,
+                      title: 'Permission Update Failed',
+                      message: err?.response?.data?.message || 'Only Superadmin and Admin can manage void access.',
+                      type: 'error',
+                      sound: false
+                    });
+                  }
+                }}
                 canEdit={isSuperAdmin}
+                canManageVoid={isSuperAdmin || userRole === 'admin'}
                 currentUserId={currentUser?._id}
               />
               {selectedPromotionUser && (

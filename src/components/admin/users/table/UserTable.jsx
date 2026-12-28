@@ -2,7 +2,7 @@ import React from 'react';
 import { Users } from 'lucide-react';
 import UserRow from './UserRow.jsx';
 
-const COL_HEADERS = ['S.N.', 'User', 'Role', 'Position', 'Phone', 'Status', ''];
+const COL_HEADERS = ['S.N.', 'User', 'Role', 'Position', 'Phone', 'Void Access', 'Status', ''];
 
 const UserTableEmpty = () => (
   <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-400">
@@ -15,15 +15,27 @@ const UserTableEmpty = () => (
 );
 
 const UserTableHead = () => (
-  <div className="grid grid-cols-[40px_1fr_120px_110px_140px_160px_48px] items-center gap-4 px-5 py-3 border-b border-slate-100 bg-slate-50/80 rounded-t-2xl">
+  <div className="grid grid-cols-[40px_1fr_115px_100px_125px_115px_135px_44px] items-center gap-3 px-5 py-3 border-b border-slate-100 bg-slate-50/80 rounded-t-2xl">
     {COL_HEADERS.map((h, i) => (
       <span key={i} className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{h}</span>
     ))}
   </div>
 );
 
-const UserTable = ({ users, roles, onEdit, onLoadPromotions, onSetStatus, onAssignRole, onDelete, canEdit }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm mx-6 my-5 relative">
+const UserTable = ({
+  users,
+  roles,
+  onEdit,
+  onLoadPromotions,
+  onSetStatus,
+  onAssignRole,
+  onDelete,
+  onToggleVoidPermission,
+  canEdit,
+  canManageVoid
+}) => (
+  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm mx-6 my-5 relative overflow-x-auto">
+    <div className="min-w-[820px]">
     <UserTableHead />
     {users.length === 0
       ? <UserTableEmpty />
@@ -38,10 +50,13 @@ const UserTable = ({ users, roles, onEdit, onLoadPromotions, onSetStatus, onAssi
             onSetStatus={onSetStatus}
             onAssignRole={onAssignRole}
             onDelete={onDelete}
+            onToggleVoidPermission={onToggleVoidPermission}
             canEdit={canEdit}
+            canManageVoid={canManageVoid}
           />
         ))
     }
+    </div>
   </div>
 );
 

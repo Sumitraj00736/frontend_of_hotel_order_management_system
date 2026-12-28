@@ -5,6 +5,7 @@ export const PERMISSION_GROUPS = [
       { key: 'dashboard:view', label: 'View Dashboard' },
       { key: 'orders:view', label: 'View Order' },
       { key: 'orders:edit', label: 'Edit Order' },
+      { key: 'orders:void_item', label: 'Void Prepared Order Items' },
       { key: 'orders:checkout:view', label: 'View Order Checkout' },
       { key: 'orders:checkout:edit', label: 'Edit Order Checkout' },
       { key: 'tables:view', label: 'View Table and Space' },

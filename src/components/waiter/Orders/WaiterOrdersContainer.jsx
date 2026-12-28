@@ -31,8 +31,13 @@ const FILTER_TABS = [
   { id: 'takeaway', label: 'Takeaway' },
   { id: 'pickup', label: 'Pick Up' },
   { id: 'paid', label: 'Paid' },
+  { id: 'voided', label: 'Voided' },
   { id: 'cancelled', label: 'Cancelled' },
 ];
+
+const hasActiveItems = (o) => (o?.items || []).some((it) => !it.voided);
+const hasVoidedItems = (o) => (o?.items || []).some((it) => it.voided);
+const isActiveOrder = (o) => o?.status !== 'paid' && o?.status !== 'cancelled' && hasActiveItems(o);
 
 const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout, onCreateOrder }) => {
   const [activeTab, setActiveTab] = useState('recent');
@@ -60,13 +65,14 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout, onCrea
     let filtered = [...orders];
 
     const filterMap = {
-      recent: (o) => o.status !== 'paid' && o.status !== 'cancelled',
-      dine_in: (o) => o.orderType === 'dine_in',
-      delivery: (o) => o.orderType === 'delivery',
-      takeaway: (o) => o.orderType === 'takeaway',
-      pickup: (o) => o.orderType === 'pickup',
+      recent: isActiveOrder,
+      dine_in: (o) => isActiveOrder(o) && o.orderType === 'dine_in',
+      delivery: (o) => isActiveOrder(o) && o.orderType === 'delivery',
+      takeaway: (o) => isActiveOrder(o) && o.orderType === 'takeaway',
+      pickup: (o) => isActiveOrder(o) && o.orderType === 'pickup',
       paid: (o) => o.status === 'paid',
-      cancelled: (o) => o.status === 'cancelled',
+      voided: (o) => o.status === 'cancelled' || !hasActiveItems(o) || hasVoidedItems(o),
+      cancelled: (o) => o.status === 'cancelled' || !hasActiveItems(o),
       all: () => true,
     };
 
@@ -90,9 +96,7 @@ const WaiterOrdersContainer = ({ orders = [], onEdit, onBill, onCheckout, onCrea
     return filtered;
   }, [orders, activeTab, searchQuery]);
 
-  const activeCount = orders.filter(
-    (o) => o.status !== 'paid' && o.status !== 'cancelled'
-  ).length;
+  const activeCount = orders.filter(isActiveOrder).length;
 
   return (
     <div className="flex flex-col min-h-full bg-slate-50/40 p-3 sm:p-5 gap-4">

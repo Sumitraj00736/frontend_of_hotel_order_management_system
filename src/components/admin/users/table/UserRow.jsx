@@ -1,12 +1,42 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MoreHorizontal, Pencil, Trash2, CheckCircle2, Clock3, XCircle } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2, CheckCircle2, Clock3, XCircle, ShieldCheck } from 'lucide-react';
 import UserAvatar from '../reusable/UserAvatar.jsx';
 import UserStatusBadge from '../reusable/UserStatusBadge.jsx';
 import RoleBadge from '../reusable/RoleBadge.jsx';
 
-const UserRow = ({ index, user, roles, onEdit, onSetStatus, onDelete, canEdit }) => {
+const UserRow = ({
+  index,
+  user,
+  roles,
+  onEdit,
+  onSetStatus,
+  onDelete,
+  onToggleVoidPermission,
+  canEdit,
+  canManageVoid
+}) => {
   const [showMenu, setShowMenu] = useState(false);
+  const [togglingVoid, setTogglingVoid] = useState(false);
   const menuRef = useRef(null);
+
+  const isPrivilegedRole =
+    Boolean(user.isOwner) ||
+    ['superadmin', 'admin'].includes(String(user.role || '').toLowerCase());
+  const canVoid =
+    isPrivilegedRole ||
+    Boolean(user.canVoidItem) ||
+    (user.permissions || []).includes('*') ||
+    (user.permissions || []).includes('orders:void_item');
+
+  const handleToggleVoid = async () => {
+    if (!canManageVoid || isPrivilegedRole || togglingVoid || !onToggleVoidPermission) return;
+    setTogglingVoid(true);
+    try {
+      await onToggleVoidPermission(user._id, !canVoid);
+    } finally {
+      setTogglingVoid(false);
+    }
+  };
 
   useEffect(() => {
     const handler = (e) => {
@@ -17,7 +47,7 @@ const UserRow = ({ index, user, roles, onEdit, onSetStatus, onDelete, canEdit })
   }, [showMenu]);
 
   return (
-    <div className="grid grid-cols-[40px_1fr_120px_110px_140px_160px_48px] items-center gap-4 px-5 py-3.5 border-b border-slate-50 hover:bg-orange-50/30 transition-colors group">
+    <div className="grid grid-cols-[40px_1fr_115px_100px_125px_115px_135px_44px] items-center gap-3 px-5 py-3.5 border-b border-slate-50 hover:bg-orange-50/30 transition-colors group">
 
       {/* S.N. */}
       <span className="text-xs font-bold text-slate-400 text-center">{index}</span>
@@ -41,6 +71,46 @@ const UserRow = ({ index, user, roles, onEdit, onSetStatus, onDelete, canEdit })
 
       {/* Phone */}
       <span className="text-xs font-semibold text-slate-600">{user.phone || '—'}</span>
+
+      {/* Void Permission Toggle */}
+      <div>
+        {isPrivilegedRole ? (
+          <span
+            title="Superadmin and Admin always have Void Item permission"
+            className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700"
+          >
+            <ShieldCheck size={11} /> Always
+          </span>
+        ) : canManageVoid ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={canVoid}
+            disabled={togglingVoid}
+            onClick={handleToggleVoid}
+            title={canVoid ? 'Void permission enabled — click to revoke' : 'Void permission disabled — click to grant'}
+            className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
+              canVoid ? 'bg-emerald-500' : 'bg-rose-500'
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                canVoid ? 'translate-x-5.5' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        ) : (
+          <span
+            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+              canVoid
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-slate-100 text-slate-500 border-slate-200'
+            }`}
+          >
+            {canVoid ? 'Allowed' : 'No'}
+          </span>
+        )}
+      </div>
 
       {/* Status */}
       <div><UserStatusBadge status={user.status || 'active'} /></div>

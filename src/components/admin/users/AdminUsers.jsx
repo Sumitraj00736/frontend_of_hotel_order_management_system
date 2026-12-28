@@ -16,7 +16,9 @@ const AdminUsers = ({
   onSetStatus,
   onAssignRole,
   onDeleteUser,
+  onToggleVoidPermission,
   canEdit = true,
+  canManageVoid = false,
   currentUserId = null,
 }) => {
   const [openModal, setOpenModal] = useState(false);
@@ -63,7 +65,9 @@ const AdminUsers = ({
           onSetStatus={onSetStatus}
           onAssignRole={onAssignRole}
           onDelete={onDeleteUser}
+          onToggleVoidPermission={onToggleVoidPermission}
           canEdit={canEdit}
+          canManageVoid={canManageVoid}
         />
       </div>
 

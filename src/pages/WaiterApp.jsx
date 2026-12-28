@@ -534,7 +534,7 @@ const WaiterApp = () => {
 
   const confirmCheckoutOrder = async (payload) => {
     const paymentMethod = payload?.paymentMethod;
-    if (!['cash', 'fonepay', 'card', 'bank'].includes(paymentMethod)) {
+    if (!['cash', 'fonepay', 'card', 'bank', 'other'].includes(paymentMethod)) {
       pushToast({
         id: `checkout-err-${Date.now()}`,
         title: 'Invalid Payment Method',
