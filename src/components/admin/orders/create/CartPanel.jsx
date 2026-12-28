@@ -1,3 +1,4 @@
+import { getOrderItemKey, getAddOnLabel } from '../../../../utils/orders/addOns.js';
 import React, { useState } from 'react';
 import {
   User, Users, ReceiptText, Trash2, ChevronRight,
@@ -154,6 +155,7 @@ const CartPanel = ({
                               {item.variantName}
                             </span>
                           )}
+                          {getAddOnLabel(item) && <span className="text-xs text-slate-500">Extras: {getAddOnLabel(item)}</span>}
                           <span className="text-xs font-semibold text-gray-500 mt-1">
                             {formatCurrency(item.priceAtOrderTime)}
                           </span>
@@ -161,14 +163,14 @@ const CartPanel = ({
 
                         <div className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-lg shrink-0">
                           <button
-                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) - 1)}
+                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) - 1, getOrderItemKey(item))}
                             className="w-6 h-6 flex items-center justify-center rounded-md bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 shadow-sm transition active:scale-95"
                           >
                             {item.quantity === 1 ? <Trash2 size={12} /> : <Minus size={12} />}
                           </button>
                           <span className="w-6 text-center text-xs font-extrabold text-gray-800">{item.quantity}</span>
                           <button
-                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) + 1)}
+                            onClick={() => onUpdateItemQuantity?.(menuId, variantId, (item.quantity || 1) + 1, getOrderItemKey(item))}
                             className="w-6 h-6 flex items-center justify-center rounded-md bg-white text-gray-600 hover:bg-primary hover:text-white shadow-sm transition active:scale-95"
                           >
                             <Plus size={12} />
@@ -181,7 +183,7 @@ const CartPanel = ({
                           className="flex-1 min-w-0 bg-transparent text-xs text-gray-600 placeholder-gray-300 focus:outline-none"
                           placeholder="Add special instructions or note..."
                           defaultValue={item.itemNote || ''}
-                          onBlur={(e) => onUpdateItemNote?.(menuId, variantId, e.target.value)}
+                          onBlur={(e) => onUpdateItemNote?.(menuId, variantId, e.target.value, getOrderItemKey(item))}
                         />
                         <span className="text-xs font-extrabold text-gray-900 shrink-0">
                           {formatCurrency((item.priceAtOrderTime || 0) * (item.quantity || 1))}

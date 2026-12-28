@@ -11,6 +11,7 @@ import OrderSummaryPanel from './OrderSummaryPanel.jsx';
 import OrderInvoicePanel from './OrderInvoicePanel.jsx';
 import ThermalReceiptModal from './ThermalReceiptModal.jsx';
 import { printInvoiceElement } from '../../../../utils/orders/printInvoice.js';
+import { getAddOnIds } from '../../../../utils/orders/addOns.js';
 import {
   getOrderItemKey,
   getOrderVersion,
@@ -153,6 +154,7 @@ const OrderDetailModal = ({
     variantId: item.variantId || item.variant?._id,
     variantName: item.variantName,
     variantPrice: item.variantPrice,
+    addOnIds: getAddOnIds(item),
     itemNote: item.itemNote,
   });
 
@@ -309,9 +311,9 @@ const OrderDetailModal = ({
     });
   };
 
-  const handleUpdateStagedItemQuantity = (menuItemId, variantId, nextQty) => {
+  const handleUpdateStagedItemQuantity = (menuItemId, variantId, nextQty, lineKey) => {
     if (isSavingStaged || isSyncing) return;
-    const targetKey = `${String(menuItemId)}::${variantId || ''}`;
+    const targetKey = lineKey || `${String(menuItemId)}::${variantId || ''}`;
     const existingItem = items.find((i) => getOrderItemKey(i) === targetKey);
     const existingQty = existingItem?.quantity || 0;
     const desiredStagedQty = Number(nextQty || 0) - existingQty;
@@ -332,9 +334,9 @@ const OrderDetailModal = ({
     });
   };
 
-  const handleUpdateStagedItemNote = (menuItemId, variantId, note) => {
+  const handleUpdateStagedItemNote = (menuItemId, variantId, note, lineKey) => {
     if (isSavingStaged || isSyncing) return;
-    const targetKey = `${String(menuItemId)}::${variantId || ''}`;
+    const targetKey = lineKey || `${String(menuItemId)}::${variantId || ''}`;
     setStagedAddItems((prev) => {
       const idx = prev.findIndex((i) => getOrderItemKey(i) === targetKey);
       if (idx < 0) return prev;
@@ -411,13 +413,13 @@ const OrderDetailModal = ({
     }
   };
 
-  const updateItemQuantity = (menuItemId, variantId, nextQty) => {
+  const updateItemQuantity = (menuItemId, variantId, nextQty, lineKey) => {
     const safeQty = Number(nextQty || 0);
     const updatedItems = items
       .map((i) => {
         const iMenuId = i.menuItem?._id || i.menuItem;
         const iVariantId = i.variantId || i.variant?._id || null;
-        if (iMenuId === menuItemId && iVariantId === (variantId || null)) return { ...i, quantity: safeQty };
+        if (lineKey ? getOrderItemKey(i) === lineKey : iMenuId === menuItemId && iVariantId === (variantId || null)) return { ...i, quantity: safeQty };
         return i;
       })
       .filter((i) => (i.quantity || 0) > 0);
@@ -434,11 +436,11 @@ const OrderDetailModal = ({
     scheduleOrderSync({ items: updatedItems });
   };
 
-  const toggleComplimentary = (menuId, variantId) => {
+  const toggleComplimentary = (menuId, variantId, lineKey) => {
     const updatedItems = items.map((i) => {
       const iMenuId = i.menuItem?._id || i.menuItem;
       const iVariantId = i.variantId || i.variant?._id || null;
-      if (iMenuId === menuId && iVariantId === (variantId || null)) return { ...i, isComplimentary: !i.isComplimentary };
+      if (lineKey ? getOrderItemKey(i) === lineKey : iMenuId === menuId && iVariantId === (variantId || null)) return { ...i, isComplimentary: !i.isComplimentary };
       return i;
     });
     scheduleOrderSync({ items: updatedItems });
@@ -534,7 +536,7 @@ const OrderDetailModal = ({
                 items={items}
                 onQtyChange={updateItemQuantity}
                 onToggleComplimentary={toggleComplimentary}
-                onRemove={(menuId, variantId) => updateItemQuantity(menuId, variantId, 0)}
+                onRemove={(menuId, variantId, lineKey) => updateItemQuantity(menuId, variantId, 0, lineKey)}
                 isPaid={isPaid}
               />
 

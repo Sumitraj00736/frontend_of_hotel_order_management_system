@@ -10,6 +10,8 @@ import GuestMenuFilters from './components/GuestMenuFilters.jsx';
 import GuestMenuCard from './components/GuestMenuCard.jsx';
 import GuestCartDrawer from './components/GuestCartDrawer.jsx';
 import GuestActiveOrdersSheet from './components/GuestActiveOrdersSheet.jsx';
+import CustomizeDishModal from '../components/admin/orders/create/CustomizeDishModal.jsx';
+import { getAddOnIds, getOrderItemKey } from '../utils/orders/addOns.js';
 
 const isObjectId = (val) => typeof val === 'string' && /^[a-f\d]{24}$/i.test(val.trim());
 
@@ -31,6 +33,7 @@ const QrTableWebsite = () => {
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState(null);
   const [cart, setCart] = useState({});
+  const [customizeItem, setCustomizeItem] = useState(null);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [dietaryFilter, setDietaryFilter] = useState('all');
@@ -256,31 +259,45 @@ const QrTableWebsite = () => {
     });
   }, [menu, search, selectedCategory, dietaryFilter]);
 
-  const addToCart = (id) => {
-    setCart((c) => ({ ...c, [id]: (c[id] || 0) + 1 }));
+  const addLine = (payload) => {
+    const item = payload.menuItem;
+    const key = getOrderItemKey(payload);
+    setCart((c) => ({ ...c, [key]: {
+      ...payload, item, key, qty: (c[key]?.qty || 0) + (payload.quantity || 1),
+      unitPrice: payload.priceAtOrderTime ?? item.price
+    } }));
     setOrderSuccess('');
   };
 
-  const removeFromCart = (id) => {
+  const addToCart = (id) => {
+    const item = menu.find((row) => row._id === id);
+    if (!item) return;
+    if (item.variants?.length || (item.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false)) {
+      setCustomizeItem(item);
+    } else {
+      addLine({ menuItem: item, quantity: 1, priceAtOrderTime: item.price });
+    }
+  };
+
+  const incrementLine = (key) => {
+    setCart((c) => c[key] ? { ...c, [key]: { ...c[key], qty: c[key].qty + 1 } } : c);
+  };
+
+  const removeFromCart = (key) => {
     setCart((c) => {
       const next = { ...c };
-      if (!next[id]) return next;
-      next[id] -= 1;
-      if (next[id] <= 0) delete next[id];
+      if (!next[key]) return next;
+      if (next[key].qty <= 1) delete next[key];
+      else next[key] = { ...next[key], qty: next[key].qty - 1 };
       return next;
     });
   };
 
-  const cartItems = useMemo(() => {
-    const map = new Map(menu.map((m) => [m._id, m]));
-    return Object.entries(cart)
-      .map(([id, qty]) => ({ item: map.get(id), qty }))
-      .filter((entry) => Boolean(entry.item) && entry.qty > 0);
-  }, [cart, menu]);
+  const cartItems = useMemo(() => Object.values(cart), [cart]);
 
   const totalQty = useMemo(() => cartItems.reduce((sum, e) => sum + e.qty, 0), [cartItems]);
   const totalAmount = useMemo(
-    () => cartItems.reduce((sum, e) => sum + (Number(e.item.price) || 0) * e.qty, 0),
+    () => cartItems.reduce((sum, e) => sum + Number(e.unitPrice || 0) * e.qty, 0),
     [cartItems]
   );
 
@@ -297,7 +314,10 @@ const QrTableWebsite = () => {
       Notification.requestPermission().catch(() => {});
     }
     try {
-      const items = cartItems.map(({ item, qty }) => ({ menuItem: item._id, quantity: qty }));
+      const items = cartItems.map((line) => ({
+        menuItem: line.item._id, quantity: line.qty, variantId: line.variantId || undefined,
+        addOnIds: getAddOnIds(line), itemNote: line.itemNote
+      }));
       const res = await createGuestOrder(
         {
           table: tableId,
@@ -441,7 +461,7 @@ const QrTableWebsite = () => {
               <GuestMenuCard
                 key={item._id}
                 item={item}
-                qty={cart[item._id] || 0}
+                qty={0}
                 onAdd={addToCart}
                 onRemove={removeFromCart}
               />
@@ -499,12 +519,14 @@ const QrTableWebsite = () => {
         onSpiceChange={setSpice}
         note={note}
         onNoteChange={setNote}
-        onAdd={addToCart}
+        onAdd={incrementLine}
         onRemove={removeFromCart}
         onSubmit={placeOrder}
         submitting={submitting}
         error={orderError}
       />
+      <CustomizeDishModal open={Boolean(customizeItem)} item={customizeItem}
+        onClose={() => setCustomizeItem(null)} onAdd={addLine} />
 
       <GuestActiveOrdersSheet
         open={ordersOpen}

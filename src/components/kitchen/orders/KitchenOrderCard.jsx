@@ -267,9 +267,10 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
                         {itemStatus}
                       </span>
                     </div>
-                    {(item.variantName || item.itemNote) && (
+                    {(item.variantName || item.itemNote || item.addOns?.length > 0) && (
                       <div className="text-[11px] text-slate-500 mt-0.5 leading-tight">
                         {item.variantName && <span className="font-medium text-orange-600">{item.variantName}</span>}
+                        {item.addOns?.length > 0 && <span className="font-semibold text-orange-700"> · Extras: {item.addOns.map((row) => row.name).join(', ')}</span>}
                         {item.variantName && item.itemNote && <span> · </span>}
                         {item.itemNote && <span className="italic">{item.itemNote}</span>}
                       </div>

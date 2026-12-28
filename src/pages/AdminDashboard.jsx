@@ -32,6 +32,7 @@ import AdminPromotionTimeline from '../components/admin/promotions/AdminPromotio
 import AdminInventory from '../components/admin/inventory/AdminInventory.jsx';
 import AdminFinance from '../components/admin/finance/AdminFinance.jsx';
 import { AiFloatingButton } from '../components/admin/ai/index.js';
+import { getAddOnIds, getOrderItemKey } from '../utils/orders/addOns.js';
 import AdminWebsite from '../components/admin/website/AdminWebsite.jsx';
 import AdminSettings from '../components/admin/settings/AdminSettings.jsx';
 import AdminCustomers from '../components/admin/customers/AdminCustomers.jsx';
@@ -294,7 +295,8 @@ const AdminDashboard = () => {
       includeAnalytics: options.includeAnalytics,
       includeStock: options.includeStock,
       includeHistory: options.includeHistory,
-      includeNotifications: options.includeNotifications
+      includeNotifications: options.includeNotifications,
+      includeFinanceLists: false
     };
     const key = JSON.stringify([getBranchId(), params]);
     let request = dashboardRequestsRef.current.get(key);
@@ -324,8 +326,8 @@ const AdminDashboard = () => {
     setSubmenus(data.submenus || []);
     setAddons(data.addons || []);
     setCombos(data.combos || []);
-    setPurchases(data.purchases || []);
-    setExpenses(data.expenses || []);
+    if (Array.isArray(data.purchases)) setPurchases(data.purchases);
+    if (Array.isArray(data.expenses)) setExpenses(data.expenses);
     if (Array.isArray(data.notifications)) {
       setNotifications(data.notifications);
     }
@@ -499,7 +501,6 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     loadNotifications();
-    loadRoles();
     api.get('/api/subscription/my')
       .then((res) => setSubscriptionInfo(res.data || null))
       .catch(() => {});
@@ -547,9 +548,12 @@ const AdminDashboard = () => {
     loadAll(dashboardOptions);
   }, [dashboardOptions]);
 
+  const needsFinanceData = activeSection.startsWith('finance') || activeSection.startsWith('reports') || activeSection.startsWith('inventory:purchases');
   useEffect(() => {
-    loadFinance(financeFilters);
-  }, [financeFilters]);
+    if (needsFinanceData) {
+      loadFinance(financeFilters).catch((error) => console.error('Failed to load finance', error));
+    }
+  }, [financeFilters, needsFinanceData]);
 
   useEffect(() => {
     if (activeSection.startsWith('inventory')) {
@@ -560,6 +564,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (activeSection === 'users') {
       loadUsers();
+      loadRoles();
     }
   }, [activeSection]);
 
@@ -985,6 +990,7 @@ const AdminDashboard = () => {
           variantId: i.variantId || i.variant?._id,
           variantName: i.variantName || i.variant?.name,
           variantPrice: i.variantPrice || i.variant?.price,
+          addOnIds: getAddOnIds(i),
           itemNote: i.itemNote
         }))
       };
@@ -1026,6 +1032,7 @@ const AdminDashboard = () => {
           variantId: i.variantId || i.variant?._id,
           variantName: i.variantName || i.variant?.name,
           variantPrice: i.variantPrice || i.variant?.price,
+          addOnIds: getAddOnIds(i),
           itemNote: i.itemNote
         })),
         assignedStaff: adminOrderWaiterId || undefined
@@ -1979,13 +1986,12 @@ const AdminDashboard = () => {
                     name: menuItem?.name || 'Item'
                   },
                   quantity: item.quantity || 1,
-                  priceAtOrderTime: item.variantPrice || menuItem?.price || 0
+                  priceAtOrderTime: item.priceAtOrderTime ?? item.variantPrice ?? menuItem?.price ?? 0
                 };
 
                 const updated = [...adminOrderItems];
                 const existIdx = updated.findIndex(
-                  (i) => (i.menuItem?._id || i.menuItem) === (enrichedItem.menuItem?._id || enrichedItem.menuItem) && 
-                         (i.variantId || null) === (enrichedItem.variantId || null)
+                  (i) => getOrderItemKey(i) === getOrderItemKey(enrichedItem)
                 );
                 
                 if (existIdx >= 0) {
@@ -2028,14 +2034,12 @@ const AdminDashboard = () => {
                     _id: menuItem?._id,
                     name: menuItem?.name || 'Item'
                   },
-                  priceAtOrderTime: item.variantPrice || menuItem?.price || 0
+                  priceAtOrderTime: item.priceAtOrderTime ?? item.variantPrice ?? menuItem?.price ?? 0
                 };
 
                 const existing = [...adminOrderItems];
                 const idx = existing.findIndex(
-                  (i) =>
-                    (i.menuItem?._id || i.menuItem) === (enrichedItem.menuItem?._id || enrichedItem.menuItem) &&
-                    (i.variantId || null) === (enrichedItem.variantId || null)
+                  (i) => getOrderItemKey(i) === getOrderItemKey(enrichedItem)
                 );
                 if (idx >= 0) {
                   existing[idx].quantity += enrichedItem.quantity;
@@ -2044,12 +2048,12 @@ const AdminDashboard = () => {
                   setAdminOrderItems([...existing, enrichedItem]);
                 }
               }}
-              onUpdateItemQuantity={(menuId, variantId, qty) => {
+              onUpdateItemQuantity={(menuId, variantId, qty, lineKey) => {
                 const updated = adminOrderItems
                   .map((i) => {
                     const id = i.menuItem?._id || i.menuItem;
                     const vId = i.variantId || i.variant?._id || null;
-                    if (id === menuId && vId === (variantId || null)) {
+                    if (lineKey ? getOrderItemKey(i) === lineKey : id === menuId && vId === (variantId || null)) {
                       return { ...i, quantity: qty };
                     }
                     return i;
@@ -2057,11 +2061,11 @@ const AdminDashboard = () => {
                   .filter((i) => i.quantity > 0);
                 setAdminOrderItems(updated);
               }}
-              onUpdateItemNote={(menuId, variantId, note) => {
+              onUpdateItemNote={(menuId, variantId, note, lineKey) => {
                 const updated = adminOrderItems.map((i) => {
                   const id = i.menuItem?._id || i.menuItem;
                   const vId = i.variantId || i.variant?._id || null;
-                  if (id === menuId && vId === (variantId || null)) {
+                  if (lineKey ? getOrderItemKey(i) === lineKey : id === menuId && vId === (variantId || null)) {
                     return { ...i, itemNote: note };
                   }
                   return i;

@@ -108,6 +108,7 @@ const AdminOrderConfirmModal = ({
                             </span>
                           )}
                         </div>
+                        {item.addOns?.length > 0 && <div className="text-xs text-slate-500 pl-7">Extras: {item.addOns.map((row) => row.name).join(', ')}</div>}
                         {item.itemNote && (
                           <div className="text-[11px] text-slate-400 mt-0.5 pl-7">
                             Note: {item.itemNote}

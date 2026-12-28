@@ -1,3 +1,4 @@
+import { getOrderItemKey, getAddOnLabel } from '../../../../utils/orders/addOns.js';
 
 import React, { useState } from 'react';
 import {
@@ -234,6 +235,7 @@ const CartPanel = ({
                             </span>
                           )}
 
+                          {getAddOnLabel(item) && <p className="text-xs text-slate-500">Extras: {getAddOnLabel(item)}</p>}
                           <p className="text-[10px] text-gray-400 mt-1">
                             {formatCurrency(item.priceAtOrderTime)} / unit
                           </p>
@@ -248,7 +250,7 @@ const CartPanel = ({
                               onUpdateItemQuantity?.(
                                 menuId,
                                 variantId,
-                                quantity - 1
+                                quantity - 1, getOrderItemKey(item)
                               )
                             }
                             className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-500 hover:border-red-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
@@ -266,7 +268,7 @@ const CartPanel = ({
                               onUpdateItemQuantity?.(
                                 menuId,
                                 variantId,
-                                quantity + 1
+                                quantity + 1, getOrderItemKey(item)
                               )
                             }
                             className="w-6 h-6 flex items-center justify-center rounded-md bg-white border border-gray-200 text-gray-500 hover:bg-primary hover:text-white hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed transition"
@@ -294,7 +296,7 @@ const CartPanel = ({
                             onUpdateItemNote?.(
                               menuId,
                               variantId,
-                              e.target.value
+                              e.target.value, getOrderItemKey(item)
                             )
                           }
                         />

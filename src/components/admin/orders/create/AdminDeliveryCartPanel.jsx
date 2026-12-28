@@ -115,6 +115,7 @@ const AdminDeliveryCartPanel = ({
                       {item.itemNote}
                     </span>
                   )}
+                  {item.addOns?.length > 0 && <span className="block text-xs text-gray-500">Extras: {item.addOns.map((row) => row.name).join(', ')}</span>}
                   <span className="delivery-cart-item-price font-bold text-gray-900 text-sm">
                     {formatCurrency((item.priceAtOrderTime || 0) * (item.quantity || 0))}
                   </span>

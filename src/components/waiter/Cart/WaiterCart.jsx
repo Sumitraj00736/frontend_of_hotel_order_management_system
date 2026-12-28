@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { getOrderItemKey, getAddOnLabel } from '../../../utils/orders/addOns.js';
 import { Minus, Plus, Trash2, Users, ReceiptText, Flame, MessageSquare, ClipboardList, UtensilsCrossed, ShoppingBag, X, MapPin, ChevronDown, CircleCheck } from 'lucide-react';
 import '../../../common/css/waiter/dashboard/waiterCart.css'; // Import the new CSS
 
@@ -144,7 +145,7 @@ const WaiterCart = ({
               const imageUrl = item.imageUrl || menuItem?.imageUrl;
 
               return (
-                <div key={`${menuItemId}-${item.variantId || 'base'}`} className="cart-item-card">
+                <div key={getOrderItemKey(item)} className="cart-item-card">
                   <span className="cart-item-thumb">
                     {imageUrl && <img src={imageUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; event.currentTarget.nextElementSibling.hidden = false; }} />}
                     <span className="cart-item-thumb-fallback" hidden={Boolean(imageUrl)}><UtensilsCrossed size={17} /></span>
@@ -152,20 +153,21 @@ const WaiterCart = ({
                   <div className="item-details">
                     <span className="item-name">{item.name || menuItem?.name || 'Item'}</span>
                     {item.variantName && <span className="item-variant">{item.variantName}</span>}
+                    {getAddOnLabel(item) && <span className="item-variant">Extras: {getAddOnLabel(item)}</span>}
                     <span className="item-price">NPR {item.price}</span>
                   </div>
 
                   <div className="item-controls">
                     <button
                       className="qty-btn minus"
-                      onClick={() => onUpdateQty(menuItemId, item.quantity - 1, item.variantId)}
+                      onClick={() => onUpdateQty(menuItemId, item.quantity - 1, item.variantId, getOrderItemKey(item))}
                     >
                       {item.quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
                     </button>
                     <span className="qty-number">{item.quantity}</span>
                     <button
                       className="qty-btn plus"
-                      onClick={() => onUpdateQty(menuItemId, item.quantity + 1, item.variantId)}
+                      onClick={() => onUpdateQty(menuItemId, item.quantity + 1, item.variantId, getOrderItemKey(item))}
                     >
                       <Plus size={14} />
                     </button>

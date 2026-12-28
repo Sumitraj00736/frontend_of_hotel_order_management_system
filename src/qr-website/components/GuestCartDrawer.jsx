@@ -65,17 +65,18 @@ const GuestCartDrawer = ({
         <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
           {/* Cart Items */}
           <div className="flex flex-col divide-y divide-slate-100 bg-slate-50 rounded-2xl p-3 border border-slate-100">
-            {cartItems.map(({ item, qty }) => (
-              <div key={item._id} className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+            {cartItems.map(({ item, qty, key, unitPrice, variantName, addOns }) => (
+              <div key={key} className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-slate-800 truncate">{item.name}</div>
-                  <div className="text-xs text-slate-500">Rs {Number(item.price || 0).toLocaleString()} each</div>
+                  <div className="text-xs text-slate-500">{[variantName, ...(addOns || []).map((row) => row.name)].filter(Boolean).join(', ')}</div>
+                  <div className="text-xs text-slate-500">Rs {Number(unitPrice || 0).toLocaleString()} each</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
                     <button
                       type="button"
-                      onClick={() => onRemove(item._id)}
+                      onClick={() => onRemove(key)}
                       className="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center"
                     >
                       <Minus size={12} />
@@ -83,14 +84,14 @@ const GuestCartDrawer = ({
                     <span className="text-xs font-extrabold text-slate-800 min-w-[16px] text-center">{qty}</span>
                     <button
                       type="button"
-                      onClick={() => onAdd(item._id)}
+                      onClick={() => onAdd(key)}
                       className="w-6 h-6 rounded-lg bg-orange-500 text-white hover:bg-orange-600 flex items-center justify-center"
                     >
                       <Plus size={12} />
                     </button>
                   </div>
                   <div className="w-16 text-right text-xs font-extrabold text-slate-900">
-                    Rs {(Number(item.price || 0) * qty).toLocaleString()}
+                    Rs {(Number(unitPrice || 0) * qty).toLocaleString()}
                   </div>
                 </div>
               </div>

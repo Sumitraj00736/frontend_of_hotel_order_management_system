@@ -124,6 +124,7 @@ const MenuSection = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {filteredMenus.map((m) => {
             const variantCount = m.variants?.length || 0;
+            const hasAddOns = (m.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false);
             const minPrice = variantCount
               ? Math.min(...m.variants.map((v) => v.price))
               : m.price;
@@ -206,7 +207,7 @@ const MenuSection = ({
                     className="w-full h-9 rounded-md border border-gray-300 bg-gray-50 text-gray-900 text-[12px] font-semibold hover:bg-primary hover:text-white hover:border-primary active:scale-[0.98] transition-all disabled:opacity-50 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-500 disabled:hover:border-gray-300"
                     onClick={() => {
                       if (isButtonDisabled) return;
-                      if (variantCount > 0) {
+                      if (variantCount > 0 || hasAddOns) {
                         onCustomize(m);
                       } else {
                         onAdd({

@@ -38,5 +38,4 @@ export const isOrderNewerOrEqual = (incoming, current) => {
   return true;
 };
 
-export const getOrderItemKey = (item) =>
-  `${String(item?.menuItem?._id || item?.menuItem || '')}::${item?.variantId || item?.variant?._id || ''}`;
+export { getOrderItemKey } from './addOns.js';

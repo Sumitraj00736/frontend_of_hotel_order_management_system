@@ -1,3 +1,4 @@
+import { getOrderItemKey, getAddOnLabel } from '../../../../utils/orders/addOns.js';
 import React from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 
@@ -35,6 +36,7 @@ const OrderItemsTable = ({
                       <span className="text-xs text-gray-400 ml-1">({item.variantName})</span>
                     ) : null}
                   </div>
+                  {getAddOnLabel(item) && <div className="text-xs text-slate-500">Extras: {getAddOnLabel(item)}</div>}
                   <div className="text-xs text-gray-500 mt-0.5">
                     Rate: Rs {item.priceAtOrderTime}
                   </div>
@@ -47,7 +49,7 @@ const OrderItemsTable = ({
                     <button
                       type="button"
                       aria-label="Remove item"
-                      onClick={() => onRemove(menuId, variantId)}
+                      onClick={() => onRemove(menuId, variantId, getOrderItemKey(item))}
                       className="flex items-center justify-center w-6 h-6 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition"
                     >
                       <X size={12} />
@@ -65,7 +67,7 @@ const OrderItemsTable = ({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onQtyChange(menuId, variantId, currentQty - 1)}
+                      onClick={() => onQtyChange(menuId, variantId, currentQty - 1, getOrderItemKey(item))}
                       className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-600 hover:bg-primary hover:text-white transition"
                     >
                       <Minus size={12} />
@@ -73,7 +75,7 @@ const OrderItemsTable = ({
                     <span className="w-7 text-center text-xs font-bold text-gray-800">{currentQty}</span>
                     <button
                       type="button"
-                      onClick={() => onQtyChange(menuId, variantId, currentQty + 1)}
+                      onClick={() => onQtyChange(menuId, variantId, currentQty + 1, getOrderItemKey(item))}
                       className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-600 hover:bg-primary hover:text-white transition"
                     >
                       <Plus size={12} />
@@ -88,7 +90,7 @@ const OrderItemsTable = ({
                       ? 'bg-green-100 text-green-700 border border-green-300'
                       : 'bg-gray-100 text-gray-600 border border-gray-200'
                   }`}
-                  onClick={() => !isPaid && onToggleComplimentary(menuId, variantId)}
+                  onClick={() => !isPaid && onToggleComplimentary(menuId, variantId, getOrderItemKey(item))}
                   disabled={isPaid}
                 >
                   {isComplimentary ? '✓ Complimentary' : 'Mark Comp'}
@@ -133,13 +135,14 @@ const OrderItemsTable = ({
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-gray-700">
                         {item.menuItem?.name || 'Item'}
+                        {getAddOnLabel(item) && <span className="block text-xs text-slate-500">Extras: {getAddOnLabel(item)}</span>}
                         {item.variantName ? (
                           <span className="text-xs text-gray-400 ml-1">({item.variantName})</span>
                         ) : null}
                       </span>
                       {!isPaid && (
                         <button
-                          onClick={() => onRemove(menuId, variantId)}
+                          onClick={() => onRemove(menuId, variantId, getOrderItemKey(item))}
                           className="flex items-center justify-center w-4 h-4 rounded-full bg-red-100 text-red-400 hover:bg-red-200 hover:text-red-600 transition"
                         >
                           <X size={10} />
@@ -155,14 +158,14 @@ const OrderItemsTable = ({
                     ) : (
                       <div className="flex items-center justify-center gap-1.5">
                         <button
-                          onClick={() => onQtyChange(menuId, variantId, currentQty - 1)}
+                          onClick={() => onQtyChange(menuId, variantId, currentQty - 1, getOrderItemKey(item))}
                           className="flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 text-gray-500 hover:bg-primary hover:text-white transition"
                         >
                           <Minus size={11} />
                         </button>
                         <span className="w-6 text-center font-semibold text-gray-700">{currentQty}</span>
                         <button
-                          onClick={() => onQtyChange(menuId, variantId, currentQty + 1)}
+                          onClick={() => onQtyChange(menuId, variantId, currentQty + 1, getOrderItemKey(item))}
                           className="flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 text-gray-500 hover:bg-primary hover:text-white transition"
                         >
                           <Plus size={11} />
@@ -180,7 +183,7 @@ const OrderItemsTable = ({
                           ? 'bg-green-100 text-green-700 border border-green-300'
                           : 'bg-gray-100 text-gray-500 hover:bg-green-50 hover:text-green-600 border border-gray-200'
                       }`}
-                      onClick={() => !isPaid && onToggleComplimentary(menuId, variantId)}
+                      onClick={() => !isPaid && onToggleComplimentary(menuId, variantId, getOrderItemKey(item))}
                       disabled={isPaid}
                     >
                       {isComplimentary ? '✓ Comp' : 'Mark Comp'}

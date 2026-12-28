@@ -17,6 +17,7 @@ import WaiterOrders from '../components/waiter/Orders/WaiterOrders.jsx';
 import WaiterOrdersContainer from '../components/waiter/Orders/WaiterOrdersContainer.jsx';
 import OrderDetailModal from '../components/admin/orders/checkout/OrderDetailModal.jsx';
 import { isOrderNewerOrEqual } from '../utils/orders/orderSync.js';
+import { getAddOnIds, getOrderItemKey } from '../utils/orders/addOns.js';
 import { usePaginatedOrders } from '../hooks/usePaginatedOrders.js';
 import WaiterPOSDashboard from '../components/waiter/Dashboard/WaiterPOSDashboard.jsx';
 import WaiterProfile from '../components/waiter/Profile/WaiterProfile.jsx';
@@ -387,16 +388,14 @@ const WaiterApp = () => {
     const variantName = itemPayload.variantName || null;
     const variantPrice = itemPayload.variantPrice ?? null;
     const basePrice = typeof item.price === 'object' ? (item.price?.base ?? item.price?.amount ?? 0) : item.price;
-    const price = variantPrice ?? itemPayload.priceAtOrderTime ?? basePrice ?? 0;
+    const price = itemPayload.priceAtOrderTime ?? variantPrice ?? basePrice ?? 0;
+    const line = { menuItem: item._id, variantId, addOns: itemPayload.addOns || [], addOnIds: getAddOnIds(itemPayload) };
 
     setCart((prev) => {
-      const existing = prev.find((c) => 
-        c.menuItem === item._id && 
-        (c.variantId || null) === (variantId || null)
-      );
+      const existing = prev.find((c) => getOrderItemKey(c) === getOrderItemKey(line));
       if (existing) {
         return prev.map((c) => (
-          (c.menuItem === item._id && (c.variantId || null) === (variantId || null))
+          getOrderItemKey(c) === getOrderItemKey(line)
             ? { ...c, quantity: c.quantity + (itemPayload.quantity || 1) } 
             : c
         ));
@@ -412,17 +411,20 @@ const WaiterApp = () => {
           variantId,
           variantName,
           variantPrice,
+          addOns: line.addOns,
+          addOnIds: line.addOnIds,
           itemNote: itemPayload.itemNote
         }
       ];
     });
   };
 
-  const updateQty = (menuItem, quantity, variantId = null) => {
+  const updateQty = (menuItem, quantity, variantId = null, lineKey = null) => {
     setCart((prev) => {
       const qty = Number(quantity);
-      if (qty <= 0) return prev.filter((c) => !(c.menuItem === menuItem && (c.variantId || null) === (variantId || null)));
-      return prev.map((c) => (c.menuItem === menuItem && (c.variantId || null) === (variantId || null)) ? { ...c, quantity: qty } : c);
+      const matches = (c) => lineKey ? getOrderItemKey(c) === lineKey : c.menuItem === menuItem && (c.variantId || null) === (variantId || null);
+      if (qty <= 0) return prev.filter((c) => !matches(c));
+      return prev.map((c) => matches(c) ? { ...c, quantity: qty } : c);
     });
   };
 
@@ -452,6 +454,7 @@ const WaiterApp = () => {
         menuItem: c.menuItem,
         quantity: c.quantity,
         variantId: c.variantId || undefined,
+        addOnIds: getAddOnIds(c),
         itemNote: c.itemNote || undefined
       })),
       spiceLevel,
@@ -510,6 +513,8 @@ const WaiterApp = () => {
       imageUrl: item.menuItem?.imageUrl || '',
       price: item.priceAtOrderTime,
       quantity: item.quantity
+      , variantId: item.variantId, variantName: item.variantName, variantPrice: item.variantPrice,
+      addOns: item.addOns || [], addOnIds: getAddOnIds(item)
     }));
     setCart(mapped);
     setSpiceLevel(order.spiceLevel || 'medium');
@@ -873,6 +878,7 @@ const WaiterApp = () => {
         {activeSection === 'menu' && can('menu:view') && (
           <div className="content p-0">
             <WaiterMenu
+              onCustomize={setCustomizeItem}
               search={search}
               onSearch={setSearch}
               menuItems={menus}

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import './CustomizeDishModal.css';
+import AddOnPicker from './AddOnPicker.jsx';
 
 const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
   const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState('');
   const [note, setNote] = useState('');
+  const [addOnIds, setAddOnIds] = useState([]);
 
   React.useEffect(() => {
     if (item) {
@@ -12,6 +14,7 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
       setVariantId(firstVariant?._id || '');
       setQty(1);
       setNote('');
+      setAddOnIds([]);
     }
   }, [item]);
 
@@ -19,6 +22,8 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
 
   const selectedVariant = item.variants?.find((v) => v._id === variantId);
   const price = selectedVariant?.price ?? item.price;
+  const addOns = (item.addOns || []).filter((row) => row?._id && addOnIds.includes(String(row._id)));
+  const unitPrice = Number(price || 0) + addOns.reduce((sum, row) => sum + Number(row.price || 0), 0);
 
   return (
     <div className="customize-overlay" onClick={onClose}>
@@ -40,7 +45,7 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
           </div>
         </div>
 
-        <div className="customize-section">
+        {!!item.variants?.length && <div className="customize-section">
           <div className="customize-label">Select Variant</div>
           <div className="variant-grid">
             {(item.variants || []).map((v) => (
@@ -54,7 +59,11 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
+
+        {(item.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false) && <div className="customize-section">
+          <AddOnPicker item={item} selected={addOnIds} onChange={setAddOnIds} />
+        </div>}
 
         <div className="customize-section">
           <div className="customize-label">Add a cooking request (optional)</div>
@@ -77,13 +86,15 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
                 variantId: selectedVariant?._id,
                 variantName: selectedVariant?.name,
                 variantPrice: selectedVariant?.price,
+                addOnIds,
+                addOns,
                 itemNote: note || undefined,
-                priceAtOrderTime: price
+                priceAtOrderTime: unitPrice
               });
               onClose();
             }}
           >
-            Add to Cart Rs {price}
+            Add to Cart Rs {(unitPrice * qty).toFixed(2)}
           </button>
         </div>
       </div>

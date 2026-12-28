@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { X, Minus, Plus } from 'lucide-react';
+import AddOnPicker from '../create/AddOnPicker.jsx';
 
 const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
   const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState('');
   const [note, setNote] = useState('');
+  const [addOnIds, setAddOnIds] = useState([]);
 
   React.useEffect(() => {
     if (item) {
@@ -12,6 +14,7 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
       setVariantId(firstVariant?._id || '');
       setQty(1);
       setNote('');
+      setAddOnIds([]);
     }
   }, [item]);
 
@@ -19,6 +22,8 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
 
   const selectedVariant = item.variants?.find((v) => v._id === variantId);
   const price = selectedVariant?.price ?? item.price;
+  const addOns = (item.addOns || []).filter((row) => row?._id && addOnIds.includes(String(row._id)));
+  const unitPrice = Number(price || 0) + addOns.reduce((sum, row) => sum + Number(row.price || 0), 0);
 
   return (
     <div className="fixed inset-0 z-[1500] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
@@ -106,6 +111,8 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
             </div>
           )}
 
+          <AddOnPicker item={item} selected={addOnIds} onChange={setAddOnIds} />
+
           {/* Cooking Request */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
@@ -137,13 +144,15 @@ const CustomizeDishModal = ({ open, item, onClose, onAdd }) => {
                 variantId: selectedVariant?._id,
                 variantName: selectedVariant?.name,
                 variantPrice: selectedVariant?.price,
+                addOnIds,
+                addOns,
                 itemNote: note || undefined,
-                priceAtOrderTime: price
+                priceAtOrderTime: unitPrice
               });
               onClose();
             }}
           >
-            Add to Cart Rs {(price * qty).toFixed(2)}
+            Add to Cart Rs {(unitPrice * qty).toFixed(2)}
           </button>
         </div>
       </div>

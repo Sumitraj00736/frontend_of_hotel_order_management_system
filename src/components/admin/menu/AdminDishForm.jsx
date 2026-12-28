@@ -39,7 +39,7 @@ const getInitialForm = (dish) => {
     price: dish.price ?? '',
     discount: '',
     variants,
-    addOns: dish.addOns || [],
+    addOns: (dish.addOns || []).map((addOn) => addOn?._id || addOn),
     description: dish.description || ''
   };
 };

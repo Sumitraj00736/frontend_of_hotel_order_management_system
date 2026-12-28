@@ -20,11 +20,17 @@ const ORDER_TYPE_OPTIONS = [
 const WaiterMenu = ({
   menuItems = [],
   onAdd = () => {},
+  onCustomize,
   search,
   onSearch,
   onCreateOrder,
   showHeader = true,
 }) => {
+  const selectItem = (item) => {
+    const hasAddOns = (item.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false);
+    if (onCustomize && (item.variants?.length || hasAddOns)) onCustomize(item);
+    else onAdd(item);
+  };
   const [localSearch, setLocalSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showOrderDropdown, setShowOrderDropdown] = useState(false);
@@ -216,12 +222,12 @@ const WaiterMenu = ({
                   if (isUnavailable) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    onAdd(item);
+                    selectItem(item);
                   }
                 }}
                 onClick={() => {
                   if (isUnavailable) return;
-                  onAdd(item);
+                  selectItem(item);
                 }}
                 aria-label={isUnavailable ? `${item.name} (Unavailable)` : `Add ${item.name}`}
                 className={`bg-white border rounded-2xl overflow-hidden shadow-xs transition-all flex flex-col group ${
@@ -288,7 +294,7 @@ const WaiterMenu = ({
                       onClick={(e) => {
                         e.stopPropagation();
                         if (isUnavailable) return;
-                        onAdd(item);
+                        selectItem(item);
                       }}
                       className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-bold shadow-xs transition shrink-0 ${
                         isUnavailable

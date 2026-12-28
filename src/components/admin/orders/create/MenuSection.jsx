@@ -166,6 +166,7 @@ const MenuSection = ({
           <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
             {filteredMenus.map((m) => {
               const variantCount = m.variants?.length || 0;
+              const hasAddOns = (m.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false);
               const minPrice = variantCount
                 ? Math.min(...m.variants.map((v) => v.price))
                 : m.price;
@@ -177,7 +178,7 @@ const MenuSection = ({
 
               const handleQuickAdd = () => {
                 if (isUnavailable) return;
-                if (variantCount > 0) onCustomize(m);
+                if (variantCount > 0 || hasAddOns) onCustomize(m);
                 else onAdd({ menuItem: m, quantity: 1, priceAtOrderTime: m.price || 0 });
               };
 
@@ -280,7 +281,7 @@ const MenuSection = ({
                       </button>
                     </div>
 
-                    {variantCount > 0 && (
+                    {(variantCount > 0 || hasAddOns) && (
                       <button
                         type="button"
                         disabled={isUnavailable}
@@ -297,7 +298,7 @@ const MenuSection = ({
                       >
                         <SlidersHorizontal size={11} className="shrink-0 text-slate-400" />
                         <span>
-                          {variantCount} {variantCount === 1 ? 'option' : 'options'} · Customize
+                          Customize{hasAddOns ? ' · Extras' : ''}
                         </span>
                       </button>
                     )}

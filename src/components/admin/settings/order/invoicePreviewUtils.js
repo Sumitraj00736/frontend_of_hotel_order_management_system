@@ -136,7 +136,8 @@ export const buildInvoicePreviewData = ({
     id: item._id || `${item.menuItem?._id || item.menuItem || index}-${index}`,
     sn: index + 1,
     hsCode: item.hsCode || '-',
-    particular: item.menuItem?.name || item.name || 'Item',
+    particular: [item.menuItem?.name || item.name || 'Item', item.variantName,
+      ...(item.addOns || []).map((row) => row.name)].filter(Boolean).join(' · '),
     rate: Number(item.priceAtOrderTime || 0),
     qty: Number(item.quantity || 0),
     amount: Number(item.priceAtOrderTime || 0) * Number(item.quantity || 0)

@@ -135,7 +135,8 @@ const AdminDeliveryOrderModal = ({
                       <div className="dw-card-price">Rs {item.price}</div>
                       <button 
                         className={`dw-add-btn ${inCart ? 'active' : ''}`}
-                        onClick={() => item.variants?.length > 1 ? setCustomizeItem(item) : onAddItem(item)}
+                        onClick={() => item.variants?.length || (item.addOns || []).some((row) => row && typeof row === 'object' && row.active !== false)
+                          ? setCustomizeItem(item) : onAddItem({ menuItem: item, quantity: 1, priceAtOrderTime: item.price })}
                       >
                         {inCart ? 'Add More' : 'Add'}
                       </button>

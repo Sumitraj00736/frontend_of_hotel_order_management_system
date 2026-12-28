@@ -69,7 +69,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
         {(order?.items || []).map((item, idx) => (
           <div className="kot-ticket-item" key={item._id || idx}>
             <span style={{ width: '40px' }}>{idx + 1}.</span>
-            <span style={{ flex: 1 }}>{item.menuItem?.name || item.name || 'Item'}</span>
+            <span style={{ flex: 1 }}>{[item.menuItem?.name || item.name || 'Item', item.variantName, ...(item.addOns || []).map((row) => row.name)].filter(Boolean).join(' · ')}</span>
             <span style={{ width: '50px', textAlign: 'right' }}>{item.quantity}</span>
           </div>
         ))}
