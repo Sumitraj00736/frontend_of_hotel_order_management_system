@@ -1,10 +1,11 @@
 import React from 'react';
-import { Clock, ChefHat, History, BarChart3 } from 'lucide-react';
+import { Clock, ChefHat, History, Ban, BarChart3 } from 'lucide-react';
 
 const TABS = [
   { id: 'active', label: 'Recent Orders', icon: Clock, isActive: (f) => f === 'active' },
   { id: 'kot', label: 'KOT Tab', icon: ChefHat, isActive: (f) => f === 'kot' },
-  { id: 'all', label: 'Order History', icon: History, isActive: (f) => ['paid', 'cancelled', 'all'].includes(f) },
+  { id: 'all', label: 'Order History', icon: History, isActive: (f) => ['paid', 'all'].includes(f) },
+  { id: 'voided', label: 'Voided Orders', icon: Ban, isActive: (f) => ['voided', 'cancelled'].includes(f) },
   { id: 'analytics', label: 'Order Analytics', icon: BarChart3, isActive: (f) => f === 'analytics' }
 ];
 

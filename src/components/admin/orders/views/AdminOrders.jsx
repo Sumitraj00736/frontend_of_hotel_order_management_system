@@ -78,6 +78,7 @@ const AdminOrders = ({
     kot: "KOTs & Bills",
     paid: "Paid History",
     cancelled: "Cancelled Records",
+    voided: "Voided Orders",
     all: "All Order History",
     analytics: "Analytics",
   };
@@ -123,7 +124,7 @@ const AdminOrders = ({
           </button>
 
           {/* Mode Filters (for History filters) */}
-          {["all", "paid", "cancelled"].includes(filter) && (
+          {["all", "paid", "cancelled", "voided"].includes(filter) && (
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {[
                 { id: "", label: "All Modes" },

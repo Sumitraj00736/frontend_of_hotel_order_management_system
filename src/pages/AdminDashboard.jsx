@@ -914,6 +914,7 @@ const AdminDashboard = () => {
         const currentFilter = ordersFilterRef.current;
         const isPaid = order?.status === 'paid' || order?.paymentStatus === 'paid';
         const isCancelled = order?.status === 'cancelled';
+        const hasVoidedItem = (order?.items || []).some((it) => it.voided);
 
         if (currentFilter === 'active' && (isPaid || isCancelled)) {
           return prev.filter((o) => o._id !== order._id);
@@ -922,6 +923,9 @@ const AdminDashboard = () => {
           return prev.filter((o) => o._id !== order._id);
         }
         if (currentFilter === 'cancelled' && !isCancelled) {
+          return prev.filter((o) => o._id !== order._id);
+        }
+        if (currentFilter === 'voided' && !isCancelled && !hasVoidedItem) {
           return prev.filter((o) => o._id !== order._id);
         }
         if (exists) {

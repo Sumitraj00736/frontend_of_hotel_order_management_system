@@ -108,12 +108,27 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           {items.slice(0, 3).map((item, idx) => (
             <div className="flex justify-between items-center text-xs text-slate-600 gap-2" key={item._id || idx}>
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0" />
-                <span className="font-medium truncate">{item.menuItem?.name || item.name || 'Item'}</span>
+                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${item.voided ? 'bg-rose-500' : 'bg-orange-400'}`} />
+                <span className={`font-medium truncate ${item.voided ? 'line-through text-rose-600' : ''}`}>
+                  {item.menuItem?.name || item.name || 'Item'}
+                </span>
+                {item.voided && (
+                  <span className="rounded bg-rose-100 px-1 py-0.2 text-[9px] font-extrabold text-rose-700 shrink-0">
+                    VOID
+                  </span>
+                )}
               </div>
               <span className="font-bold text-slate-800 shrink-0">x{item.quantity}</span>
             </div>
           ))}
+          {items.some((it) => it.voided && it.voidReason) && (
+            <div className="text-[10px] font-semibold text-rose-700 truncate pt-0.5">
+              Reason: {items.find((it) => it.voided && it.voidReason)?.voidReason}
+              {items.find((it) => it.voided && it.voidedByName)?.voidedByName
+                ? ` · By ${items.find((it) => it.voided && it.voidedByName).voidedByName}`
+                : ''}
+            </div>
+          )}
           {items.length > 3 && (
             <div className="text-[11px] font-semibold text-orange-600 pl-3.5 mt-auto pt-1">
               +{items.length - 3} more item{items.length - 3 > 1 ? 's' : ''}
