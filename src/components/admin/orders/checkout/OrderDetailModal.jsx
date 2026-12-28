@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { Save, CreditCard, Receipt, PlusCircle } from 'lucide-react';
+import api from '../../../../api/client.js';
 import AddItemsModal from '../addItems/AddItemsModal.jsx';
 import OrderHeader from './OrderHeader.jsx';
 import OrderItemsTable from './OrderItemsTable.jsx';
@@ -58,6 +59,10 @@ const OrderDetailModal = ({
   const [syncError, setSyncError] = useState('');
   const [stagedAddItems, setStagedAddItems] = useState([]);
   const [isSavingStaged, setIsSavingStaged] = useState(false);
+  const [voidTarget, setVoidTarget] = useState(null);
+  const [voidReason, setVoidReason] = useState('');
+  const [voiding, setVoiding] = useState(false);
+  const [voidError, setVoidError] = useState('');
   const [lastSaved, setLastSaved] = useState(new Date(order.updatedAt || order.createdAt));
 
   const updateTimersRef = React.useRef({});
@@ -133,7 +138,7 @@ const OrderDetailModal = ({
     () =>
       items.reduce(
         (sum, item) =>
-          sum + (item.isComplimentary ? 0 : (item.priceAtOrderTime || 0) * (item.quantity || 1)),
+          sum + (item.voided || item.isComplimentary ? 0 : (item.priceAtOrderTime || 0) * (item.quantity || 1)),
         0
       ),
     [items]
@@ -451,6 +456,37 @@ const OrderDetailModal = ({
     scheduleOrderSync({ assignedStaff: staffId || null });
   };
 
+  const handleConfirmVoid = async (e) => {
+    e.preventDefault();
+    if (!voidTarget || voiding) return;
+    const reason = voidReason.trim();
+    if (reason.length < 3) {
+      setVoidError('Please enter a reason (at least 3 characters).');
+      return;
+    }
+    setVoiding(true);
+    setVoidError('');
+    try {
+      const itemKey = voidTarget.item?._id || voidTarget.idx;
+      const res = await api.post(`/api/orders/${order._id}/items/${itemKey}/void`, { reason });
+      if (res.data) {
+        applyServerOrder(res.data);
+      }
+      setVoidTarget(null);
+      setVoidReason('');
+    } catch (err) {
+      setVoidError(
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          (err?.response?.status === 404
+            ? 'Void endpoint not found (404). Please restart your backend server.'
+            : err?.message || 'Could not void this item.')
+      );
+    } finally {
+      setVoiding(false);
+    }
+  };
+
   if (!localOrder) return null;
 
   const isPaid = order.status === 'paid';
@@ -537,6 +573,11 @@ const OrderDetailModal = ({
                 onQtyChange={updateItemQuantity}
                 onToggleComplimentary={toggleComplimentary}
                 onRemove={(menuId, variantId, lineKey) => updateItemQuantity(menuId, variantId, 0, lineKey)}
+                onVoidItem={(item, idx) => {
+                  setVoidTarget({ item, idx });
+                  setVoidReason('');
+                  setVoidError('');
+                }}
                 isPaid={isPaid}
               />
 
@@ -746,6 +787,102 @@ const OrderDetailModal = ({
           confirmDisabled={isSyncing || isSavingStaged}
           isSaving={isSavingStaged}
         />
+      )}
+
+      {voidTarget && (
+        <div
+          className="fixed inset-0 z-[1350] flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-4"
+          onClick={() => !voiding && setVoidTarget(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white border border-rose-100 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between">
+              <div>
+                <h3 className="m-0 text-base font-extrabold text-rose-900">Void Prepared Item</h3>
+                <p className="m-0 text-xs text-rose-700 mt-0.5">
+                  {voidTarget.item?.menuItem?.name || 'Item'} × {voidTarget.item?.quantity || 1}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={voiding}
+                onClick={() => setVoidTarget(null)}
+                className="w-8 h-8 rounded-lg bg-white/80 text-rose-700 hover:bg-white flex items-center justify-center"
+              >
+                ×
+              </button>
+            </div>
+            <form onSubmit={handleConfirmVoid} className="p-5 space-y-3.5">
+              <p className="text-xs text-slate-600 m-0 leading-relaxed">
+                This item is already in the kitchen. Voiding sets its billed amount to{' '}
+                <strong>Rs 0</strong>, notifies the kitchen once, and keeps an audit trail for the Night Auditor.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Customer complaint',
+                  'Wrong order punched',
+                  'Kitchen error / burnt',
+                  'Item unavailable'
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setVoidReason(preset)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+                      voidReason === preset
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Void Reason *
+                </label>
+                <textarea
+                  autoFocus
+                  required
+                  rows={2}
+                  maxLength={300}
+                  value={voidReason}
+                  onChange={(e) => {
+                    setVoidReason(e.target.value);
+                    if (voidError) setVoidError('');
+                  }}
+                  placeholder="Why is this prepared item being voided?"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                />
+              </div>
+              {voidError && (
+                <p className="m-0 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
+                  {voidError}
+                </p>
+              )}
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={voiding}
+                  onClick={() => setVoidTarget(null)}
+                  className="px-4 h-9 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={voiding}
+                  className="px-4 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm disabled:opacity-50"
+                >
+                  {voiding ? 'Voiding...' : 'Confirm Void'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {showReceipt && finalOrder && (

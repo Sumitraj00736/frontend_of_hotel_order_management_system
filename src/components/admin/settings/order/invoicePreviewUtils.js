@@ -132,16 +132,18 @@ export const buildInvoicePreviewData = ({
   assignedStaffName = ''
 }) => {
   const settings = mergeInvoiceSettings(invoiceSettings);
-  const items = (order?.items || []).map((item, index) => ({
-    id: item._id || `${item.menuItem?._id || item.menuItem || index}-${index}`,
-    sn: index + 1,
-    hsCode: item.hsCode || '-',
-    particular: [item.menuItem?.name || item.name || 'Item', item.variantName,
-      ...(item.addOns || []).map((row) => row.name)].filter(Boolean).join(' · '),
-    rate: Number(item.priceAtOrderTime || 0),
-    qty: Number(item.quantity || 0),
-    amount: Number(item.priceAtOrderTime || 0) * Number(item.quantity || 0)
-  }));
+  const items = (order?.items || [])
+    .filter((item) => !item.voided)
+    .map((item, index) => ({
+      id: item._id || `${item.menuItem?._id || item.menuItem || index}-${index}`,
+      sn: index + 1,
+      hsCode: item.hsCode || '-',
+      particular: [item.menuItem?.name || item.name || 'Item', item.variantName,
+        ...(item.addOns || []).map((row) => row.name)].filter(Boolean).join(' · '),
+      rate: Number(item.priceAtOrderTime || 0),
+      qty: Number(item.quantity || 0),
+      amount: item.isComplimentary ? 0 : Number(item.priceAtOrderTime || 0) * Number(item.quantity || 0)
+    }));
 
   const subtotal = Number(summary.subtotal ?? order?.subTotal ?? order?.totalAmount ?? 0);
   const discountType = summary.discountType || order?.discountType || 'amount';

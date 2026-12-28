@@ -100,12 +100,13 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
   const TypeIcon = typeMeta.Icon;
 
   const items = order.items || [];
-  const totalQty = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
-  const completedItems = items.filter((it) => {
+  const activeItems = items.filter((it) => !it.voided);
+  const totalQty = activeItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const completedItems = activeItems.filter((it) => {
     const st = it.kitchenStatus || (isPaid ? 'served' : 'pending');
     return st === 'ready' || st === 'served';
   }).length;
-  const progressPct = items.length ? Math.round((completedItems / items.length) * 100) : 0;
+  const progressPct = activeItems.length ? Math.round((completedItems / activeItems.length) * 100) : 0;
   const totalAmt = order.finalAmount || order.totalAmount || 0;
 
   const handleAction = async (status) => {
@@ -227,20 +228,20 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
       {/* ─── Items List ─── */}
       <div className="flex-1 px-4 py-3 flex flex-col gap-2.5">
         <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-          <span>Items · {items.length} ({totalQty} qty)</span>
-          {!isPaid && items.length > 0 && (
-            <span className={completedItems === items.length ? 'text-emerald-600' : 'text-orange-600'}>
-              {completedItems}/{items.length} ready
+          <span>Items · {activeItems.length} ({totalQty} qty)</span>
+          {!isPaid && activeItems.length > 0 && (
+            <span className={completedItems === activeItems.length ? 'text-emerald-600' : 'text-orange-600'}>
+              {completedItems}/{activeItems.length} ready
             </span>
           )}
         </div>
 
         {/* Item completion progress bar */}
-        {!isPaid && items.length > 0 && (
+        {!isPaid && activeItems.length > 0 && (
           <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                completedItems === items.length ? 'bg-emerald-500' : 'bg-orange-500'
+                completedItems === activeItems.length ? 'bg-emerald-500' : 'bg-orange-500'
               }`}
               style={{ width: `${progressPct}%` }}
             />
@@ -250,23 +251,40 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
         <div className="flex flex-col divide-y divide-dashed divide-slate-100 max-h-[340px] overflow-y-auto pr-1 overscroll-contain">
           {items.map((item, idx) => {
             const itemKey = item._id || idx;
+            const isVoided = Boolean(item.voided);
             const itemStatus = item.kitchenStatus || (isPaid ? 'served' : order.status === 'cancelled' ? 'pending' : 'pending');
-            const badgeStyle = ITEM_STATUS_BADGE[itemStatus] || ITEM_STATUS_BADGE.pending;
+            const badgeStyle = isVoided
+              ? 'bg-rose-100 text-rose-700 border-rose-200'
+              : ITEM_STATUS_BADGE[itemStatus] || ITEM_STATUS_BADGE.pending;
             return (
-              <div key={item._id || `${order._id}-${idx}`} className="py-2 first:pt-1 last:pb-0 flex flex-col gap-1.5">
+              <div
+                key={item._id || `${order._id}-${idx}`}
+                className={`py-2 first:pt-1 last:pb-0 flex flex-col gap-1.5 ${isVoided ? 'opacity-80 bg-rose-50/40 rounded-lg px-2' : ''}`}
+              >
                 <div className="flex items-start gap-2.5">
-                  <span className="w-6 h-6 rounded-lg bg-orange-500/10 text-orange-600 border border-orange-200/80 text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                  <span className={`w-6 h-6 rounded-lg border text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
+                    isVoided
+                      ? 'bg-rose-100 text-rose-700 border-rose-200'
+                      : 'bg-orange-500/10 text-orange-600 border-orange-200/80'
+                  }`}>
                     {item.quantity}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-[13px] font-semibold text-slate-800 leading-snug break-words">
+                      <span className={`text-[13px] font-semibold leading-snug break-words ${
+                        isVoided ? 'line-through text-rose-700' : 'text-slate-800'
+                      }`}>
                         {item.menuItem?.name || item.name || 'Item'}
                       </span>
                       <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border capitalize shrink-0 ${badgeStyle}`}>
-                        {itemStatus}
+                        {isVoided ? 'VOIDED' : itemStatus}
                       </span>
                     </div>
+                    {isVoided && (
+                      <div className="text-[11px] font-semibold text-rose-700 mt-0.5">
+                        Reason: {item.voidReason || '—'}{item.voidedByName ? ` · By ${item.voidedByName}` : ''}
+                      </div>
+                    )}
                     {(item.variantName || item.itemNote || item.addOns?.length > 0) && (
                       <div className="text-[11px] text-slate-500 mt-0.5 leading-tight">
                         {item.variantName && <span className="font-medium text-orange-600">{item.variantName}</span>}
@@ -279,7 +297,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
                 </div>
 
                 {/* Per-item quick status controls */}
-                {!isPaid && onUpdateItemStatus && (
+                {!isPaid && !isVoided && onUpdateItemStatus && (
                   <div className="inline-flex items-center gap-1 pl-8">
                     <div className="inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 gap-0.5">
                       {[

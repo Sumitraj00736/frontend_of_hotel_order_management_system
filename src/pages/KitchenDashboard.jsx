@@ -172,6 +172,17 @@ const KitchenDashboard = () => {
           : [order, ...prev]
       )
     );
+    socket.on('orders:item_voided', (payload) => {
+      if (!payload) return;
+      const tbl = payload.tableNumber ? `Table ${payload.tableNumber}` : 'Order';
+      pushToast({
+        id: `void-${payload.orderId}-${payload.itemIndex}`,
+        title: `VOID · ${tbl}`,
+        message: `${payload.quantity}x ${payload.itemName} voided (${payload.reason})`,
+        type: 'error',
+        duration: 7000
+      });
+    });
     socket.on('notify', (payload) => {
       setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 50));
       pushToast({ title: payload.title || 'Notification', message: payload.message || 'Notification received', type: 'info' });
