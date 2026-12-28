@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { uploadToCloudinary } from '../../../api/upload.js';
 import {
   MoreHorizontal,
@@ -22,7 +22,7 @@ import '../../../common/css/admin/menu/submenus.css';
 
 const SORT_MODES = ['default', 'az', 'most'];
 
-const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpdate, onDelete }) => {
+const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpdate, onDelete, onQueryChange }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', imageUrl: '', active: true });
   const [editId, setEditId] = useState(null);
@@ -35,26 +35,29 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
   const [sortMode, setSortMode] = useState('default');
   const [viewMode, setViewMode] = useState('list');
   const [openMenuId, setOpenMenuId] = useState(null);
+  useEffect(() => { onQueryChange?.({ search, status: statusFilter, sort: sortMode }); }, [search, statusFilter, sortMode, onQueryChange]);
 
   const activeDishCount = useMemo(() => {
     const map = new Map();
+    submenus.forEach((s) => { if (s.activeDishCount !== undefined) map.set(s._id, s.activeDishCount); });
     (menus || []).forEach((m) => {
       const sid = m.subMenu?._id || m.subMenu;
       if (!sid || !m.isAvailable) return;
       map.set(sid, (map.get(sid) || 0) + 1);
     });
     return map;
-  }, [menus]);
+  }, [menus, submenus]);
 
   const usedInCount = useMemo(() => {
     const map = new Map();
+    submenus.forEach((s) => { if (s.comboCount !== undefined) map.set(s._id, s.comboCount); });
     (combos || []).forEach((c) => {
       const sid = c.subMenu?._id || c.subMenu;
       if (!sid) return;
       map.set(sid, (map.get(sid) || 0) + 1);
     });
     return map;
-  }, [combos]);
+  }, [combos, submenus]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

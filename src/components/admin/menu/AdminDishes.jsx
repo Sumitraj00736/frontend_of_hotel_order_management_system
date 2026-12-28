@@ -3,7 +3,7 @@ import '../../../common/css/admin/menu/dishes.css';
 import AdminDishesList from './AdminDishesList.jsx';
 import AdminDishForm from './AdminDishForm.jsx';
 
-const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh, onCreate, onUpdate, onDelete }) => {
+const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh, onCreate, onUpdate, onDelete, onQueryChange, onRequestOptions }) => {
   const [view, setView] = useState('list');
   const [selectedDish, setSelectedDish] = useState(null);
   const [search, setSearch] = useState('');
@@ -32,16 +32,18 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
       topType: topTypeEntry[0],
       topTypeCount: topTypeEntry[1],
       avgPrice,
-      categoriesCount: categories?.length || 0
+      categoriesCount: new Set(dishes.map((dish) => dish.category?._id || dish.category).filter(Boolean)).size
     };
-  }, [dishes, categories]);
+  }, [dishes]);
 
   const handleAdd = () => {
+    onRequestOptions?.();
     setSelectedDish(null);
     setView('create');
   };
 
   const handleEdit = (dish) => {
+    onRequestOptions?.();
     setSelectedDish(dish);
     setView('edit');
   };
@@ -63,6 +65,8 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
           dishes={filtered}
           search={search}
           onSearch={setSearch}
+          onQueryChange={onQueryChange}
+          onRequestOptions={onRequestOptions}
           categories={categories}
           submenus={submenus}
           onRefresh={onRefresh}

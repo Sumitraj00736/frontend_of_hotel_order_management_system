@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { uploadToCloudinary } from '../../../api/upload.js';
 import '../../../common/css/admin/menu/addons.css'
 import { 
@@ -16,7 +16,7 @@ import {
 import SearchInput from '../../ui/SearchInput.jsx';
 import IconButton from '../../ui/IconButton.jsx';
 
-const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh }) => {
+const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, onQueryChange, types }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', type: '', price: '', imageUrl: '' });
   const [editId, setEditId] = useState(null);
@@ -26,10 +26,11 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh })
   const [typeFilter, setTypeFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+  useEffect(() => { onQueryChange?.({ search, status: statusFilter, type: typeFilter }); }, [search, statusFilter, typeFilter, onQueryChange]);
 
   const uniqueTypes = useMemo(() => {
-    return [...new Set(addOns.map((a) => String(a.type || '').trim()).filter(Boolean))];
-  }, [addOns]);
+    return types || [...new Set(addOns.map((a) => String(a.type || '').trim()).filter(Boolean))];
+  }, [addOns, types]);
 
   // Search & Filter Logic
   const filtered = useMemo(() => {
@@ -49,13 +50,14 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh })
   // Calculate usage frequency from menus
   const usedMap = useMemo(() => {
     const map = new Map();
+    addOns.forEach((item) => { if (item.dishCount !== undefined) map.set(item._id, item.dishCount); });
     (menus || []).forEach((menu) => {
       (menu.addOns || []).forEach((id) => {
         map.set(id, (map.get(id) || 0) + 1);
       });
     });
     return map;
-  }, [menus]);
+  }, [menus, addOns]);
 
   // Statistics Calculation
   const stats = useMemo(() => {
@@ -222,7 +224,7 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh })
                 </td>
                 <td className="price-text">Rs {a.price}</td>
                 <td><span className="type-badge">{a.type || 'Standard'}</span></td>
-                <td><span className="used-count">{usedMap.get(a._id) || 0} Dishes</span></td>
+                <td><span className="used-count">{a.dishCount ?? usedMap.get(a._id) ?? 0} Dishes</span></td>
                 <td>
                   <label className="ios-switch">
                     <input

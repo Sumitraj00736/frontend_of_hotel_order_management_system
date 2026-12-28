@@ -14,6 +14,7 @@ const AdminOrders = ({
   loadError = false,
   onRetry,
   onRefresh,
+  onRequestMenu,
   liveOrderState = { connection: 'connecting', lastEventAt: null },
   kots = [],
   customers = [],
@@ -63,6 +64,7 @@ const AdminOrders = ({
   }, []);
 
   const openDetails = (order, triggerAdd = false) => {
+    onRequestMenu?.();
     if (!paymentMethods[order._id] && order.paymentMethod) {
       onChangePaymentMethod(order._id, order.paymentMethod);
     }

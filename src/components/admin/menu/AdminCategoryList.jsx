@@ -21,10 +21,9 @@ const dishes = (n) => `${n} ${n === 1 ? 'dish' : 'dishes'}`;
 
 const AdminCategoryList = ({
   stats, categories, menus, search, onSearch, view, onViewChange,
-  onAdd, onEdit, onDelete, onRefresh
+  onAdd, onEdit, onDelete, onRefresh, sortMode, onSortChange, dishTotal
 }) => {
   const [openMenuId, setOpenMenuId] = useState(null);
-  const [sortMode, setSortMode] = useState('default');
 
   const rows = useMemo(() => {
     const counts = menus.reduce((acc, m) => {
@@ -32,14 +31,14 @@ const AdminCategoryList = ({
       acc[id] = (acc[id] || 0) + 1;
       return acc;
     }, {});
-    const mapped = categories.map((c) => ({ ...c, count: counts[c._id] || 0 }));
+    const mapped = categories.map((c) => ({ ...c, count: c.dishCount ?? counts[c._id] ?? 0 }));
     if (sortMode === 'az') mapped.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
     if (sortMode === 'most') mapped.sort((a, b) => b.count - a.count);
     return mapped;
   }, [categories, menus, sortMode]);
 
   const cycleSort = () =>
-    setSortMode((p) => SORT_KEYS[(SORT_KEYS.indexOf(p) + 1) % SORT_KEYS.length]);
+    onSortChange((p) => SORT_KEYS[(SORT_KEYS.indexOf(p) + 1) % SORT_KEYS.length]);
 
   const actions = (cat) => (
     <ActionMenu
@@ -165,7 +164,7 @@ const AdminCategoryList = ({
               <div className="p-4">
                 <h3 className={`truncate font-bold ${heading}`} title={cat.name}>{cat.name}</h3>
                 <p className={`mb-3 mt-0.5 text-sm ${muted}`}>{dishes(cat.count)}</p>
-                <Share count={cat.count} total={menus.length} />
+                <Share count={cat.count} total={dishTotal ?? menus.length} />
               </div>
             </article>
           ))}
@@ -193,7 +192,7 @@ const AdminCategoryList = ({
                     </div>
                   </td>
                   <td className="p-4">{dishes(cat.count)}</td>
-                  <td className="hidden w-56 p-4 md:table-cell"><Share count={cat.count} total={menus.length} /></td>
+                  <td className="hidden w-56 p-4 md:table-cell"><Share count={cat.count} total={dishTotal ?? menus.length} /></td>
                   <td className="p-4"><div className="flex justify-end">{actions(cat)}</div></td>
                 </tr>
               ))}

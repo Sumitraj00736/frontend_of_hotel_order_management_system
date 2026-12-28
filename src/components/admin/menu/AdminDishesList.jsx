@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MoreHorizontal,
   SlidersHorizontal,
@@ -36,7 +36,9 @@ const AdminDishesList = ({
   onAdd,
   onEdit,
   onDelete,
-  onToggle
+  onToggle,
+  onQueryChange,
+  onRequestOptions
 }) => {
   const catMap = useMemo(() => new Map(categories.map((c) => [c._id, c.name])), [categories]);
   const subMap = useMemo(() => new Map(submenus.map((s) => [s._id, s.name])), [submenus]);
@@ -46,6 +48,12 @@ const AdminDishesList = ({
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [viewMode, setViewMode] = useState('list');
+  useEffect(() => {
+    onQueryChange?.({
+      search, category: categoryFilter, availability: availabilityFilter,
+      type: { veg: 'Veg', 'non-veg': 'Non-Veg', vegan: 'Vegan', other: 'Other' }[typeFilter] || 'all'
+    });
+  }, [search, categoryFilter, availabilityFilter, typeFilter, onQueryChange]);
 
   const filteredDishes = useMemo(() => {
     return dishes.filter((d) => {
@@ -86,7 +94,7 @@ const AdminDishesList = ({
           <button
             type="button"
             className={`btn-filter ${showFilters ? 'active' : ''}`}
-            onClick={() => setShowFilters((v) => !v)}
+            onClick={() => { if (!showFilters) onRequestOptions?.(); setShowFilters((v) => !v); }}
           >
             <SlidersHorizontal size={15} />
             Filter

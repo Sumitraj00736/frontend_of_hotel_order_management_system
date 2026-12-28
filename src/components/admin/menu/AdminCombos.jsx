@@ -1,13 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Package, RefreshCw, Search } from 'lucide-react';
 
 const FILTERS = ['All', 'Active', 'Hidden'];
 const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2';
 const surface = 'rounded-2xl border border-slate-200 bg-white';
 
-const AdminCombos = ({ combos = [], onRefresh }) => {
+const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All');
+  useEffect(() => {
+    onQueryChange?.({ search, status: status === 'Hidden' ? 'inactive' : status.toLowerCase() });
+  }, [search, status, onQueryChange]);
 
   const counts = useMemo(() => {
     const activeCount = combos.filter((c) => c.active).length;

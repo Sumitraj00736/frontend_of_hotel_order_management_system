@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import api from '../../../../api/client.js';
-import { Plus, Search, Wallet, ListOrdered, Calendar, X, RefreshCw } from 'lucide-react';
+import { Plus, Search, Wallet, ListOrdered, Calendar, X, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const PAGE_SIZE = 10;
 
 const INCOME_CATEGORIES = ['Service Charge', 'Tips', 'Catering', 'Other'];
 const inputCls =
@@ -12,7 +14,8 @@ export default function IncomePage() {
   const [showAdd, setShowAdd] = useState(false);
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('all');
-  const [form, setForm] = useState({ date: '', category: '', description: '', amount: '', paymentMode: 'cash' });
+  const [page, setPage] = useState(1);
+  const [form, setForm] = useState({ txnDate: '', accountHead: '', remarks: '', amount: '', paymentMethod: 'cash' });
 
   const load = async () => {
     setLoading(true);
@@ -34,9 +37,16 @@ export default function IncomePage() {
   const handleAdd = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/api/incomes', form);
+      await api.post('/api/incomes', {
+        txnDate: form.txnDate ? new Date(form.txnDate).toISOString() : new Date().toISOString(),
+        accountHead: form.accountHead,
+        remarks: form.remarks,
+        amount: Number(form.amount),
+        paymentMethod: form.paymentMethod
+      });
       setShowAdd(false);
-      setForm({ date: '', category: '', description: '', amount: '', paymentMode: 'cash' });
+      setForm({ txnDate: '', accountHead: '', remarks: '', amount: '', paymentMethod: 'cash' });
+      setPage(1);
       load();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to add income');
@@ -44,26 +54,41 @@ export default function IncomePage() {
   };
 
   const total = useMemo(() => rows.reduce((s, r) => s + Number(r.amount || 0), 0), [rows]);
-  const thisMonth = useMemo(
-    () =>
-      rows
-        .filter((r) => new Date(r.date || r.createdAt).getMonth() === new Date().getMonth())
-        .reduce((s, r) => s + Number(r.amount || 0), 0),
-    [rows]
-  );
+  const thisMonth = useMemo(() => {
+    const now = new Date();
+    return rows
+      .filter((r) => {
+        const d = new Date(r.txnDate || r.date || r.createdAt);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      })
+      .reduce((s, r) => s + Number(r.amount || 0), 0);
+  }, [rows]);
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
-      if (catFilter !== 'all' && (r.category || '') !== catFilter) return false;
+      const cat = r.accountHead || r.category || '';
+      if (catFilter !== 'all' && cat !== catFilter) return false;
       if (!search.trim()) return true;
       const q = search.trim().toLowerCase();
       return (
-        String(r.category || '').toLowerCase().includes(q) ||
-        String(r.description || r.note || '').toLowerCase().includes(q) ||
+        String(cat).toLowerCase().includes(q) ||
+        String(r.remarks || r.description || r.note || '').toLowerCase().includes(q) ||
         String(r.entryBy || r.createdBy?.name || '').toLowerCase().includes(q)
       );
     });
   }, [rows, search, catFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, catFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const paginated = useMemo(
+    () => filtered.slice(startIdx, startIdx + PAGE_SIZE),
+    [filtered, startIdx]
+  );
 
   return (
     <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 py-2 flex flex-col gap-4 pb-10">
@@ -159,23 +184,29 @@ export default function IncomePage() {
           <>
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-slate-100">
-              {filtered.map((r, i) => (
-                <div key={r._id || i} className="p-4 flex flex-col gap-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
-                      {r.category || 'Income'}
-                    </span>
-                    <span className="text-sm font-extrabold text-emerald-600">
-                      Rs {Number(r.amount || 0).toLocaleString()}
-                    </span>
+              {paginated.map((r, i) => {
+                const displayDate = r.txnDate || r.date || r.createdAt;
+                const displayCat = r.accountHead || r.category || '';
+                const displayDesc = r.remarks || r.description || r.note || '—';
+                const displayMode = r.paymentMethod || r.paymentMode || 'cash';
+                return (
+                  <div key={r._id || i} className="p-4 flex flex-col gap-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                        {displayCat || 'Income'}
+                      </span>
+                      <span className="text-sm font-extrabold text-emerald-600">
+                        Rs {Number(r.amount || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold text-slate-800">{displayDesc}</div>
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span className="uppercase">{displayMode}</span>
+                      <span>{displayDate ? new Date(displayDate).toLocaleDateString() : '—'}</span>
+                    </div>
                   </div>
-                  <div className="text-xs font-semibold text-slate-800">{r.description || r.note || '—'}</div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="uppercase">{r.paymentMode || r.paymentMethod || 'Cash'}</span>
-                    <span>{r.date ? new Date(r.date).toLocaleDateString() : '—'}</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Desktop Table */}
@@ -193,30 +224,67 @@ export default function IncomePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtered.map((r, i) => (
-                    <tr key={r._id || i} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-4 py-3 text-slate-400 text-xs font-semibold">{i + 1}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
-                        {r.date ? new Date(r.date).toLocaleDateString() : '—'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-                          {r.category || '—'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-xs font-medium text-slate-700">{r.description || r.note || '—'}</td>
-                      <td className="px-4 py-3 text-xs font-semibold uppercase text-slate-600">
-                        {r.paymentMode || r.paymentMethod || 'Cash'}
-                      </td>
-                      <td className="px-4 py-3 text-right font-extrabold text-emerald-600">
-                        Rs {Number(r.amount || 0).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{r.entryBy || r.createdBy?.name || '—'}</td>
-                    </tr>
-                  ))}
+                  {paginated.map((r, i) => {
+                    const displayDate = r.txnDate || r.date || r.createdAt;
+                    const displayCat = r.accountHead || r.category || '';
+                    const displayDesc = r.remarks || r.description || r.note || '—';
+                    const displayMode = r.paymentMethod || r.paymentMode || 'cash';
+                    const displayEntryBy = r.createdBy?.name || r.entryBy || '—';
+                    return (
+                      <tr key={r._id || i} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="px-4 py-3 text-slate-400 text-xs font-semibold tabular-nums">{startIdx + i + 1}</td>
+                        <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                          {displayDate ? new Date(displayDate).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                            {displayCat || '—'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-xs font-medium text-slate-700">{displayDesc}</td>
+                        <td className="px-4 py-3 text-xs font-semibold uppercase text-slate-600">
+                          {displayMode}
+                        </td>
+                        <td className="px-4 py-3 text-right font-extrabold text-emerald-600 tabular-nums">
+                          Rs {Number(r.amount || 0).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-500">{displayEntryBy}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination Footer */}
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/40 px-4 py-3 text-xs text-slate-600">
+              <span className="font-semibold">
+                Showing <strong className="text-slate-900">{startIdx + 1}</strong>–
+                <strong className="text-slate-900">{Math.min(startIdx + PAGE_SIZE, filtered.length)}</strong> of{' '}
+                <strong className="text-slate-900">{filtered.length}</strong> entries
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span className="px-2 font-bold text-slate-700">
+                  {safePage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            </footer>
           </>
         )}
       </div>
@@ -254,16 +322,16 @@ export default function IncomePage() {
                   type="date"
                   required
                   className={inputCls}
-                  value={form.date}
-                  onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+                  value={form.txnDate}
+                  onChange={(e) => setForm((f) => ({ ...f, txnDate: e.target.value }))}
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Category</label>
                 <select
                   className={inputCls}
-                  value={form.category}
-                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                  value={form.accountHead}
+                  onChange={(e) => setForm((f) => ({ ...f, accountHead: e.target.value }))}
                 >
                   <option value="">Select category</option>
                   {INCOME_CATEGORIES.map((c) => (
@@ -276,8 +344,8 @@ export default function IncomePage() {
                 <input
                   className={inputCls}
                   placeholder="Description"
-                  value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  value={form.remarks}
+                  onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -297,8 +365,8 @@ export default function IncomePage() {
                   <label className="block text-xs font-bold text-slate-700 mb-1">Payment Mode</label>
                   <select
                     className={inputCls}
-                    value={form.paymentMode}
-                    onChange={(e) => setForm((f) => ({ ...f, paymentMode: e.target.value }))}
+                    value={form.paymentMethod}
+                    onChange={(e) => setForm((f) => ({ ...f, paymentMethod: e.target.value }))}
                   >
                     <option value="cash">Cash</option>
                     <option value="card">Card</option>

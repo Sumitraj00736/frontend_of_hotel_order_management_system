@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { useMenuCatalog } from '../hooks/useMenuCatalog.js';
+import MenuPagination from '../components/admin/menu/MenuPagination.jsx';
 import { CheckCircle } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client.js';
@@ -114,6 +116,17 @@ const AdminDashboard = () => {
   };
   
   const [activeSection, setActiveSection] = useState(getInitialSection);
+  const catalogKind = ['menu', 'menus'].includes(activeSection) ? 'dishes' : activeSection.startsWith('menu:') ? activeSection.split(':')[1] : null;
+  const catalog = useMenuCatalog(catalogKind);
+  const catalogReferenceCache = useRef(new Map());
+  const [referenceRevision, setReferenceRevision] = useState(0);
+  const [orderReferencesRequested, setOrderReferencesRequested] = useState(false);
+  const [dishOptionsRequested, setDishOptionsRequested] = useState(false);
+  const invalidateCatalog = () => {
+    catalogReferenceCache.current.clear();
+    setReferenceRevision((value) => value + 1);
+    catalog.refresh();
+  };
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
   const { logout } = useAuth();
@@ -300,6 +313,40 @@ const AdminDashboard = () => {
     }, payload.duration || 3500);
   }, [playBell]);
 
+  useEffect(() => {
+    const needsOrderMenu = showAdminOrderModal || showAdminDeliveryOrderModal || showAdminConfirmModal || orderReferencesRequested;
+    const needsFullMenu = needsOrderMenu || activeSection.startsWith('inventory');
+    const needsDishOptions = needsFullMenu || dishOptionsRequested || activeSection === 'menus';
+    if (!needsDishOptions) return;
+    let cancelled = false;
+    const loadReference = (path, setter) => {
+      let request = catalogReferenceCache.current.get(path);
+      if (!request) {
+        request = api.get(path).then(({ data }) => data).catch((error) => {
+          catalogReferenceCache.current.delete(path);
+          throw error;
+        });
+        catalogReferenceCache.current.set(path, request);
+      }
+      request.then((data) => {
+        if (!cancelled && Array.isArray(data)) setter(data);
+      }).catch((error) => console.error('Could not load menu options', error));
+    };
+    loadReference('/api/categories', setCategories);
+    loadReference('/api/submenus', setSubmenus);
+    loadReference('/api/addons', setAddons);
+    if (needsFullMenu) {
+      loadReference('/api/menus', setMenus);
+      loadReference('/api/combos', setCombos);
+    }
+    return () => { cancelled = true; };
+  }, [activeSection, dishOptionsRequested, showAdminOrderModal, showAdminDeliveryOrderModal, showAdminConfirmModal, orderReferencesRequested, referenceRevision]);
+
+  useEffect(() => {
+    if (activeSection !== 'orders') setOrderReferencesRequested(false);
+    if (catalogKind !== 'dishes') setDishOptionsRequested(false);
+  }, [activeSection, catalogKind]);
+
   const loadAll = async (options = dashboardOptions) => {
     const params = {
       ordersLimit: 100,
@@ -307,7 +354,8 @@ const AdminDashboard = () => {
       includeStock: options.includeStock,
       includeHistory: options.includeHistory,
       includeNotifications: options.includeNotifications,
-      includeFinanceLists: false
+      includeFinanceLists: false,
+      includeMenuData: false
     };
     const key = JSON.stringify([getBranchId(), params]);
     let request = dashboardRequestsRef.current.get(key);
@@ -323,7 +371,7 @@ const AdminDashboard = () => {
     const normalizedUsers = (data.users || []).map((u) => ({ ...u, _id: u._id || u.id }));
     setUsers(normalizedUsers);
     setTables(data.tables || []);
-    setMenus(data.menus || []);
+    if (Array.isArray(data.menus)) setMenus(data.menus);
     // Only update orders if not in orders-specific sections to avoid overwriting paginated/filtered data
     if (activeSectionRef.current !== 'orders' && activeSectionRef.current !== 'orders:delivery') {
       setOrders(data.orders || []);
@@ -333,10 +381,10 @@ const AdminDashboard = () => {
     setOverview(data.overview || { activeByWaiter: [] });
     setAnalytics(data.analytics || null);
     setStockReport(data.stockReport || null);
-    setCategories(data.categories || []);
-    setSubmenus(data.submenus || []);
-    setAddons(data.addons || []);
-    setCombos(data.combos || []);
+    if (Array.isArray(data.categories)) setCategories(data.categories);
+    if (Array.isArray(data.submenus)) setSubmenus(data.submenus);
+    if (Array.isArray(data.addons)) setAddons(data.addons);
+    if (Array.isArray(data.combos)) setCombos(data.combos);
     if (Array.isArray(data.purchases)) setPurchases(data.purchases);
     if (Array.isArray(data.expenses)) setExpenses(data.expenses);
     if (Array.isArray(data.notifications)) {
@@ -1192,7 +1240,7 @@ const AdminDashboard = () => {
         return alert('Fill out menu name, category, and price');
       }
       const res = await api.post('/api/menus', { name: menuForm.name, category: menuForm.category, price, imageUrl: menuForm.imageUrl });
-      setMenus((prev) => [res.data, ...prev]);
+      invalidateCatalog();
       setMenuForm({ name: '', category: '', price: '', imageUrl: '' });
     } catch (error) {
       if (error.response?.data?.code === 'PLAN_LIMIT_REACHED') return;
@@ -1205,7 +1253,7 @@ const AdminDashboard = () => {
   const createDish = async (payload) => {
     try {
       await api.post('/api/menus', payload);
-      loadAll();
+      invalidateCatalog();
     } catch (error) {
       if (error.response?.data?.code === 'PLAN_LIMIT_REACHED') return;
       alert(error.response?.data?.message || 'Failed to add dish');
@@ -1215,7 +1263,7 @@ const AdminDashboard = () => {
   const updateDish = async (id, payload) => {
     try {
       await api.put(`/api/menus/${id}`, payload);
-      loadAll();
+      invalidateCatalog();
     } catch (error) {
       alert(error.response?.data?.message || 'Failed to update dish');
     }
@@ -1224,7 +1272,7 @@ const AdminDashboard = () => {
   const deleteDish = async (id) => {
     try {
       await api.delete(`/api/menus/${id}`);
-      loadAll();
+      invalidateCatalog();
     } catch (error) {
       alert(error.response?.data?.message || 'Failed to delete dish');
     }
@@ -1240,7 +1288,7 @@ const AdminDashboard = () => {
     if (Number.isNaN(price)) return;
     const imageUrl = prompt('Image URL (leave blank to keep current)', menu.imageUrl || '') || menu.imageUrl;
     await api.put(`/api/menus/${menu._id}`, { name, category, price, imageUrl });
-    loadAll();
+    invalidateCatalog();
   };
 
   const payOrder = async (payload) => {
@@ -1737,6 +1785,7 @@ const AdminDashboard = () => {
                 loadError={ordersLoadError}
                 onRetry={() => void loadOrdersPage()}
                 onRefresh={() => void loadOrdersPage()}
+                onRequestMenu={() => setOrderReferencesRequested(true)}
                 liveOrderState={liveOrderState}
                 kots={activeKots}
               customers={customers}
@@ -1875,13 +1924,18 @@ const AdminDashboard = () => {
             <AdminQrCodes qrData={qrData} loading={qrLoading || (!qrData && !qrError)} error={qrError} onRetry={loadQrCodes} search={qrSearch} setSearch={setQrSearch} />
           )}
           {activeSection === 'menus' && canAccessAdminSection('menus') && (
+            <>
             <AdminMenus
-              menus={menus}
+              menus={catalog.items}
+              categories={categories}
+              onQueryChange={catalog.setQuery}
               menuForm={menuForm}
               setMenuForm={setMenuForm}
               onCreateMenu={createMenu}
               onEditMenu={editMenu}
             />
+            <MenuPagination catalog={catalog} />
+            </>
           )}
           {activeSection === 'website' && canAccessAdminSection('website') && <AdminWebsite />}
           {activeSection === 'profile' && canAccessAdminSection('profile') && (
@@ -1943,82 +1997,73 @@ const AdminDashboard = () => {
               onCreateExpense={async (payload) => { await api.post('/api/expenses', payload); loadFinance(financeFilters); }}
             />
           )}
-          {activeSection.startsWith('menu') && canAccessAdminSection(activeSection) && (() => {
+          {activeSection.startsWith('menu') && activeSection !== 'menus' && canAccessAdminSection(activeSection) && <>
+          <p className="mb-2 text-xs text-slate-500">Summary cards describe the current page. Pagination shows the full matching count.</p>
+          {(() => {
             const view = activeSection.split(':')[1] || 'dishes';
             if (view === 'categories') {
               return (
                 <AdminCategories
-                  categories={categories}
-                  menus={menus}
-                  reload={loadAll}
-                  onCreate={async (payload) => { await api.post('/api/categories', payload); loadAll(); }}
-                  onUpdate={async (id, payload) => { await api.put(`/api/categories/${id}`, payload); loadAll(); }}
-                  onDelete={async (id) => { await api.delete(`/api/categories/${id}`); loadAll(); }}
+                  categories={catalog.items}
+                  menus={[]}
+                  dishTotal={catalog.dishTotal}
+                  reload={catalog.refresh}
+                  onQueryChange={catalog.setQuery}
+                  onCreate={async (payload) => { await api.post('/api/categories', payload); invalidateCatalog(); }}
+                  onUpdate={async (id, payload) => { await api.put(`/api/categories/${id}`, payload); invalidateCatalog(); }}
+                  onDelete={async (id) => { await api.delete(`/api/categories/${id}`); invalidateCatalog(); }}
                 />
               );
             }
             if (view === 'addons') {
               return (
                 <AdminAddOns
-                  addOns={addons}
-                  menus={menus}
-                  onRefresh={loadAll}
-                  onCreate={async (payload) => { await api.post('/api/addons', payload); loadAll(); }}
-                  onUpdate={async (id, payload) => { await api.put(`/api/addons/${id}`, payload); loadAll(); }}
-                  onDelete={async (id) => { await api.delete(`/api/addons/${id}`); loadAll(); }}
+                  addOns={catalog.items}
+                  menus={[]}
+                  types={catalog.types}
+                  onQueryChange={catalog.setQuery}
+                  onRefresh={catalog.refresh}
+                  onCreate={async (payload) => { await api.post('/api/addons', payload); invalidateCatalog(); }}
+                  onUpdate={async (id, payload) => { await api.put(`/api/addons/${id}`, payload); invalidateCatalog(); }}
+                  onDelete={async (id) => { await api.delete(`/api/addons/${id}`); invalidateCatalog(); }}
                 />
               );
             }
             if (view === 'submenus') {
               return (
                 <AdminSubMenus
-                  submenus={submenus}
-                  menus={menus}
-                  combos={combos}
-                  onCreate={async (payload) => { await api.post('/api/submenus', payload); loadAll(); }}
-                  onUpdate={async (id, payload) => { await api.put(`/api/submenus/${id}`, payload); loadAll(); }}
-                  onDelete={async (id) => { await api.delete(`/api/submenus/${id}`); loadAll(); }}
+                  submenus={catalog.items}
+                  menus={[]}
+                  combos={[]}
+                  onQueryChange={catalog.setQuery}
+                  onCreate={async (payload) => { await api.post('/api/submenus', payload); invalidateCatalog(); }}
+                  onUpdate={async (id, payload) => { await api.put(`/api/submenus/${id}`, payload); invalidateCatalog(); }}
+                  onDelete={async (id) => { await api.delete(`/api/submenus/${id}`); invalidateCatalog(); }}
                 />
               );
             }
             if (view === 'combos') {
               return (
-                <AdminCombos combos={combos} onRefresh={loadAll} />
+                <AdminCombos combos={catalog.items} onRefresh={catalog.refresh} onQueryChange={catalog.setQuery} />
               );
             }
               return (
                 <AdminDishes
-                  dishes={menus}
+                  dishes={catalog.items}
+                  onQueryChange={catalog.setQuery}
+                  onRequestOptions={() => setDishOptionsRequested(true)}
                   categories={categories}
                   submenus={submenus}
                   addOns={addons}
                   onToggle={async (dish) => {
                     const nextAvailable = !dish.isAvailable;
-                    // Optimistic instant UI update (no full dashboard reload)
-                    setMenus((prev) =>
-                      prev.map((m) =>
-                        m._id === dish._id ? { ...m, isAvailable: nextAvailable } : m
-                      )
-                    );
                     try {
                       const res = await api.put(`/api/menus/${dish._id}`, {
                         isAvailable: nextAvailable,
                       });
                       const updated = res.data;
-                      if (updated?._id) {
-                        setMenus((prev) =>
-                          prev.map((m) =>
-                            m._id === updated._id ? { ...m, ...updated } : m
-                          )
-                        );
-                      }
+                      if (updated?._id) invalidateCatalog();
                     } catch (err) {
-                      // Revert on failure
-                      setMenus((prev) =>
-                        prev.map((m) =>
-                          m._id === dish._id ? { ...m, isAvailable: dish.isAvailable } : m
-                        )
-                      );
                       pushToast({
                         id: `dish-toggle-err-${Date.now()}`,
                         title: 'Update Failed',
@@ -2027,13 +2072,15 @@ const AdminDashboard = () => {
                       });
                     }
                   }}
-                  onRefresh={loadAll}
+                  onRefresh={catalog.refresh}
                   onCreate={createDish}
                   onUpdate={updateDish}
                   onDelete={deleteDish}
               />
             );
           })()}
+          <MenuPagination catalog={catalog} />
+          </>}
           {activeSection === 'history' && canAccessAdminSection('history') && <AdminHistory history={history} />}
           </div>{/* end section-wrapper */}
         </div>

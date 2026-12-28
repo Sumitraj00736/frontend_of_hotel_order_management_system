@@ -1,13 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import '../../../common/css/admin/menu/categories.css';
 import AdminCategoryList from './AdminCategoryList.jsx';
 import AdminCategoryModal from './AdminCategoryModal.jsx';
 
-const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDelete }) => {
+const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDelete, onQueryChange, dishTotal }) => {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editCategory, setEditCategory] = useState(null);
   const [view, setView] = useState('list');
+  const [sortMode, setSortMode] = useState('default');
+  useEffect(() => { onQueryChange?.({ search, sort: sortMode }); }, [search, sortMode, onQueryChange]);
 
   const filtered = useMemo(
     () => categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),
@@ -19,7 +21,7 @@ const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDele
     const categoryDishCount = categories.map((c) => ({
       id: c._id,
       name: c.name,
-      count: menus.filter((m) => m.category === c._id).length
+      count: c.dishCount ?? menus.filter((m) => (m.category?._id || m.category) === c._id).length
     }));
     const topByCount = categoryDishCount.sort((a, b) => b.count - a.count)[0] || { name: '-', count: 0 };
     const avg = total ? Math.round(categoryDishCount.reduce((acc, cur) => acc + cur.count, 0) / total) : 0;
@@ -57,10 +59,13 @@ const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDele
         stats={stats}
         categories={filtered}
         menus={menus}
+        dishTotal={dishTotal}
         search={search}
         onSearch={setSearch}
         view={view}
         onViewChange={setView}
+        sortMode={sortMode}
+        onSortChange={setSortMode}
         onAdd={openAdd}
         onEdit={openEdit}
         onDelete={onDelete}

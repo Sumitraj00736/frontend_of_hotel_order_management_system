@@ -1,11 +1,24 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { ShoppingCart, Package, Users, Plus, Search } from 'lucide-react';
+import { ShoppingCart, Package, Users, Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatMoney } from '../shared/formatMoney.js';
 import { fetchPurchases } from './purchaseApi.js';
+
+const PAGE_SIZE = 10;
+
+const formatBillId = (r) => {
+  if (r?.billId && String(r.billId).trim()) return String(r.billId).trim();
+  const d = r?.paidAt || r?.billDate || r?.createdAt;
+  const dateStr = d && !Number.isNaN(new Date(d).getTime())
+    ? new Date(d).toISOString().slice(0, 10).replace(/-/g, '')
+    : 'BILL';
+  const suffix = r?._id ? String(r._id).slice(-4).toUpperCase() : '0000';
+  return `PUR-${dateStr}-${suffix}`;
+};
 
 export default function PurchaseBillsTab({ dateFrom, dateTo, refreshKey, setLoading, onAddBill }) {
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   const load = async () => {
     setLoading(true);
@@ -32,11 +45,24 @@ export default function PurchaseBillsTab({ dateFrom, dateTo, refreshKey, setLoad
     const q = search.trim().toLowerCase();
     return rows.filter(
       (r) =>
+        formatBillId(r).toLowerCase().includes(q) ||
         String(r.referenceNo || r.billReferenceNumber || r._id || '').toLowerCase().includes(q) ||
         String(r.supplierName || '').toLowerCase().includes(q) ||
         String(r.paymentMethod || '').toLowerCase().includes(q)
     );
   }, [rows, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, dateFrom, dateTo]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const paginated = useMemo(
+    () => filtered.slice(startIdx, startIdx + PAGE_SIZE),
+    [filtered, startIdx]
+  );
 
   const kpis = useMemo(() => {
     const totalPurchases = rows.reduce((s, r) => s + Number((r.grandTotal ?? r.amount) || 0), 0);
@@ -112,11 +138,11 @@ export default function PurchaseBillsTab({ dateFrom, dateTo, refreshKey, setLoad
           <>
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-slate-100">
-              {filtered.map((r, i) => (
+              {paginated.map((r, i) => (
                 <div key={r._id || i} className="p-4 flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-mono font-bold text-orange-600">{r.referenceNo || r._id}</div>
+                      <div className="text-xs font-mono font-bold text-orange-600">{formatBillId(r)}</div>
                       <div className="text-sm font-bold text-slate-900 truncate">{r.supplierName || '—'}</div>
                     </div>
                     <span
@@ -156,10 +182,10 @@ export default function PurchaseBillsTab({ dateFrom, dateTo, refreshKey, setLoad
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtered.map((r, i) => (
+                  {paginated.map((r, i) => (
                     <tr key={r._id || i} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-4 py-3 text-slate-400 text-xs font-semibold">{i + 1}</td>
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-orange-600">{r.referenceNo || r._id}</td>
+                      <td className="px-4 py-3 text-slate-400 text-xs font-semibold tabular-nums">{startIdx + i + 1}</td>
+                      <td className="px-4 py-3 font-mono text-xs font-bold text-orange-600">{formatBillId(r)}</td>
                       <td className="px-4 py-3 font-semibold text-slate-800">{r.supplierName || '—'}</td>
                       <td className="px-4 py-3 text-xs text-slate-600">{r.billReferenceNumber || r.referenceNo || '—'}</td>
                       <td className="px-4 py-3 text-right font-extrabold text-slate-900">{formatMoney(r.grandTotal ?? r.amount)}</td>
@@ -187,6 +213,36 @@ export default function PurchaseBillsTab({ dateFrom, dateTo, refreshKey, setLoad
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination Footer */}
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/40 px-4 py-3 text-xs text-slate-600">
+              <span className="font-semibold">
+                Showing <strong className="text-slate-900">{startIdx + 1}</strong>–
+                <strong className="text-slate-900">{Math.min(startIdx + PAGE_SIZE, filtered.length)}</strong> of{' '}
+                <strong className="text-slate-900">{filtered.length}</strong> bills
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span className="px-2 font-bold text-slate-700">
+                  {safePage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            </footer>
           </>
         )}
       </div>

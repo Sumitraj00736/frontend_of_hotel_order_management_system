@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   UtensilsCrossed,
   Plus,
@@ -13,13 +13,14 @@ import {
 } from 'lucide-react';
 import { uploadToCloudinary } from '../../../api/upload.js';
 
-const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCreateMenu, onEditMenu }) => {
+const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCreateMenu, onEditMenu, onQueryChange }) => {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showForm, setShowForm] = useState(true);
   const [formError, setFormError] = useState('');
+  useEffect(() => { onQueryChange?.({ search, category: categoryFilter }); }, [search, categoryFilter, onQueryChange]);
 
   const handleImage = async (file) => {
     try {
@@ -41,8 +42,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
         if (String(cid) !== String(categoryFilter)) return false;
       }
       if (!q) return true;
-      const catName = String(m.category?.name || m.category || '').toLowerCase();
-      return String(m.name || '').toLowerCase().includes(q) || catName.includes(q);
+      return String(m.name || '').toLowerCase().includes(q);
     });
   }, [menus, search, categoryFilter]);
 
