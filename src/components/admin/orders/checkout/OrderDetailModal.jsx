@@ -113,7 +113,7 @@ const OrderDetailModal = ({
     setLocalOrder(order);
     setPaymentStatus(order.paymentStatus || 'paid');
     const nextMethod = order.paymentMethod || paymentMethods?.[order._id] || '';
-    setPayments(nextMethod ? [{ type: nextMethod, amount: 0 }] : []);
+    setPayments(nextMethod ? [{ type: nextMethod, amount: Number(order.finalAmount ?? order.totalAmount ?? 0) }] : []);
     setAssignedStaffId(order.assignedStaff?._id || '');
     setCustomerName(order.customerName || '');
     setCustomerId(order.customerId || '');
@@ -268,11 +268,12 @@ const OrderDetailModal = ({
     if (!selectedPaymentMethod) return;
     try {
       setIsSyncing(true);
+      const effectivePayments = [{ type: selectedPaymentMethod, amount: total }];
       const result = await onPay({
         orderId: order._id,
         paymentMethod: selectedPaymentMethod,
-        payments,
-        paymentStatus,
+        payments: effectivePayments,
+        paymentStatus: paymentStatus === 'unpaid_credit' ? 'unpaid_credit' : 'paid',
         customerName,
         customerId,
         discountType,
