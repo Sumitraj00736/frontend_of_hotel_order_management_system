@@ -63,6 +63,8 @@ const OrderDetailModal = ({
   const [voidReason, setVoidReason] = useState('');
   const [voiding, setVoiding] = useState(false);
   const [voidError, setVoidError] = useState('');
+  const [alreadyPaid, setAlreadyPaid] = useState(0);
+  const [isPartialMode, setIsPartialMode] = useState(false);
   const [lastSaved, setLastSaved] = useState(new Date(order.updatedAt || order.createdAt));
 
   const updateTimersRef = React.useRef({});
@@ -118,6 +120,22 @@ const OrderDetailModal = ({
     setCustomerName(order.customerName || '');
     setCustomerId(order.customerId || '');
   }, [order, paymentMethods, isSyncing, isSavingStaged]);
+
+  React.useEffect(() => {
+    let active = true;
+    if (!order?._id) return undefined;
+    api
+      .get(`/api/bills/${order._id}`)
+      .then((res) => {
+        if (active && res.data) {
+          setAlreadyPaid(Number(res.data.amountPaid || 0));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [order?._id, order?.updatedAt]);
 
   React.useEffect(() => {
     return () => {
@@ -262,18 +280,41 @@ const OrderDetailModal = ({
     syncWithBackend({ force: true });
   };
 
-  const selectedPaymentMethod = payments[0]?.type || '';
+  const validPayments = (payments || []).filter(
+    (p) => (p.type || p.method) && Number(p.amount || 0) > 0
+  );
+  const selectedPaymentMethod = validPayments[0]?.type || payments[0]?.type || '';
+  const dueNow = Math.max(0, Number((total - alreadyPaid).toFixed(2)));
+  const allocatedSum = validPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const isSplitValid =
+    validPayments.length > 0 &&
+    (dueNow === 0 || allocatedSum + 0.01 >= dueNow || isPartialMode);
 
   const handleConfirmPay = async () => {
-    if (!selectedPaymentMethod) return;
+    if (!selectedPaymentMethod || !isSplitValid) return;
     try {
       setIsSyncing(true);
-      const effectivePayments = [{ type: selectedPaymentMethod, amount: total }];
+      const effectivePayments =
+        validPayments.length > 1
+          ? validPayments.map((p) => ({ method: p.type || p.method, amount: Number(p.amount) }))
+          : [
+              {
+                method: selectedPaymentMethod,
+                amount: isPartialMode ? Number(validPayments[0]?.amount || dueNow) : dueNow
+              }
+            ];
+      const nextStatus =
+        isPartialMode && allocatedSum + 0.01 < dueNow
+          ? 'partial'
+          : paymentStatus === 'unpaid_credit'
+            ? 'unpaid_credit'
+            : 'paid';
+
       const result = await onPay({
         orderId: order._id,
-        paymentMethod: selectedPaymentMethod,
+        paymentMethod: effectivePayments.length > 1 ? 'other' : selectedPaymentMethod,
         payments: effectivePayments,
-        paymentStatus: paymentStatus === 'unpaid_credit' ? 'unpaid_credit' : 'paid',
+        paymentStatus: nextStatus,
         customerName,
         customerId,
         discountType,
@@ -610,6 +651,10 @@ const OrderDetailModal = ({
                 payments={payments}
                 onUpdatePayments={setPayments}
                 totalToPay={total}
+                alreadyPaid={alreadyPaid}
+                isPartialMode={isPartialMode}
+                onTogglePartialMode={setIsPartialMode}
+                isPaid={isPaid}
               />
             </div>
 
@@ -657,16 +702,26 @@ const OrderDetailModal = ({
                   </button>
                   <button
                     onClick={handleConfirmPay}
-                    disabled={isSyncing || !selectedPaymentMethod}
-                    title={!selectedPaymentMethod ? 'Please select a payment method first' : undefined}
+                    disabled={isSyncing || !selectedPaymentMethod || !isSplitValid}
+                    title={
+                      !selectedPaymentMethod
+                        ? 'Please select a payment method first'
+                        : !isSplitValid
+                          ? 'Allocate full amount or enable partial payment'
+                          : undefined
+                    }
                     className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-bold text-white bg-primary rounded-xl hover:bg-primary-hover transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <CreditCard size={15} />
                     {isSyncing
                       ? 'Processing...'
                       : !selectedPaymentMethod
-                      ? 'Select Payment Method'
-                      : 'Confirm Checkout'}
+                        ? 'Select Payment Method'
+                        : !isSplitValid
+                          ? 'Complete Split Amount'
+                          : isPartialMode && allocatedSum + 0.01 < dueNow
+                            ? `Collect Partial (Rs ${allocatedSum.toFixed(0)})`
+                            : 'Confirm Checkout'}
                   </button>
                 </div>
               ) : (
