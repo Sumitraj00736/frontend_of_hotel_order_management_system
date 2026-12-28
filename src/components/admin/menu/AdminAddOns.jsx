@@ -16,7 +16,7 @@ import {
 import SearchInput from '../../ui/SearchInput.jsx';
 import IconButton from '../../ui/IconButton.jsx';
 
-const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, onQueryChange, types }) => {
+const AdminAddOns = ({ addOns, pagination, menus, onCreate, onUpdate, onDelete, onRefresh, onQueryChange, types }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', type: '', price: '', imageUrl: '' });
   const [editId, setEditId] = useState(null);
@@ -59,9 +59,13 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
     return map;
   }, [menus, addOns]);
 
+  const pageOffset = ((pagination?.page || 1) - 1) * (pagination?.limit || 10);
+  const realTotal = pagination?.total ?? addOns.length;
+
   // Statistics Calculation
   const stats = useMemo(() => {
-    const total = addOns.length;
+    const total = realTotal;
+    const pageCount = addOns.length;
     const active = addOns.filter((a) => a.active).length;
     const topEntry = [...usedMap.entries()].sort((a, b) => b[1] - a[1])[0];
     const top = topEntry ? addOns.find((a) => a._id === topEntry[0])?.name || '-' : '-';
@@ -71,8 +75,8 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
       return acc;
     }, {});
     const topType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Misc';
-    return { total, active, top, topType };
-  }, [addOns, usedMap]);
+    return { total, pageCount, active, top, topType };
+  }, [addOns, usedMap, realTotal]);
 
   // Handlers
   const startAdd = () => { 
@@ -179,8 +183,8 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
         <StatCard 
           label="Total Add-Ons" 
           mainVal={stats.total} 
-          subText={`${stats.active} Items Active`} 
-          progress={stats.total ? Math.round((stats.active / stats.total) * 100) : 0} 
+          subText={`${stats.active} of ${stats.pageCount} active on page`} 
+          progress={stats.pageCount ? Math.round((stats.active / stats.pageCount) * 100) : 0} 
         />
         <StatCard 
           label="Most Popular" 
@@ -197,8 +201,8 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
       </div>
 
       {/* Table Section */}
-      <div className="addons-table-container">
-        <table className="addons-table">
+      <div className="addons-table-container overflow-x-auto">
+        <table className="addons-table min-w-[680px]">
           <thead>
             <tr>
               <th style={{ width: '60px' }}>SN</th>
@@ -213,7 +217,7 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
           <tbody>
             {filtered.map((a, idx) => (
               <tr key={a._id}>
-                <td className="text-muted">{String(idx + 1).padStart(2, '0')}</td>
+                <td className="text-muted tabular-nums">{String(pageOffset + idx + 1).padStart(2, '0')}</td>
                 <td>
                   <div className="addon-info-cell">
                     <div className="addon-avatar">
@@ -274,9 +278,6 @@ const AdminAddOns = ({ addOns, menus, onCreate, onUpdate, onDelete, onRefresh, o
             <p>No add-ons found matching "{search}"</p>
           </div>
         )}
-        <div className="table-footer">
-          Showing {filtered.length} items out of {addOns.length}
-        </div>
       </div>
 
       {/* Form Modal */}

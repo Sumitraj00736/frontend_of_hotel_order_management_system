@@ -22,7 +22,7 @@ import '../../../common/css/admin/menu/submenus.css';
 
 const SORT_MODES = ['default', 'az', 'most'];
 
-const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpdate, onDelete, onQueryChange }) => {
+const AdminSubMenus = ({ submenus = [], pagination, menus = [], combos = [], onCreate, onUpdate, onDelete, onQueryChange }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', imageUrl: '', active: true });
   const [editId, setEditId] = useState(null);
@@ -76,8 +76,9 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
     return list;
   }, [submenus, search, statusFilter, sortMode, activeDishCount]);
 
+  const pageOffset = ((pagination?.page || 1) - 1) * (pagination?.limit || 10);
   const stats = useMemo(() => {
-    const total = submenus.length;
+    const total = pagination?.total ?? submenus.length;
     const active = submenus.filter((s) => s.active).length;
     const sortedByDishes = [...submenus].sort(
       (a, b) => (activeDishCount.get(b._id) || 0) - (activeDishCount.get(a._id) || 0)
@@ -85,12 +86,12 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
     const topSub = sortedByDishes[0];
     const top = topSub?.name || '-';
     const topCount = topSub ? activeDishCount.get(topSub._id) || 0 : 0;
-    const avg = total
-      ? Math.round(submenus.reduce((acc, s) => acc + (activeDishCount.get(s._id) || 0), 0) / total)
+    const avg = submenus.length
+      ? Math.round(submenus.reduce((acc, s) => acc + (activeDishCount.get(s._id) || 0), 0) / submenus.length)
       : 0;
     const unused = submenus.filter((s) => !s.active).length;
     return { total, active, top, topCount, avg, unused };
-  }, [submenus, activeDishCount]);
+  }, [submenus, activeDishCount, pagination]);
 
   const startAdd = () => {
     setForm({ name: '', imageUrl: '', active: true });
@@ -256,8 +257,8 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
 
       {/* List or Grid View */}
       {viewMode === 'list' ? (
-        <div className="submenus-table-container">
-          <table className="submenus-table">
+        <div className="submenus-table-container overflow-x-auto">
+          <table className="submenus-table min-w-[640px]">
             <thead>
               <tr>
                 <th style={{ width: '60px' }}>SN</th>
@@ -271,7 +272,7 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
             <tbody>
               {filtered.map((s, idx) => (
                 <tr key={s._id}>
-                  <td className="text-muted">{String(idx + 1).padStart(2, '0')}</td>
+                  <td className="text-muted tabular-nums">{String(pageOffset + idx + 1).padStart(2, '0')}</td>
                   <td>
                     <div className="submenu-info-cell">
                       <div className="submenu-avatar">
@@ -343,10 +344,6 @@ const AdminSubMenus = ({ submenus = [], menus = [], combos = [], onCreate, onUpd
               <p>No sub-menus found matching your search or filter.</p>
             </div>
           )}
-
-          <div className="table-footer">
-            Showing <strong>{filtered.length}</strong> of {submenus.length} sub-menus
-          </div>
         </div>
       ) : (
         <div className="submenus-cards-grid">

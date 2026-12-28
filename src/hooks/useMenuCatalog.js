@@ -48,8 +48,9 @@ export const useMenuCatalog = (kind) => {
   }, [kind, page, queryKey, revision]);
 
   useEffect(() => {
-    if (result?.kind === kind && result.pagination && page > result.pagination.totalPages && !loading) {
-      setPage(result.pagination.totalPages);
+    const safeTotalPages = Math.max(1, result?.pagination?.totalPages || 1);
+    if (result?.kind === kind && result.pagination && page > safeTotalPages && !loading) {
+      setPage(safeTotalPages);
     }
   }, [result, kind, page, loading, setPage]);
 

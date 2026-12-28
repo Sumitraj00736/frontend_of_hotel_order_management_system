@@ -1998,13 +1998,13 @@ const AdminDashboard = () => {
             />
           )}
           {activeSection.startsWith('menu') && activeSection !== 'menus' && canAccessAdminSection(activeSection) && <>
-          <p className="mb-2 text-xs text-slate-500">Summary cards describe the current page. Pagination shows the full matching count.</p>
           {(() => {
             const view = activeSection.split(':')[1] || 'dishes';
             if (view === 'categories') {
               return (
                 <AdminCategories
                   categories={catalog.items}
+                  pagination={catalog.pagination}
                   menus={[]}
                   dishTotal={catalog.dishTotal}
                   reload={catalog.refresh}
@@ -2019,6 +2019,7 @@ const AdminDashboard = () => {
               return (
                 <AdminAddOns
                   addOns={catalog.items}
+                  pagination={catalog.pagination}
                   menus={[]}
                   types={catalog.types}
                   onQueryChange={catalog.setQuery}
@@ -2033,6 +2034,7 @@ const AdminDashboard = () => {
               return (
                 <AdminSubMenus
                   submenus={catalog.items}
+                  pagination={catalog.pagination}
                   menus={[]}
                   combos={[]}
                   onQueryChange={catalog.setQuery}
@@ -2050,6 +2052,7 @@ const AdminDashboard = () => {
               return (
                 <AdminDishes
                   dishes={catalog.items}
+                  pagination={catalog.pagination}
                   onQueryChange={catalog.setQuery}
                   onRequestOptions={() => setDishOptionsRequested(true)}
                   categories={categories}
@@ -2079,7 +2082,18 @@ const AdminDashboard = () => {
               />
             );
           })()}
-          <MenuPagination catalog={catalog} />
+          <MenuPagination
+            catalog={catalog}
+            label={
+              {
+                dishes: 'dishes',
+                categories: 'categories',
+                addons: 'add-ons',
+                submenus: 'sub-menus',
+                combos: 'combos'
+              }[activeSection.split(':')[1] || 'dishes'] || 'items'
+            }
+          />
           </>}
           {activeSection === 'history' && canAccessAdminSection('history') && <AdminHistory history={history} />}
           </div>{/* end section-wrapper */}

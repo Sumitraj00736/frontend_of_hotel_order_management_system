@@ -20,10 +20,11 @@ const initials = (name) => String(name || '?').slice(0, 2).toUpperCase();
 const dishes = (n) => `${n} ${n === 1 ? 'dish' : 'dishes'}`;
 
 const AdminCategoryList = ({
-  stats, categories, menus, search, onSearch, view, onViewChange,
+  stats, categories, pagination, menus, search, onSearch, view, onViewChange,
   onAdd, onEdit, onDelete, onRefresh, sortMode, onSortChange, dishTotal
 }) => {
   const [openMenuId, setOpenMenuId] = useState(null);
+  const pageOffset = ((pagination?.page || 1) - 1) * (pagination?.limit || 10);
 
   const rows = useMemo(() => {
     const counts = menus.reduce((acc, m) => {
@@ -170,7 +171,7 @@ const AdminCategoryList = ({
           ))}
         </div>
       ) : (
-        <div className={surface}>
+        <div className={`${surface} overflow-x-auto`}>
           <table className="w-full border-collapse text-left text-sm">
             <thead className={`bg-slate-50 ${muted}`}>
               <tr>
@@ -184,7 +185,7 @@ const AdminCategoryList = ({
             <tbody className={heading}>
               {rows.map((cat, i) => (
                 <tr key={cat._id} className="border-t border-slate-200 hover:bg-orange-50/40">
-                  <td className={`hidden p-4 tabular-nums sm:table-cell ${muted}`}>{String(i + 1).padStart(2, '0')}</td>
+                  <td className={`hidden p-4 tabular-nums sm:table-cell ${muted}`}>{String(pageOffset + i + 1).padStart(2, '0')}</td>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <Thumb cat={cat} className="size-12 rounded-lg" />
@@ -198,9 +199,6 @@ const AdminCategoryList = ({
               ))}
             </tbody>
           </table>
-          <div className={`border-t border-slate-200 px-4 py-3 text-xs ${muted}`}>
-            Showing {rows.length} {rows.length === 1 ? 'category' : 'categories'}
-          </div>
         </div>
       )}
     </div>

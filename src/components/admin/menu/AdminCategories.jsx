@@ -3,7 +3,7 @@ import '../../../common/css/admin/menu/categories.css';
 import AdminCategoryList from './AdminCategoryList.jsx';
 import AdminCategoryModal from './AdminCategoryModal.jsx';
 
-const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDelete, onQueryChange, dishTotal }) => {
+const AdminCategories = ({ categories, pagination, menus, reload, onCreate, onUpdate, onDelete, onQueryChange, dishTotal }) => {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editCategory, setEditCategory] = useState(null);
@@ -26,13 +26,13 @@ const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDele
     const topByCount = categoryDishCount.sort((a, b) => b.count - a.count)[0] || { name: '-', count: 0 };
     const avg = total ? Math.round(categoryDishCount.reduce((acc, cur) => acc + cur.count, 0) / total) : 0;
     return {
-      total,
+      total: pagination?.total ?? total,
       topSold: topByCount.name,
       mostDishes: topByCount.name,
       mostDishesCount: topByCount.count,
       avg
     };
-  }, [categories, menus]);
+  }, [categories, menus, pagination]);
 
   const openAdd = () => {
     setEditCategory(null);
@@ -58,6 +58,7 @@ const AdminCategories = ({ categories, menus, reload, onCreate, onUpdate, onDele
       <AdminCategoryList
         stats={stats}
         categories={filtered}
+        pagination={pagination}
         menus={menus}
         dishTotal={dishTotal}
         search={search}

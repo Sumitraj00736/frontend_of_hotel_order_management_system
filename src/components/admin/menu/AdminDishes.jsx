@@ -3,7 +3,7 @@ import '../../../common/css/admin/menu/dishes.css';
 import AdminDishesList from './AdminDishesList.jsx';
 import AdminDishForm from './AdminDishForm.jsx';
 
-const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh, onCreate, onUpdate, onDelete, onQueryChange, onRequestOptions }) => {
+const AdminDishes = ({ dishes, pagination, categories, submenus, addOns, onToggle, onRefresh, onCreate, onUpdate, onDelete, onQueryChange, onRequestOptions }) => {
   const [view, setView] = useState('list');
   const [selectedDish, setSelectedDish] = useState(null);
   const [search, setSearch] = useState('');
@@ -26,7 +26,8 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
       ? Math.round(dishes.reduce((sum, d) => sum + (Number(d.price) || 0), 0) / total)
       : 0;
     return {
-      total,
+      total: pagination?.total ?? total,
+      pageTotal: total,
       active,
       inactive: total - active,
       topType: topTypeEntry[0],
@@ -34,7 +35,7 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
       avgPrice,
       categoriesCount: new Set(dishes.map((dish) => dish.category?._id || dish.category).filter(Boolean)).size
     };
-  }, [dishes]);
+  }, [dishes, pagination]);
 
   const handleAdd = () => {
     onRequestOptions?.();
@@ -63,6 +64,7 @@ const AdminDishes = ({ dishes, categories, submenus, addOns, onToggle, onRefresh
         <AdminDishesList
           stats={stats}
           dishes={filtered}
+          pagination={pagination}
           search={search}
           onSearch={setSearch}
           onQueryChange={onQueryChange}

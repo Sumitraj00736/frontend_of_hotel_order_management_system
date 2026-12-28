@@ -10,6 +10,7 @@ import {
   PackagePlus,
   SlidersHorizontal
 } from 'lucide-react';
+import { ViewModeToggle } from './InventorySections.jsx';
 
 const REASON_META = {
   order: { label: 'Order', cls: 'bg-blue-50 text-blue-700 border-blue-200', icon: ShoppingBag },
@@ -27,6 +28,7 @@ const StockHistoryTab = ({
 }) => {
   const [search, setSearch] = useState('');
   const [reasonFilter, setReasonFilter] = useState('all');
+  const [viewMode, setViewMode] = useState('list');
 
   const visibleRows = useMemo(() => {
     let rows = filteredTransactions;
@@ -244,10 +246,12 @@ const StockHistoryTab = ({
           >
             <Download size={14} /> Export CSV
           </button>
+          <ViewModeToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
       </div>
 
-      {/* Audit Log Table */}
+      {/* Audit Log Table or Grid */}
+      {viewMode === 'list' ? (
       <div className="table-glass overflow-x-auto">
         <div className="inv-panel-head">
           <span className="font-bold text-xs uppercase tracking-wider text-slate-700">
@@ -257,6 +261,7 @@ const StockHistoryTab = ({
         <table>
           <thead>
             <tr>
+              <th>Ref ID</th>
               <th>Ingredient</th>
               <th>Movement</th>
               <th>Reason & Context</th>
@@ -287,6 +292,9 @@ const StockHistoryTab = ({
 
               return (
                 <tr key={t._id}>
+                  <td className="font-mono text-xs font-bold text-orange-600 whitespace-nowrap">
+                    {t.txnCode || `STK-${String(t._id || '').slice(-4).toUpperCase()}`}
+                  </td>
                   <td>
                     <div className="font-bold text-slate-800">{t.ingredient?.name || 'Unknown'}</div>
                     <div className="text-[11px] text-slate-400">Unit: {t.ingredient?.unit || '—'}</div>
@@ -350,7 +358,7 @@ const StockHistoryTab = ({
             })}
             {visibleRows.length === 0 && (
               <tr>
-                <td colSpan="7" className="text-center py-12">
+                <td colSpan="8" className="text-center py-12">
                   <div className="flex flex-col items-center gap-2 text-slate-400">
                     <History size={24} className="text-slate-300" />
                     <div className="text-sm font-semibold">No stock history records match your filters.</div>
@@ -361,6 +369,65 @@ const StockHistoryTab = ({
           </tbody>
         </table>
       </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleRows.map((t) => {
+            const isIn = t.delta > 0;
+            const reasonInfo = REASON_META[t.reason] || {
+              label: t.reason || 'Movement',
+              cls: 'bg-slate-100 text-slate-700 border-slate-200',
+              icon: History
+            };
+            const ReasonIcon = reasonInfo.icon;
+            return (
+              <div
+                key={t._id}
+                className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="inline-block rounded-md bg-orange-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-orange-600 border border-orange-100">
+                      {t.txnCode || `STK-${String(t._id || '').slice(-4).toUpperCase()}`}
+                    </span>
+                    <h4 className="mt-1 truncate text-sm font-extrabold text-slate-900">
+                      {t.ingredient?.name || 'Unknown'}
+                    </h4>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-extrabold ${
+                      isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {isIn ? '+' : ''}
+                    {t.delta} {t.ingredient?.unit || ''}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-bold ${reasonInfo.cls}`}>
+                    <ReasonIcon size={11} />
+                    {reasonInfo.label}
+                  </span>
+                  <span className="font-semibold text-slate-600">
+                    {t.totalCost > 0 ? `Rs ${Number(t.totalCost).toLocaleString()}` : '—'}
+                  </span>
+                </div>
+                {t.note && <p className="m-0 text-[11px] text-slate-500 line-clamp-2">{t.note}</p>}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+                  <span className="truncate">{t.createdBy?.name || 'System'}</span>
+                  <span className="whitespace-nowrap">
+                    {new Date(t.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+          {visibleRows.length === 0 && (
+            <div className="col-span-full table-glass py-12 text-center text-sm font-semibold text-slate-400">
+              No stock history records match your filters.
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

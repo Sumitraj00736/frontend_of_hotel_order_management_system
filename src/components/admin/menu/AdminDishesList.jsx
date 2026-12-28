@@ -28,6 +28,7 @@ const getTypeBadgeClass = (type) => {
 const AdminDishesList = ({
   stats,
   dishes,
+  pagination,
   search,
   onSearch,
   categories,
@@ -68,8 +69,10 @@ const AdminDishesList = ({
     });
   }, [dishes, typeFilter, categoryFilter, availabilityFilter]);
 
-  const activePct = stats.total ? Math.round((stats.active / stats.total) * 100) : 0;
-  const topTypePct = stats.total ? Math.round(((stats.topTypeCount || 0) / stats.total) * 100) : 0;
+  const pageOffset = ((pagination?.page || 1) - 1) * (pagination?.limit || 10);
+  const pageCount = stats.pageTotal ?? dishes.length;
+  const activePct = pageCount ? Math.round((stats.active / pageCount) * 100) : 0;
+  const topTypePct = pageCount ? Math.round(((stats.topTypeCount || 0) / pageCount) * 100) : 0;
   const hasFilters = typeFilter !== 'all' || categoryFilter !== 'all' || availabilityFilter !== 'all' || Boolean(search.trim());
 
   return (
@@ -227,14 +230,14 @@ const AdminDishesList = ({
             <div className="stat-progress-bar indigo" style={{ width: `${topTypePct}%` }} />
           </div>
           <div className="stat-sub-text">
-            {stats.topTypeCount || 0} of {stats.total} dishes • Avg Rs {stats.avgPrice || 0}
+            {stats.topTypeCount || 0} of {pageCount} on page • Avg Rs {stats.avgPrice || 0}
           </div>
         </div>
       </div>
 
       {viewMode === 'list' ? (
-        <div className="dishes-table-wrap">
-          <table className="dishes-table">
+        <div className="dishes-table-wrap overflow-x-auto">
+          <table className="dishes-table min-w-[780px]">
             <thead>
               <tr>
                 <th>SN</th>
@@ -252,7 +255,7 @@ const AdminDishesList = ({
             <tbody>
               {filteredDishes.map((d, idx) => (
                 <tr key={d._id}>
-                  <td>{idx + 1}</td>
+                  <td className="tabular-nums">{String(pageOffset + idx + 1).padStart(2, '0')}</td>
                   <td className="dish-name-cell">
                     <div className="dish-avatar">
                       {d.imageUrl ? <img src={d.imageUrl} alt={d.name} /> : <span>{d.name.slice(0, 2).toUpperCase()}</span>}
@@ -322,9 +325,6 @@ const AdminDishesList = ({
               )}
             </tbody>
           </table>
-          <div className="table-footer">
-            Showing {filteredDishes.length} of {stats.total} dish{stats.total === 1 ? '' : 'es'}
-          </div>
         </div>
       ) : (
         <div className="dishes-cards-grid">
