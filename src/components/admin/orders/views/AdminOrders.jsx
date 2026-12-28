@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useLayoutEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import OrderDetailModal from "../checkout/OrderDetailModal.jsx";
 import OrderHeader from "./OrderHeader.jsx";
 import OrdersFilterTabs from "./OrdersFilterTabs.jsx";
@@ -10,6 +10,11 @@ import { isOrderNewerOrEqual } from "../../../../utils/orders/orderSync.js";
 const AdminOrders = ({
   orders = [],
   loading = false,
+  refreshing = false,
+  loadError = false,
+  onRetry,
+  onRefresh,
+  liveOrderState = { connection: 'connecting', lastEventAt: null },
   kots = [],
   customers = [],
   menus = [],
@@ -104,6 +109,16 @@ const AdminOrders = ({
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <OrdersFilterTabs filter={filter} onChange={onFilterChange} />
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={loading || refreshing}
+            aria-label="Refresh orders"
+            title="Refresh orders"
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-orange-300 hover:text-orange-600 disabled:opacity-50"
+          >
+            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
+          </button>
 
           {/* Mode Filters (for History filters) */}
           {["all", "paid", "cancelled"].includes(filter) && (
@@ -135,6 +150,27 @@ const AdminOrders = ({
 
       {/* Main Content */}
       <div className="flex-1 pb-8">
+        <div role="status" className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium">
+            <span className={`h-2 w-2 rounded-full ${liveOrderState.connection === 'live' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+            {liveOrderState.connection === 'live' ? 'Live orders connected' : 'Live orders connecting · periodic refresh'}
+          </span>
+          {liveOrderState.lastEventAt && (
+            <span>Last order event {new Date(liveOrderState.lastEventAt).toLocaleTimeString()}</span>
+          )}
+        </div>
+        {refreshing && (
+          <div role="status" className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-500">
+            <Loader2 className="animate-spin text-orange-500" size={14} />
+            Updating orders…
+          </div>
+        )}
+        {loadError && (
+          <div role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+            <span>Could not refresh orders. Please retry.</span>
+            <button type="button" onClick={onRetry} className="font-semibold underline">Retry</button>
+          </div>
+        )}
         <div className="relative z-0 min-h-[360px] w-full">
           {loading && (
             <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] rounded-2xl z-10 flex items-center justify-center transition-all">

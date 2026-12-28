@@ -197,7 +197,7 @@ export const sendTestPush = async () => {
 /* ---------------------------
    AUTO-INIT & FOREGROUND
 ---------------------------- */
-export const initPushAndForegroundListener = ({ pushToast } = {}) => {
+export const initPushAndForegroundListener = ({ pushToast, onOrderNotification } = {}) => {
   let unsubscribeFCM = () => {};
   let cancelled = false;
   let gestureAttempted = false;
@@ -263,6 +263,7 @@ export const initPushAndForegroundListener = ({ pushToast } = {}) => {
       const messaging = await getMessagingInstance();
       if (messaging && !cancelled) {
         unsubscribeFCM = onMessage(messaging, (payload) => {
+          if (payload.data?.type === 'order:new') onOrderNotification?.(payload.data);
           const title = payload.notification?.title || payload.data?.title || 'New Update';
           const message = payload.notification?.body || payload.data?.body || 'Check the details.';
           pushToast?.({

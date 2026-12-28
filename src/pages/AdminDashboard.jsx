@@ -7,6 +7,7 @@ import NotificationToasts from '../components/NotificationToasts.jsx';
 import NotificationPage from '../components/admin/notifications/NotificationPage.jsx';
 import { escapeHtml } from '../utils/security/escapeHtml.js';
 import { isOrderNewerOrEqual } from '../utils/orders/orderSync.js';
+import { mergeLiveOrders, subscribeToOrderEvents } from '../utils/orders/liveOrders.js';
 import { createSocket } from '../api/socket.js';
 import AdminSidebar from '../components/admin/sidebar/AdminSidebar.jsx';
 import { clearSession, getBranchId, getBranches, getCurrentUser, hasPermission, setBranchId } from '../api/session.js';
@@ -113,6 +114,8 @@ const AdminDashboard = () => {
   };
   
   const [activeSection, setActiveSection] = useState(getInitialSection);
+  const activeSectionRef = useRef(activeSection);
+  activeSectionRef.current = activeSection;
   const { logout } = useAuth();
   const isInitialMount = React.useRef(true);
   const [users, setUsers] = useState([]);
@@ -146,6 +149,14 @@ const AdminDashboard = () => {
   const [customers, setCustomers] = useState([]);
   const [customerRewards, setCustomerRewards] = useState({ salesAmount: 0, rewardPoints: 0 });
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersRefreshing, setOrdersRefreshing] = useState(false);
+  const [ordersLoadError, setOrdersLoadError] = useState(false);
+  const ordersLoadedRef = useRef(false);
+  const ordersRequestRef = useRef(0);
+  const orderEventsRef = useRef({ sequence: 0, events: [] });
+  const orderNotificationRef = useRef(null);
+  const loadOrdersPageRef = useRef(null);
+  const [liveOrderState, setLiveOrderState] = useState({ connection: 'connecting', lastEventAt: null });
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= MOBILE_BREAKPOINT);
   const [branchOpen, setBranchOpen] = useState(false);
@@ -314,7 +325,7 @@ const AdminDashboard = () => {
     setTables(data.tables || []);
     setMenus(data.menus || []);
     // Only update orders if not in orders-specific sections to avoid overwriting paginated/filtered data
-    if (activeSection !== 'orders' && activeSection !== 'orders:delivery') {
+    if (activeSectionRef.current !== 'orders' && activeSectionRef.current !== 'orders:delivery') {
       setOrders(data.orders || []);
     }
     setReport(data.report || null);
@@ -639,29 +650,56 @@ const AdminDashboard = () => {
   }, [activeSection, loadDashboardExtras]);
 
   const loadOrdersPage = async (page = ordersPage, limit = ordersLimit, category = ordersFilter, orderType = orderTypeFilter) => {
-    setOrdersLoading(true);
+    const requestId = ++ordersRequestRef.current;
+    const eventSequence = orderEventsRef.current.sequence;
+    if (ordersLoadedRef.current) setOrdersRefreshing(true);
+    else setOrdersLoading(true);
+    setOrdersLoadError(false);
     try {
       const res = await api.get('/api/orders', { params: { paginate: 1, page, limit, category, orderType } });
+      if (requestId !== ordersRequestRef.current) return;
       const payload = res.data;
+      const applyOrders = (incoming) => {
+        setOrders((previous) => {
+          const existing = new Map(previous.map((order) => [order._id, order]));
+          const snapshot = incoming.map((order) => {
+            const current = existing.get(order._id);
+            return current && !isOrderNewerOrEqual(order, current) ? current : order;
+          });
+          const events = orderEventsRef.current.events.filter((event) => event.sequence > eventSequence);
+          return mergeLiveOrders(snapshot, events, { page, limit, category, orderType });
+        });
+        ordersLoadedRef.current = true;
+      };
       if (payload.success && Array.isArray(payload.data)) {
-        setOrders(payload.data);
+        applyOrders(payload.data);
         setOrdersTotal(payload.pagination?.total || 0);
         setOrdersPage(payload.pagination?.page || page);
         setOrdersLimit(payload.pagination?.limit || limit);
       } else if (Array.isArray(payload.data)) {
-        setOrders(payload.data);
+        applyOrders(payload.data);
       } else if (Array.isArray(payload)) {
-        setOrders(payload);
+        applyOrders(payload);
       } else {
-        setOrders([]);
+        applyOrders([]);
       }
     } catch (err) {
       console.error('Failed to load orders:', err);
-      setOrders([]);
+      if (requestId === ordersRequestRef.current) setOrdersLoadError(true);
     } finally {
-      setOrdersLoading(false);
+      if (requestId === ordersRequestRef.current) {
+        setOrdersLoading(false);
+        setOrdersRefreshing(false);
+      }
     }
   };
+  loadOrdersPageRef.current = loadOrdersPage;
+
+  useEffect(() => {
+    if (activeSection !== 'orders' || liveOrderState.connection === 'live') return;
+    const timer = window.setInterval(() => void loadOrdersPageRef.current?.(), 15000);
+    return () => window.clearInterval(timer);
+  }, [activeSection, liveOrderState.connection]);
 
   useEffect(() => {
     if (activeSection === 'orders') {
@@ -687,6 +725,46 @@ const AdminDashboard = () => {
   useEffect(() => {
     ensureNotificationPermission();
     const socket = createSocket();
+    let notificationRefreshTimer;
+    const pendingOrderNotifications = new Set();
+    const scheduleOrderNotificationRefresh = (payload) => {
+      if (payload?.type !== 'order:new' || !payload.orderId) return;
+      const branch = getBranchId();
+      if (payload.branchId && branch && String(payload.branchId) !== String(branch)) return;
+      pendingOrderNotifications.add(String(payload.orderId));
+      window.clearTimeout(notificationRefreshTimer);
+      notificationRefreshTimer = window.setTimeout(() => {
+        const received = new Set(orderEventsRef.current.events.map((event) => String(event.order._id)));
+        const missed = [...pendingOrderNotifications].some((id) => !received.has(id));
+        pendingOrderNotifications.clear();
+        if (missed && activeSectionRef.current === 'orders') void loadOrdersPageRef.current?.();
+      }, 300);
+    };
+    orderNotificationRef.current = scheduleOrderNotificationRefresh;
+    const recordOrderEvent = (order, kind) => {
+      if (!order?._id) return false;
+      const branch = order.branchId?._id || order.branchId;
+      const currentBranch = getBranchId();
+      if (branch && currentBranch && String(branch) !== String(currentBranch)) return false;
+      const journal = orderEventsRef.current;
+      journal.sequence += 1;
+      journal.events.push({ sequence: journal.sequence, order, kind });
+      if (journal.events.length > 200) journal.events.shift();
+      setLiveOrderState((prev) => ({ ...prev, lastEventAt: new Date().toISOString() }));
+      return true;
+    };
+
+    socket.on('socket:joined', () => {
+      setLiveOrderState((prev) => ({ ...prev, connection: 'live' }));
+      // Recover orders created while disconnected or before the room was joined.
+      if (activeSectionRef.current === 'orders') void loadOrdersPageRef.current?.();
+    });
+    socket.on('disconnect', () => {
+      setLiveOrderState((prev) => ({ ...prev, connection: 'reconnecting' }));
+    });
+    socket.on('socket:error', () => {
+      setLiveOrderState((prev) => ({ ...prev, connection: 'reconnecting' }));
+    });
 
     socket.on('socket:error', (payload) => {
       pushToast({
@@ -700,6 +778,7 @@ const AdminDashboard = () => {
     });
 
     socket.on('connect_error', (error) => {
+      setLiveOrderState((prev) => ({ ...prev, connection: 'reconnecting' }));
       pushToast({
         id: `socket-connect-${error?.message || 'unknown'}`,
         title: 'Realtime disconnected',
@@ -712,6 +791,7 @@ const AdminDashboard = () => {
 
     socket.on('notify', (payload) => {
       setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 50));
+      scheduleOrderNotificationRefresh(payload);
       if (payload.type === 'waiter:request') {
         pushToast({
           id: payload.id || `waiter-req-${Date.now()}`,
@@ -754,7 +834,8 @@ const AdminDashboard = () => {
       }
     });
 
-    socket.on('orders:new', (order) => {
+    const handleNewOrder = (order) => {
+      if (!recordOrderEvent(order, 'new')) return;
       setOrders((prev) => {
         if (prev.some((o) => o._id === order._id)) return prev;
         const currentFilter = ordersFilterRef.current;
@@ -776,9 +857,10 @@ const AdminDashboard = () => {
         tag: 'order-new'
       });
       loadOverviewOnly();
-    });
+    };
 
-    socket.on('orders:update', (order) => {
+    const handleOrderUpdate = (order) => {
+      if (!recordOrderEvent(order, 'update')) return;
       setOrders((prev) => {
         const exists = prev.some((o) => o._id === order._id);
         const currentFilter = ordersFilterRef.current;
@@ -802,6 +884,10 @@ const AdminDashboard = () => {
         return [order, ...prev];
       });
       loadOverviewOnly();
+    };
+    const unsubscribeOrders = subscribeToOrderEvents(socket, {
+      onNew: handleNewOrder,
+      onUpdate: handleOrderUpdate
     });
 
     socket.on('tables:update', (table) => {
@@ -809,11 +895,19 @@ const AdminDashboard = () => {
       loadOverviewOnly();
     });
 
-    return () => socket.disconnect();
+    return () => {
+      window.clearTimeout(notificationRefreshTimer);
+      orderNotificationRef.current = null;
+      unsubscribeOrders();
+      socket.disconnect();
+    };
   }, []);
 
   useEffect(() => {
-    return initPushAndForegroundListener({ pushToast });
+    return initPushAndForegroundListener({
+      pushToast,
+      onOrderNotification: (data) => orderNotificationRef.current?.(data)
+    });
   }, [pushToast]);
 
   const createUser = async () => {
@@ -1639,6 +1733,11 @@ const AdminDashboard = () => {
               <AdminOrders
                 orders={orders}
                 loading={ordersLoading}
+                refreshing={ordersRefreshing}
+                loadError={ordersLoadError}
+                onRetry={() => void loadOrdersPage()}
+                onRefresh={() => void loadOrdersPage()}
+                liveOrderState={liveOrderState}
                 kots={activeKots}
               customers={customers}
               menus={menus}
@@ -1657,7 +1756,7 @@ const AdminDashboard = () => {
                     )
                   );
                 }
-                void loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
+                if (payload.status || payload.paymentStatus) void loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
                 return updated;
               }}
               onAddOrderItems={async (orderId, itemsToAdd) => {
@@ -1670,11 +1769,15 @@ const AdminDashboard = () => {
                     )
                   );
                 }
-                void loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
                 return updated;
               }}
               onKotStatusUpdate={async (orderId, status) => {
-                await api.patch(`/api/orders/${orderId}/status`, { status });
+                const res = await api.patch(`/api/orders/${orderId}/status`, { status });
+                if (res.data?._id) {
+                  setOrders((prev) => prev.map((order) =>
+                    order._id === res.data._id && isOrderNewerOrEqual(res.data, order) ? res.data : order
+                  ));
+                }
                 loadOrdersPage(ordersPage, ordersLimit, ordersFilter);
               }}
               onKotPrint={printBill}
