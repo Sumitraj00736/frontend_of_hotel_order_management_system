@@ -16,7 +16,7 @@ import {
 import SearchInput from '../../ui/SearchInput.jsx';
 import IconButton from '../../ui/IconButton.jsx';
 
-const AdminAddOns = ({ addOns, pagination, menus, onCreate, onUpdate, onDelete, onRefresh, onQueryChange, types }) => {
+const AdminAddOns = ({ addOns, pagination, menus, onCreate, onUpdate, onToggle, onDelete, onRefresh, onQueryChange, types }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', type: '', price: '', imageUrl: '' });
   const [editId, setEditId] = useState(null);
@@ -230,13 +230,13 @@ const AdminAddOns = ({ addOns, pagination, menus, onCreate, onUpdate, onDelete, 
                 <td><span className="type-badge">{a.type || 'Standard'}</span></td>
                 <td><span className="used-count">{a.dishCount ?? usedMap.get(a._id) ?? 0} Dishes</span></td>
                 <td>
-                  <label className="ios-switch">
+                  <label className="switch-lite">
                     <input
                       type="checkbox"
                       checked={!!a.active}
-                      onChange={() => onUpdate(a._id, { active: !a.active })}
+                      onChange={() => (onToggle ? onToggle(a) : onUpdate(a._id, { active: !a.active }))}
                     />
-                    <span className="slider"></span>
+                    <span />
                   </label>
                 </td>
                 <td className="text-right">

@@ -88,20 +88,31 @@ const isToday = (iso) => {
   return d.toDateString() === now.toDateString();
 };
 
+// Persist AI workspace state across modal open/close & route switches
+const workspaceCache = {
+  branchKey: null,
+  status: null,
+  sessions: null,
+  activeSessionId: null,
+  messages: []
+};
+
 export default function AiChatWorkspace({
   compact = false,
   fullScreen = false,
+  initialStatus = null,
   onExpandFull = null,
   onExitFull = null,
   onCloseDrawer = null
 }) {
-  const [statusLoading, setStatusLoading] = useState(true);
-  const [aiStatus, setAiStatus] = useState(null);
+  const effectiveSeedStatus = initialStatus || workspaceCache.status;
+  const [statusLoading, setStatusLoading] = useState(!effectiveSeedStatus);
+  const [aiStatus, setAiStatus] = useState(effectiveSeedStatus);
   const [statusError, setStatusError] = useState('');
 
-  const [sessions, setSessions] = useState([]);
-  const [activeSessionId, setActiveSessionId] = useState(null);
-  const [messages, setMessages] = useState([]);
+  const [sessions, setSessions] = useState(() => workspaceCache.sessions || []);
+  const [activeSessionId, setActiveSessionId] = useState(() => workspaceCache.activeSessionId || null);
+  const [messages, setMessages] = useState(() => workspaceCache.messages || []);
   const [loadingSession, setLoadingSession] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(() => !compact && (!fullScreen || window.innerWidth >= 768));
@@ -110,8 +121,12 @@ export default function AiChatWorkspace({
   }, [fullScreen, compact]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [scope, setScope] = useState('branch');
-  const [selectedBranchId, setSelectedBranchId] = useState('');
+  const [scope, setScope] = useState(() =>
+    effectiveSeedStatus?.canAccessAllBranches ? 'all' : 'branch'
+  );
+  const [selectedBranchId, setSelectedBranchId] = useState(
+    () => effectiveSeedStatus?.activeBranchId || effectiveSeedStatus?.branches?.[0]?.id || ''
+  );
   const [datePreset, setDatePreset] = useState('30d');
   const [dateFrom, setDateFrom] = useState(() => getPresetDates('30d').from);
   const [dateTo, setDateTo] = useState(() => getPresetDates('30d').to);
@@ -124,39 +139,51 @@ export default function AiChatWorkspace({
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
 
-  const loadSessions = useCallback(async () => {
-    try {
-      const res = await aiApi.listSessions();
-      setSessions(res.data?.sessions || []);
-    } catch {
-      // Ignore if disabled
-    }
-  }, []);
+  useEffect(() => {
+    workspaceCache.status = aiStatus;
+    workspaceCache.sessions = sessions;
+    workspaceCache.activeSessionId = activeSessionId;
+    workspaceCache.messages = messages;
+  }, [aiStatus, sessions, activeSessionId, messages]);
 
   const loadInitial = useCallback(async () => {
-    setStatusLoading(true);
+    const hasSeed = Boolean(initialStatus || workspaceCache.status);
+    if (!hasSeed) setStatusLoading(true);
     setStatusError('');
     try {
-      const res = await aiApi.getStatus();
-      const s = res.data || {};
+      const [statusRes, sessionsRes] = await Promise.all([
+        initialStatus ? Promise.resolve({ data: initialStatus }) : aiApi.getStatus(),
+        aiApi.listSessions().catch(() => null)
+      ]);
+      const s = statusRes.data || {};
+      const nextBranchKey = s.activeBranchId || null;
+      if (workspaceCache.branchKey && nextBranchKey && workspaceCache.branchKey !== nextBranchKey) {
+        workspaceCache.activeSessionId = null;
+        workspaceCache.messages = [];
+        setActiveSessionId(null);
+        setMessages([]);
+      }
+      workspaceCache.branchKey = nextBranchKey;
       setAiStatus(s);
-      setSelectedBranchId(s.activeBranchId || s.branches?.[0]?.id || '');
+      setSelectedBranchId((prev) => prev || s.activeBranchId || s.branches?.[0]?.id || '');
       if (s.canAccessAllBranches) {
         setScope('all');
       } else {
         setScope('branch');
       }
-      if (s.enabled) {
-        await loadSessions();
+      if (s.enabled && sessionsRes?.data?.sessions) {
+        setSessions(sessionsRes.data.sessions);
       }
     } catch (err) {
-      setStatusError(
-        err.response?.data?.message || 'Unable to verify AI access for your account.'
-      );
+      if (!hasSeed) {
+        setStatusError(
+          err.response?.data?.message || 'Unable to verify AI access for your account.'
+        );
+      }
     } finally {
       setStatusLoading(false);
     }
-  }, [loadSessions]);
+  }, [initialStatus]);
 
   useEffect(() => {
     loadInitial();

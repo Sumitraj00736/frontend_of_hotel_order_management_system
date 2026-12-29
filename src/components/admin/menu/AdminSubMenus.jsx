@@ -22,7 +22,7 @@ import '../../../common/css/admin/menu/submenus.css';
 
 const SORT_MODES = ['default', 'az', 'most'];
 
-const AdminSubMenus = ({ submenus = [], pagination, menus = [], combos = [], onCreate, onUpdate, onDelete, onQueryChange }) => {
+const AdminSubMenus = ({ submenus = [], pagination, menus = [], combos = [], onCreate, onUpdate, onToggle, onDelete, onQueryChange }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', imageUrl: '', active: true });
   const [editId, setEditId] = useState(null);
@@ -291,13 +291,13 @@ const AdminSubMenus = ({ submenus = [], pagination, menus = [], combos = [], onC
                   </td>
                   <td className="text-muted">{usedInCount.get(s._id) || 0} Menu Sets</td>
                   <td>
-                    <label className="ios-switch">
+                    <label className="switch-lite">
                       <input
                         type="checkbox"
                         checked={!!s.active}
-                        onChange={() => onUpdate(s._id, { active: !s.active })}
+                        onChange={() => (onToggle ? onToggle(s) : onUpdate(s._id, { active: !s.active }))}
                       />
-                      <span className="slider"></span>
+                      <span />
                     </label>
                   </td>
                   <td className="text-right">
@@ -470,13 +470,13 @@ const AdminSubMenus = ({ submenus = [], pagination, menus = [], combos = [], onC
                   <div className="submenu-active-title">Active Status</div>
                   <div className="submenu-active-sub">Show this sub-menu on POS and digital menus</div>
                 </div>
-                <label className="ios-switch">
+                <label className="switch-lite">
                   <input
                     type="checkbox"
                     checked={!!form.active}
                     onChange={(e) => setForm((prev) => ({ ...prev, active: e.target.checked }))}
                   />
-                  <span className="slider"></span>
+                  <span />
                 </label>
               </div>
 
