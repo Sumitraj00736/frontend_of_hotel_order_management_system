@@ -7,6 +7,10 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  if (typeof config.url === 'string' && config.url.startsWith('/api/') && !config.url.startsWith('/api/v1/')) {
+    // eslint-disable-next-line no-param-reassign
+    config.url = config.url.replace(/^\/api\//, '/api/v1/');
+  }
   const token = getToken();
   let branchId = getBranchId();
   if (!branchId) {
