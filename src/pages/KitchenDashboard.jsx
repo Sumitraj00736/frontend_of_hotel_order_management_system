@@ -214,7 +214,7 @@ const KitchenDashboard = () => {
   const isPaidOrder = (order) => order?.status === 'paid' || order?.paymentStatus === 'paid';
 
   const activeOrders = useMemo(
-    () => orders.filter((o) => !isPaidOrder(o) && o.status !== 'cancelled'),
+    () => orders.filter((o) => !isPaidOrder(o) && o.status !== 'cancelled' && (o.items || []).some((it) => !it.voided)),
     [orders]
   );
 

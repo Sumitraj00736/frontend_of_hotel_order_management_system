@@ -84,9 +84,11 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
     return () => clearInterval(timer);
   }, []);
 
+  const items = order.items || [];
+  const activeItems = items.filter((it) => !it.voided);
   const isPaid = order?.status === 'paid' || order?.paymentStatus === 'paid';
-  const isCancelled = order?.status === 'cancelled';
-  const displayStatus = isPaid ? 'paid' : order.status;
+  const isCancelled = order?.status === 'cancelled' || (items.length > 0 && activeItems.length === 0);
+  const displayStatus = isPaid ? 'paid' : isCancelled ? 'cancelled' : order.status;
   const accent = ACCENT[displayStatus] || ACCENT.pending;
 
   const orderTime = new Date(order.createdAt).toLocaleTimeString([], {
@@ -101,8 +103,6 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
   const typeMeta = getOrderTypeMeta(order);
   const TypeIcon = typeMeta.Icon;
 
-  const items = order.items || [];
-  const activeItems = items.filter((it) => !it.voided);
   const totalQty = activeItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
   const completedItems = activeItems.filter((it) => {
     const st = it.kitchenStatus || (isPaid ? 'served' : 'pending');
