@@ -22,7 +22,7 @@ messaging.onBackgroundMessage((payload) => {
   // Only show manually for data-only messages to prevent duplicate notifications.
   if (payload?.notification) return;
 
-  const title = payload?.data?.title || 'MeroRestro';
+  const title = payload?.data?.title || 'RestroBos';
   const body = payload?.data?.body || '';
 
   self.registration.showNotification(title, {
@@ -32,7 +32,7 @@ messaging.onBackgroundMessage((payload) => {
     vibrate: [200, 100, 200],
     requireInteraction: true,
     renotify: true,
-    tag: `merorestro-${payload?.data?.orderId || Date.now()}`,
+    tag: `RestroBos-${payload?.data?.orderId || Date.now()}`,
     data: payload?.data || {}
   });
 });

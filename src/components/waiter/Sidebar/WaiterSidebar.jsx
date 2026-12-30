@@ -80,7 +80,7 @@ const WaiterSidebar = ({
     user?.restaurantName ||
     activeBranch?.branchName ||
     branches[0]?.branchName ||
-    'Mero Restro';
+    'RestroBos';
 
   const handleLogout = () => {
     if (window.confirm('Are you sure you want to log out?')) {

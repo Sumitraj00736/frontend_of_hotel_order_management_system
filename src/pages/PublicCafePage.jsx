@@ -81,7 +81,7 @@ const PublicCafePage = () => {
     <div className="pub-shell" style={cssVars}>
       {/* Header */}
       <header className="pub-header">
-        <div className="pub-brand">merorestro</div>
+        <div className="pub-brand">RestroBos</div>
         {tableId && (
           <div className="pub-table-pill">
             🪑 Table {searchParams.get('table') || '—'}
@@ -160,7 +160,7 @@ const PublicCafePage = () => {
 
       {/* Footer */}
       <footer className="pub-footer">
-        {ws.footer || `© ${new Date().getFullYear()} ${name} · Powered by merorestro`}
+        {ws.footer || `© ${new Date().getFullYear()} ${name} · Powered by RestroBos`}
       </footer>
     </div>
   );

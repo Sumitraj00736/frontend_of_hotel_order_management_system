@@ -21,7 +21,7 @@ const SidebarHeader = ({ isOpen, isMobile, onToggleSidebar }) => {
         </div>
         {!compact && (
           <div className="font-extrabold text-slate-900 text-[15px] leading-tight tracking-tight">
-            merorestro
+            RestroBos
           </div>
         )}
       </div>

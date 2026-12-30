@@ -22,7 +22,7 @@ const KitchenSidebarHeader = ({ isOpen, isMobile, onToggleSidebar }) => {
         {!compact && (
           <div className="leading-tight">
             <div className="font-extrabold text-slate-900 text-[15px] leading-tight tracking-tight">
-              merorestro
+              RestroBos
             </div>
             <div className="text-[10px] font-semibold text-orange-500 tracking-widest uppercase leading-none mt-0.5">
               Kitchen

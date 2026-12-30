@@ -27,11 +27,11 @@ export const pushSystemNotification = async ({ title, body, tag }) => {
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.ready;
       if (registration?.showNotification) {
-        await registration.showNotification(title || 'MeroRestro', options);
+        await registration.showNotification(title || 'RestroBos', options);
         return;
       }
     }
-    new Notification(title || 'MeroRestro', options);
+    new Notification(title || 'RestroBos', options);
   } catch (error) {
     // Ignore browser notification errors.
   }

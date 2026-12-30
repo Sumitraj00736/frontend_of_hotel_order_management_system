@@ -23,7 +23,7 @@ const SETTINGS_GROUPS = [
     ]
   },
   {
-    title: 'merorestro',
+    title: 'RestroBos',
     items: [
       { id: 'support', label: 'Support & Feedback' },
       { id: 'release', label: 'Release Notes' }

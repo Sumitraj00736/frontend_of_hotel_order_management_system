@@ -39,7 +39,7 @@ const KitchenSidebar = ({
     branches.find((b) => b.orgName)?.orgName ||
     user?.orgName || user?.restaurantName ||
     activeBranch?.branchName || branches[0]?.branchName ||
-    'Mero Restro';
+    'RestroBos';
 
   /* ─── responsive ─── */
   useEffect(() => {

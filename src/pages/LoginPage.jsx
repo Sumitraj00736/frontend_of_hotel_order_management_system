@@ -185,133 +185,203 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="login-bg">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div id="recaptcha-container"></div>
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{
           opacity: 1,
-          scale: 1,
-          x: shake ? [-10, 10, -10, 10, 0] : 0,
+          y: 0,
+          x: shake ? [-8, 8, -8, 8, 0] : 0,
         }}
-        transition={{ duration: 0.3 }}
-        className="login-card-v2"
+        transition={{ duration: 0.25 }}
+        className="w-full max-w-md bg-white border border-slate-200 rounded-md shadow-sm p-6 sm:p-7"
       >
-        <div className="login-header">
-          <div className="logo-box" style={{ 
-            background: 'var(--accent)', 
-            color: 'white', 
-            fontWeight: '900',
-            fontSize: '36px',
-            border: '4px solid rgba(255,255,255,0.1)'
-          }}>M</div>
-          <h2 className="brand">MeroRestro</h2>
-          <p className="subtitle">Welcome back to your workspace</p>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded bg-orange-600 text-white font-extrabold text-xl flex items-center justify-center shrink-0">
+            R
+          </div>
+          <div>
+            <h2 className="m-0 text-lg font-bold text-slate-900 leading-tight">RestroBos</h2>
+            <p className="m-0 text-xs text-slate-500">Sign in to your restaurant workspace</p>
+          </div>
         </div>
 
-        <div className="login-tabs">
-          <button 
-            className={`login-tab ${loginMethod === 'email' ? 'active' : ''}`}
+        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 border border-slate-200 rounded mb-5">
+          <button
+            type="button"
+            className={`py-1.5 rounded text-xs font-semibold transition-colors ${
+              loginMethod === 'email'
+                ? 'bg-orange-600 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
             onClick={() => { setLoginMethod('email'); setError(""); }}
           >
             Email Login
           </button>
-          <button 
-            className={`login-tab ${loginMethod === 'phone' ? 'active' : ''}`}
+          <button
+            type="button"
+            className={`py-1.5 rounded text-xs font-semibold transition-colors ${
+              loginMethod === 'phone'
+                ? 'bg-orange-600 text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
             onClick={() => { setLoginMethod('phone'); setError(""); }}
           >
             Phone Login
           </button>
         </div>
 
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <div className="mb-4 px-3 py-2 rounded border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-800">
+            {error}
+          </div>
+        )}
 
         {loginMethod === "email" ? (
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="input-group-v2">
-              <Mail size={18} className="icon" />
-              <input 
-                placeholder="Email or Phone" 
-                value={identifier} 
-                onChange={(e) => setIdentifier(e.target.value)} 
-                required 
-              />
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Email or Phone
+              </label>
+              <div className="relative">
+                <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  placeholder="Enter email or phone"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
             </div>
 
-            <div className="input-group-v2">
-              <Lock size={18} className="icon" />
-              <input 
-                type={showPassword ? "text" : "password"} 
-                placeholder="Password" 
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
-                required 
-              />
-              <button type="button" className="eye-btn" onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                  Password
+                </label>
+                <Link to="/forgot-password" className="text-xs font-semibold text-orange-600 hover:underline">
+                  Forgot Password?
+                </Link>
+              </div>
+              <div className="relative">
+                <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full h-10 pl-9 pr-10 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
-            <div className="forgot-link">
-              <Link to="/forgot-password">Forgot Password?</Link>
-            </div>
-
-            <button className="submit-btn" disabled={loading}>
-              {loading ? <Loader2 size={20} className="spinner" /> : "Login"}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+            >
+              {loading ? <Loader2 size={18} className="animate-spin" /> : "Sign In"}
             </button>
           </form>
         ) : (
-          <div className="login-form">
+          <div>
             {!showOtpField ? (
-              <form onSubmit={handleSendOtp}>
-                <div className="input-group-v2">
-                  <Phone size={18} className="icon" />
-                  <input 
-                    placeholder="Phone (incl. +977)" 
-                    value={phoneNumber} 
-                    onChange={(e) => setPhoneNumber(e.target.value)} 
-                    required 
-                    type="tel"
-                  />
+              <form onSubmit={handleSendOtp} className="space-y-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Phone Number
+                  </label>
+                  <div className="relative">
+                    <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      placeholder="Phone (incl. +977)"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      required
+                      type="tel"
+                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                    />
+                  </div>
                 </div>
-                <button className="submit-btn" disabled={loading}>
-                  {loading ? <Loader2 size={20} className="spinner" /> : "Send SMS Code"}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                >
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : "Send SMS Code"}
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleVerifyOtp}>
-                <div className="input-group-v2">
-                  <Store size={18} className="icon" />
-                  <input 
-                    placeholder="6-digit OTP Code" 
-                    value={otp} 
-                    onChange={(e) => setOtp(e.target.value)} 
-                    required 
-                    maxLength={6}
-                  />
+              <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    6-digit OTP Code
+                  </label>
+                  <div className="relative">
+                    <Store size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      placeholder="Enter 6-digit code"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      required
+                      maxLength={6}
+                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                    />
+                  </div>
                 </div>
-                <button className="submit-btn" disabled={loading}>
-                  {loading ? <Loader2 size={20} className="spinner" /> : "Verify & Login"}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                >
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : "Verify & Login"}
                 </button>
-                <div className="forgot-link">
-                  <button type="button" className="text-btn" onClick={() => { resetRecaptcha(); setShowOtpField(false); }}>Change Phone Number</button>
+                <div className="text-right">
+                  <button
+                    type="button"
+                    className="text-xs font-semibold text-orange-600 hover:underline"
+                    onClick={() => { resetRecaptcha(); setShowOtpField(false); }}
+                  >
+                    Change Phone Number
+                  </button>
                 </div>
               </form>
             )}
           </div>
         )}
 
-        <div className="divider">
-          <span>OR CONTINUE WITH</span>
+        <div className="flex items-center gap-3 my-5">
+          <div className="h-px bg-slate-200 flex-1" />
+          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Or continue with</span>
+          <div className="h-px bg-slate-200 flex-1" />
         </div>
 
-        <button className="google-btn" onClick={handleGoogleLogin} disabled={loading}>
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+          className="w-full h-10 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-2.5 disabled:opacity-50 transition-colors"
+        >
           <GoogleIcon />
-          <span>Google</span>
+          <span>Continue with Google</span>
         </button>
 
-        <p className="footer-note">
-          New here? <Link to="/register"><span>Create your account</span></Link>
+        <p className="mt-5 mb-0 text-center text-xs text-slate-500">
+          New here?{' '}
+          <Link to="/register" className="font-semibold text-orange-600 hover:underline">
+            Create your account
+          </Link>
         </p>
       </motion.div>
     </div>

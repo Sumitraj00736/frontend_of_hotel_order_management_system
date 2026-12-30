@@ -7,7 +7,7 @@ const WebsiteQrPreview = ({ restaurantName, shareLink }) => (
       <div className="web-qr-logo">V</div>
       <div>
         <strong>{restaurantName}</strong>
-        <span>merorestro</span>
+        <span>RestroBos</span>
       </div>
     </div>
     <div className="web-qr-frame">

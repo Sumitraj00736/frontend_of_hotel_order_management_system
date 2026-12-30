@@ -341,7 +341,7 @@ export default function AiChatWorkspace({
     return (
       <div className="w-full h-[540px] flex flex-col items-center justify-center bg-white border border-orange-100 rounded-2xl shadow-sm gap-3">
         <Loader2 className="animate-spin text-orange-500" size={28} />
-        <p className="text-sm font-semibold text-slate-600">Loading Mero Restro AI Advisor...</p>
+        <p className="text-sm font-semibold text-slate-600">Loading RestroBos AI Advisor...</p>
       </div>
     );
   }
@@ -379,7 +379,7 @@ export default function AiChatWorkspace({
           </h2>
           <p className="text-sm text-slate-600 m-0 leading-relaxed">
             AI access for <strong>{aiStatus?.orgName || 'your restaurant'}</strong> is currently
-            turned off. Please contact <strong>Mero Restro Central Control</strong> to enable the
+            turned off. Please contact <strong>RestroBos Central Control</strong> to enable the
             AI Finance &amp; Restaurant Advisor for your organization.
           </p>
         </div>
@@ -833,7 +833,7 @@ export default function AiChatWorkspace({
               </button>
             </div>
             <p className="text-[10px] text-center text-slate-400 mt-1.5 mb-0">
-              AI answers strictly from your live Mero Restro database. Download any report as PDF, Excel, or CSV.
+              AI answers strictly from your live RestroBos database. Download any report as PDF, Excel, or CSV.
             </p>
           </div>
         </footer>

@@ -58,7 +58,7 @@ const AdminHeader = ({
           )}
         </div>
         <div className="mobile-admin-branding">
-          <span className="mobile-admin-brand-text">merorestro</span>
+          <span className="mobile-admin-brand-text">RestroBos</span>
           <span className="mobile-admin-brand-mark">V</span>
           <AdminProfileMenu
             user={currentUser}

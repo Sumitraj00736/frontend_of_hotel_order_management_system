@@ -127,7 +127,7 @@ export const settingsNavGroups = [
     ]
   },
   {
-    title: 'MeroRestro Setting',
+    title: 'RestroBos Setting',
     items: [
       { id: 'support', label: 'Support & Feedback', icon: <HelpCircle size={13} /> },
       { id: 'release', label: 'Release Notes', icon: <FileText size={13} /> }

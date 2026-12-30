@@ -64,7 +64,7 @@ const WaiterHeader = ({ user, onLogout }) => {
           )}
         </div>
         <div className="mobile-admin-branding">
-          <span className="mobile-admin-brand-text">merorestro</span>
+          <span className="mobile-admin-brand-text">RestroBos</span>
           <span className="mobile-admin-brand-mark">V</span>
           <AdminProfileMenu user={{ ...user, name: displayUser }} organizationName={displayName} showSettingsMenu={false} onLogout={onLogout} />
         </div>

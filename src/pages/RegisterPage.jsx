@@ -171,8 +171,8 @@ const RegisterPage = () => {
             fontWeight: '900',
             fontSize: '36px',
             border: '4px solid rgba(255,255,255,0.1)'
-          }}>M</div>
-          <h2 className="brand">MeroRestro</h2>
+          }}>R</div>
+          <h2 className="brand">RestroBos</h2>
           <p className="subtitle">
             {step === 1 ? "Create your owner account" : "Set up your restaurant empire"}
           </p>

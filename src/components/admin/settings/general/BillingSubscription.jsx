@@ -75,7 +75,7 @@ const BillingSubscription = ({ data }) => {
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 text-[11px] font-bold">
-              <Sparkles size={11} /> merorestro {plan.name || '15-Day Free Trial'}
+              <Sparkles size={11} /> RestroBos {plan.name || '15-Day Free Trial'}
             </span>
             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
               plan.status === 'expired' || plan.status === 'suspended'
@@ -110,7 +110,7 @@ const BillingSubscription = ({ data }) => {
 
         <div className="text-xs text-slate-300 sm:text-right">
           <div className="font-bold text-white">Need an upgrade or renewal?</div>
-          <div className="mt-0.5">Contact Mero Restro Central Control Administrator</div>
+          <div className="mt-0.5">Contact RestroBos Central Control Administrator</div>
         </div>
       </div>
 
