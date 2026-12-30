@@ -9,13 +9,13 @@ export const getPlanBadgeMeta = (sub) => {
   if (!rawName) return null;
 
   const upper = rawName.toUpperCase();
-  let tone = 'bg-slate-100 text-slate-700';
+  let tone = 'bg-slate-100 text-slate-700 border-slate-200';
   if (sub.isTrial || upper.includes('TRIAL')) {
-    tone = 'bg-sky-100 text-sky-700';
+    tone = 'bg-sky-50 text-sky-700 border-sky-200';
   } else if (upper.includes('PRO') || upper.includes('ENTERPRISE') || upper.includes('PREMIUM')) {
-    tone = 'bg-amber-100 text-amber-700';
+    tone = 'bg-amber-50 text-amber-800 border-amber-200';
   } else if (upper.includes('STARTER') || upper.includes('BASIC')) {
-    tone = 'bg-emerald-100 text-emerald-700';
+    tone = 'bg-emerald-50 text-emerald-700 border-emerald-200';
   }
 
   return {

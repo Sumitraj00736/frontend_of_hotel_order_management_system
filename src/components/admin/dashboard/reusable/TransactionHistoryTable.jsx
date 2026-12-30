@@ -30,28 +30,28 @@ const TransactionHistoryTable = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-6">
+    <div className="bg-white rounded-md border border-slate-200 p-5 mb-6">
       {/* Header and Filter Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100 mb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-4">
         <div>
-          <h3 className="text-base font-extrabold text-slate-800 tracking-tight">Transaction History</h3>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Recent payment activity across the branch.</p>
+          <h3 className="text-sm font-bold text-slate-900 tracking-tight m-0">Transaction History</h3>
+          <p className="text-xs font-medium text-slate-500 mt-0.5 mb-0">Recent payment activity across the branch.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
-            className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:border-orange-500"
+            className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded bg-white text-slate-700 focus:outline-none focus:border-slate-500"
             value={filters?.dateFrom || ''}
             onChange={(e) => onFilterChange?.({ dateFrom: e.target.value })}
           />
           <input
             type="date"
-            className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:border-orange-500"
+            className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded bg-white text-slate-700 focus:outline-none focus:border-slate-500"
             value={filters?.dateTo || ''}
             onChange={(e) => onFilterChange?.({ dateTo: e.target.value })}
           />
           <button 
-            className="px-3.5 py-1.5 text-xs font-bold border border-slate-200 hover:border-orange-500 hover:text-orange-500 hover:bg-orange-50/50 transition-all rounded-lg bg-white text-slate-600"
+            className="px-3 py-1 text-xs font-semibold border border-slate-300 hover:bg-slate-100 transition-colors rounded bg-white text-slate-700"
             onClick={onExport}
           >
             Export CSV
@@ -62,7 +62,7 @@ const TransactionHistoryTable = ({
       {/* Table Data */}
       <div className="overflow-x-auto">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-12 px-4 bg-slate-50/55 rounded-xl border border-slate-100">
+          <div className="flex flex-col items-center justify-center text-center py-10 px-4 bg-slate-50 rounded border border-slate-200">
             <span className="text-3xl mb-2">💸</span>
             <h4 className="text-xs font-extrabold text-slate-800 tracking-tight">No transactions found</h4>
             <p className="text-[11px] font-semibold text-slate-400 mt-1">

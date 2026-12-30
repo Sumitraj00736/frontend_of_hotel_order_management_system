@@ -10,23 +10,23 @@ const OverviewSalesByStaff = ({ items = [] }) => {
   }));
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4">
+    <div className="bg-white rounded-md border border-slate-200 p-4 flex flex-col gap-3.5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <span className="p-2 rounded-xl bg-orange-50 border border-orange-100 text-orange-500">
-              <Users size={16} />
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+            <span className="p-1.5 rounded bg-slate-50 border border-slate-200 text-slate-600">
+              <Users size={14} />
             </span>
             Sales by Staff
           </div>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Top performing staff members</p>
+          <p className="text-[11px] font-medium text-slate-500 mt-1 mb-0">Top performing staff members</p>
         </div>
-        <button className="text-xs font-bold text-orange-500 hover:underline">View All</button>
+        <button className="text-xs font-semibold text-orange-600 hover:underline">View All</button>
       </div>
 
       {items.length === 0 ? (
-        <div className="flex items-center justify-center bg-slate-50/60 rounded-xl border border-slate-100 py-10 text-xs font-semibold text-slate-400">
+        <div className="flex items-center justify-center bg-slate-50 rounded border border-slate-200 py-10 text-xs font-medium text-slate-400">
           No orders by staff yet.
         </div>
       ) : (
@@ -40,9 +40,9 @@ const OverviewSalesByStaff = ({ items = [] }) => {
                 <YAxis tick={{ fontSize: 11, fontWeight: 600, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(value) => [`Rs ${value.toLocaleString()}`, 'Sales']}
-                  contentStyle={{ fontSize: 12, fontWeight: 700, borderRadius: 10, border: '1px solid #f1f5f9' }}
+                  contentStyle={{ fontSize: 12, fontWeight: 600, borderRadius: 6, border: '1px solid #e2e8f0' }}
                 />
-                <Bar dataKey="sales" fill="#f97316" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="sales" fill="#ea580c" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -50,14 +50,14 @@ const OverviewSalesByStaff = ({ items = [] }) => {
           {/* Staff List */}
           <div className="flex flex-col gap-1 mt-1">
             {topFive.map((row, index) => (
-              <div key={row._id || row.name || index} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-slate-50 transition-colors">
+              <div key={row._id || row.name || index} className="flex items-center justify-between py-1.5 px-2.5 rounded hover:bg-slate-50 transition-colors">
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-600 text-[10px] font-black flex items-center justify-center">
+                  <span className="w-5 h-5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold flex items-center justify-center">
                     {index + 1}
                   </span>
-                  <span className="text-xs font-semibold text-slate-700">{row.name || 'Staff'}</span>
+                  <span className="text-xs font-medium text-slate-700">{row.name || 'Staff'}</span>
                 </div>
-                <span className="text-xs font-black text-slate-800">Rs {(Number(row.sales) || 0).toLocaleString()}</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums">Rs {(Number(row.sales) || 0).toLocaleString()}</span>
               </div>
             ))}
           </div>

@@ -25,7 +25,7 @@ export default function DayBookHistoryTable({ rows = [], loading, onSelectRow })
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div className="bg-white rounded-md border border-slate-200 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse text-[11px]">
           <thead className="bg-slate-50">

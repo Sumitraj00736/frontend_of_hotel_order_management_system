@@ -3,7 +3,7 @@
  * Restaurant / branch selector — mirrors admin SidebarLocation.
  */
 import React from 'react';
-import { ChevronDown, Building2, Sparkles } from 'lucide-react';
+import { ChevronDown, Building2 } from 'lucide-react';
 import { usePlanBadge } from '../../../utils/planBadge.js';
 
 const KitchenSidebarLocation = ({
@@ -27,26 +27,25 @@ const KitchenSidebarLocation = ({
         onClick={() => isOpen && setBranchOpen((v) => !v)}
         className={`
           w-full flex items-center gap-2.5
-          px-3 py-2.5 rounded-xl
-          bg-gradient-to-br from-orange-50 to-amber-50
-          border border-orange-100
-          transition-colors hover:border-orange-200
+          px-2.5 py-2 rounded-md
+          bg-slate-50 border border-slate-200
+          transition-colors hover:bg-slate-100/80 hover:border-slate-300
           ${compact ? 'justify-center' : ''}
         `}
       >
         {/* Icon */}
-        <div className="w-7 h-7 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
-          <Building2 size={14} className="text-orange-500" />
+        <div className="w-7 h-7 rounded bg-white border border-slate-200 flex items-center justify-center shrink-0">
+          <Building2 size={14} className="text-slate-600" />
         </div>
 
         {/* Text */}
         {!compact && (
           <div className="flex-1 min-w-0 text-left">
-            <div className="text-[12px] font-bold text-slate-800 truncate leading-tight">
+            <div className="text-[12px] font-semibold text-slate-900 truncate leading-tight">
               {restaurantName}
             </div>
             {activeBranch?.branchName && (
-              <div className="text-[10px] text-slate-400 font-medium truncate">
+              <div className="text-[10px] text-slate-500 font-medium truncate">
                 {activeBranch.branchName}
               </div>
             )}
@@ -59,9 +58,9 @@ const KitchenSidebarLocation = ({
             {planBadge && (
               <span
                 title={planBadge.title}
-                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold ${planBadge.tone}`}
+                className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-bold tracking-wide ${planBadge.tone}`}
               >
-                <Sparkles size={8} /> {planBadge.label}
+                {planBadge.label}
               </span>
             )}
             <ChevronDown
@@ -74,15 +73,15 @@ const KitchenSidebarLocation = ({
 
       {/* Branch dropdown */}
       {branchOpen && !compact && (
-        <div className="mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl shadow-slate-200/60 p-2 flex flex-col gap-1 z-50 relative">
+        <div className="mt-1.5 bg-white border border-slate-200 rounded-md shadow-md p-1.5 flex flex-col gap-0.5 z-50 relative">
           {branches.map((b) => (
             <button
               key={b.branchId || b._id}
               onClick={() => { setBranchId(b.branchId || b._id); window.location.reload(); }}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-semibold text-left transition-colors
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded text-[12px] font-medium text-left transition-colors
                 ${activeBranchId === (b.branchId || b._id)
-                  ? 'bg-orange-50 text-orange-600 border border-orange-200'
-                  : 'text-slate-600 hover:bg-slate-50 border border-transparent'}`}
+                  ? 'bg-orange-50 text-orange-700 border border-orange-200'
+                  : 'text-slate-700 hover:bg-slate-50 border border-transparent'}`}
             >
               {b.branchName || b.name || b.code || 'Branch'}
             </button>

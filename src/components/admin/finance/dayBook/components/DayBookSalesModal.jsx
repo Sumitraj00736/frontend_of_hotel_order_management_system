@@ -15,28 +15,23 @@ const DayBookSalesModal = ({ open, onClose, netSales }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className="w-full max-w-md bg-white rounded-md shadow-lg border border-slate-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-              <FileText size={16} />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 m-0">Net Sales Breakdown</h3>
-              <p className="text-[11px] text-slate-500 m-0">Selected day summary by payment channel</p>
-            </div>
+        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 m-0">Net Sales Breakdown</h3>
+            <p className="text-[11px] text-slate-500 m-0">Selected day summary by payment channel</p>
           </div>
           <button
             type="button"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
             onClick={onClose}
             aria-label="Close"
           >
@@ -44,17 +39,17 @@ const DayBookSalesModal = ({ open, onClose, netSales }) => {
           </button>
         </div>
 
-        <div className="p-5 space-y-2">
+        <div className="p-4">
           {netSales ? (
-            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            <div className="divide-y divide-slate-200 border border-slate-200 rounded overflow-hidden">
               {rows.map((r) => (
                 <div
                   key={r.label}
-                  className={`flex items-center justify-between px-3.5 py-2.5 text-xs ${
+                  className={`flex items-center justify-between px-3 py-2 text-xs ${
                     r.highlight === 'emerald'
-                      ? 'bg-emerald-50/80 font-bold text-emerald-800'
+                      ? 'bg-emerald-50 font-bold text-emerald-800'
                       : r.highlight === 'rose'
-                      ? 'bg-rose-50/60 font-semibold text-rose-700'
+                      ? 'bg-rose-50 font-semibold text-rose-700'
                       : 'bg-white text-slate-700 font-medium'
                   }`}
                 >
@@ -68,10 +63,10 @@ const DayBookSalesModal = ({ open, onClose, netSales }) => {
           )}
         </div>
 
-        <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex justify-end">
+        <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex justify-end">
           <button
             type="button"
-            className="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors"
+            className="px-3.5 py-1.5 rounded bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
             onClick={onClose}
           >
             Done

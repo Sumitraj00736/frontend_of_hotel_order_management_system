@@ -8,23 +8,23 @@ const OverviewTopCustomers = ({ items = [] }) => {
   const topTotal = items[0]?.total || 0;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4">
+    <div className="bg-white rounded-md border border-slate-200 p-4 flex flex-col gap-3.5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <span className="p-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-500">
-              <UserRound size={16} />
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+            <span className="p-1.5 rounded bg-slate-50 border border-slate-200 text-slate-600">
+              <UserRound size={14} />
             </span>
             Top Customers
           </div>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Customers by spend</p>
+          <p className="text-[11px] font-medium text-slate-500 mt-1 mb-0">Customers by spend</p>
         </div>
-        <button className="text-xs font-bold text-orange-500 hover:underline">View All</button>
+        <button className="text-xs font-semibold text-orange-600 hover:underline">View All</button>
       </div>
 
       {items.length === 0 ? (
-        <div className="flex items-center justify-center bg-slate-50/60 rounded-xl border border-slate-100 py-10 text-xs font-semibold text-slate-400">
+        <div className="flex items-center justify-center bg-slate-50 rounded border border-slate-200 py-10 text-xs font-medium text-slate-400">
           No customer orders yet.
         </div>
       ) : (
@@ -54,7 +54,7 @@ const OverviewTopCustomers = ({ items = [] }) => {
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[10px] font-semibold text-slate-400">Top</span>
-                <span className="text-lg font-black text-slate-800">{items.length}</span>
+                <span className="text-lg font-bold text-slate-900">{items.length}</span>
               </div>
             </div>
 
@@ -62,8 +62,8 @@ const OverviewTopCustomers = ({ items = [] }) => {
             <div className="flex flex-col gap-2 flex-1">
               {topFour.map((row, idx) => (
                 <div key={row._id || row.name || idx} className="flex items-center gap-2">
-                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[idx]}`} />
-                  <span className="text-xs font-semibold text-slate-600 truncate">
+                  <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${dotColors[idx]}`} />
+                  <span className="text-xs font-medium text-slate-700 truncate">
                     {row._id || row.name || 'Customer'}
                   </span>
                 </div>
@@ -72,13 +72,13 @@ const OverviewTopCustomers = ({ items = [] }) => {
           </div>
 
           {/* Highlight Top Customer */}
-          <div className="bg-slate-50/60 rounded-xl border border-slate-100 p-4">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Top Customer</p>
+          <div className="bg-slate-50 rounded border border-slate-200 p-3.5">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Top Customer</p>
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-bold text-slate-800">{items[0]?._id || items[0]?.name || 'Customer'}</span>
-              <span className="text-sm font-black text-orange-500">Rs {Number(topTotal || 0).toLocaleString()}</span>
+              <span className="text-sm font-bold text-orange-600 tabular-nums">Rs {Number(topTotal || 0).toLocaleString()}</span>
             </div>
-            <button className="flex items-center gap-2 w-full justify-center py-2 text-xs font-bold border border-slate-200 rounded-lg text-slate-500 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50/50 transition-all">
+            <button className="flex items-center gap-2 w-full justify-center py-1.5 text-xs font-semibold border border-slate-300 rounded bg-white text-slate-700 hover:bg-slate-100 transition-colors">
               <Download size={13} />
               Export Customer Data
             </button>

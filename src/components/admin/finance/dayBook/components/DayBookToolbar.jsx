@@ -23,7 +23,7 @@ const DayBookToolbar = ({ dayValue, rangeFrom, rangeTo, onDayChange, onSalesSumm
         <span className="font-semibold text-slate-800">{formatRangeDate(rangeFrom)}</span>
         <span className="font-medium text-slate-500 ml-1">To:</span>
         <div
-          className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-700 bg-white border border-slate-300 rounded-lg"
+          className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-slate-700 bg-white border border-slate-300 rounded"
           title={rangeTo ? `Ends: ${formatRangeDate(rangeTo)}` : undefined}
         >
           <input
@@ -39,18 +39,18 @@ const DayBookToolbar = ({ dayValue, rangeFrom, rangeTo, onDayChange, onSalesSumm
       <button
         type="button"
         onClick={onSalesSummary}
-        className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+        className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-300 rounded hover:bg-slate-200 transition-colors"
       >
-        <FileText className="w-3.5 h-3.5" />
+        <FileText className="w-3.5 h-3.5 text-slate-500" />
         Sales Summary
       </button>
 
       <button
         type="button"
         onClick={onHistory}
-        className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 transition-colors"
+        className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 transition-colors"
       >
-        <History className="w-3.5 h-3.5" />
+        <History className="w-3.5 h-3.5 text-slate-500" />
         History
       </button>
 
@@ -58,7 +58,7 @@ const DayBookToolbar = ({ dayValue, rangeFrom, rangeTo, onDayChange, onSalesSumm
         type="button"
         onClick={onCloseDay}
         disabled={loading}
-        className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-white bg-amber-600 border border-amber-600 rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-white bg-orange-600 border border-orange-600 rounded hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         <Lock className="w-3.5 h-3.5" />
         Close Day

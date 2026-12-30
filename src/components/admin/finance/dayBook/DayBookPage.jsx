@@ -105,7 +105,7 @@ export default function DayBookPage({ onNavigateHistory }) {
             onClick={load}
             disabled={loading}
             title="Refresh"
-            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded hover:bg-slate-50 disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -115,7 +115,7 @@ export default function DayBookPage({ onNavigateHistory }) {
             onClick={handleExport}
             disabled={loading || !summary}
             title="Export CSV"
-            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded hover:bg-slate-50 disabled:opacity-50 transition-colors"
           >
             <FileDown className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
@@ -134,17 +134,17 @@ export default function DayBookPage({ onNavigateHistory }) {
           <div className="space-y-6">
             <DayBookGrid summary={summary} totals={totals} />
             {voidAudit?.items?.length > 0 && (
-              <div className="bg-white rounded-xl shadow-sm border border-rose-200 overflow-hidden">
-                <div className="px-4 py-3 bg-rose-50/70 border-b border-rose-100 flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-white rounded-md border border-slate-200 overflow-hidden">
+                <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="m-0 text-sm font-extrabold text-rose-900">
+                    <h3 className="m-0 text-xs font-bold text-slate-900">
                       Voided Items Audit ({voidAudit.count})
                     </h3>
-                    <p className="m-0 text-xs text-rose-700">
+                    <p className="m-0 text-[11px] text-slate-500">
                       Prepared items voided during this day (billed Rs 0; inventory remains deducted)
                     </p>
                   </div>
-                  <span className="rounded-full bg-white border border-rose-200 px-3 py-1 text-xs font-extrabold text-rose-700">
+                  <span className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
                     Original Value: Rs {Number(voidAudit.totalAmount || 0).toLocaleString()}
                   </span>
                 </div>
