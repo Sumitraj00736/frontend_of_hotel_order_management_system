@@ -93,7 +93,7 @@ export default function PurchaseReturnsTab({ dateFrom, dateTo, refreshKey, setLo
             <button
               type="button"
               onClick={onAddReturn}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm self-start sm:self-center"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold self-start sm:self-center"
             >
               <Plus size={14} /> Add Return
             </button>

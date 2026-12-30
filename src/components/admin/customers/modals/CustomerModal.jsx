@@ -65,7 +65,7 @@ const CustomerModal = ({ form, setForm, onClose, onSave }) => {
               <div className="flex gap-2">
                 {[
                   { val: 'dr', label: 'To Collect (Dr)', active: 'bg-emerald-500 text-white border-emerald-500', inactive: 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400' },
-                  { val: 'cr', label: 'To Pay (Cr)',     active: 'bg-rose-500 text-white border-rose-500',       inactive: 'bg-white text-slate-600 border-slate-200 hover:border-rose-400' },
+                  { val: 'cr', label: 'To Pay (Cr)',     active: 'bg-orange-600 text-white border-orange-600',   inactive: 'bg-white text-slate-600 border-slate-200 hover:border-orange-400' },
                 ].map((opt) => (
                   <button
                     key={opt.val}

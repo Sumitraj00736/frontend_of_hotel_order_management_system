@@ -302,7 +302,7 @@ const AdminDeliveryCartPanel = ({
             <RotateCcw size={15} className="mr-1.5" />
             <span>Reset Details</span>
           </button>
-          <button className="delivery-primary-btn flex-1 py-2.5 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" type="button" onClick={onConfirm} disabled={isConfirmDisabled}>
+          <button className="delivery-primary-btn flex-1 py-2.5 px-3 rounded bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" type="button" onClick={onConfirm} disabled={isConfirmDisabled}>
             Confirm Order
           </button>
         </div>

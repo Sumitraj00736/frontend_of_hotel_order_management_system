@@ -337,7 +337,7 @@ export default function PurchaseReturnFormModal({ open, onClose, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm disabled:opacity-50"
+              className="px-5 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save Purchase Return'}
             </button>

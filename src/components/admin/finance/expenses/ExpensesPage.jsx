@@ -326,7 +326,7 @@ export default function ExpensesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm"
+                  className="px-5 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold"
                 >
                   Add Expense
                 </button>

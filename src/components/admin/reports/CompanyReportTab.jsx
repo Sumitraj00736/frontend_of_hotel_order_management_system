@@ -275,7 +275,7 @@ const CompanyReportTab = ({
           </div>
           <button
             type="button"
-            className="h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
             onClick={() => {
               if (!expenseForm.amount || !expenseForm.title) return;
               onCreateExpense?.({

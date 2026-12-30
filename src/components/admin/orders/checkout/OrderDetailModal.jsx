@@ -888,7 +888,7 @@ const OrderDetailModal = ({
                     onClick={() => setVoidReason(preset)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
                       voidReason === preset
-                        ? 'bg-rose-600 text-white border-rose-600'
+                        ? 'bg-orange-600 text-white border-orange-600'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50'
                     }`}
                   >
@@ -931,7 +931,7 @@ const OrderDetailModal = ({
                 <button
                   type="submit"
                   disabled={voiding}
-                  className="px-4 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm disabled:opacity-50"
+                  className="px-4 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold disabled:opacity-50"
                 >
                   {voiding ? 'Voiding...' : 'Confirm Void'}
                 </button>

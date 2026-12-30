@@ -95,7 +95,7 @@ export default function SalesReturnsTab({ dateFrom, dateTo, refreshKey, setLoadi
             <button
               type="button"
               onClick={onAddReturn}
-              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm self-start sm:self-center transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold self-start sm:self-center transition-colors"
             >
               <Plus size={14} /> New Sales Return
             </button>
@@ -113,7 +113,7 @@ export default function SalesReturnsTab({ dateFrom, dateTo, refreshKey, setLoadi
               <button
                 type="button"
                 onClick={onAddReturn}
-                className="mt-2 inline-flex items-center gap-1.5 px-4 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold"
+                className="mt-2 inline-flex items-center gap-1.5 px-4 h-9 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold"
               >
                 <Plus size={14} /> Add Sales Return
               </button>
