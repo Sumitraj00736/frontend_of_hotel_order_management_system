@@ -1,13 +1,25 @@
 {
   "name": "RestroBos",
   "short_name": "RestroBos",
-  "description": "Hotel order and operations management application",
-  "theme_color": "#fc8019",
+  "description": "Restaurant order and operations management application",
+  "theme_color": "#ea580c",
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
   "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "/icon.svg",
       "sizes": "any",

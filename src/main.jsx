@@ -42,17 +42,14 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
               registration.installing?.scriptURL ||
               registration.waiting?.scriptURL ||
               '';
-            return !scriptUrl.includes('firebase-messaging-sw.js');
+            return !scriptUrl.includes('firebase-messaging-sw.js') && !scriptUrl.includes('sw.js');
           })
           .map((registration) => registration.unregister())
       );
 
-      if ('caches' in window) {
-        const cacheKeys = await caches.keys();
-        await Promise.all(cacheKeys.map((key) => caches.delete(key)));
-      }
+      await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
     } catch (error) {
-      console.error('Failed to reset stale caches:', error);
+      console.error('Failed to register PWA service worker:', error);
     }
   });
 }

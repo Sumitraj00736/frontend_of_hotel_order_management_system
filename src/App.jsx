@@ -8,6 +8,7 @@ import KitchenDashboard from './pages/KitchenDashboard.jsx';
 import GuestTablePage from './pages/GuestTablePage.jsx';
 import PublicCafePage from './pages/PublicCafePage.jsx';
 import NotificationPermissionModal from './components/common/NotificationPermissionModal.jsx';
+import PwaInstallModal from './components/common/PwaInstallModal.jsx';
 import ForgotPassword from './pages/auth/ForgotPassword.jsx';
 import ResetPassword from './pages/auth/ResetPassword.jsx';
 import { useAuth } from './contexts/AuthContext.jsx';
@@ -103,6 +104,7 @@ const App = () => {
   return (
     <>
       <NotificationPermissionModal />
+      <PwaInstallModal />
       <Routes>
       <Route 
         path="/" 
