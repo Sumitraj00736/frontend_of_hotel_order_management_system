@@ -65,7 +65,7 @@ export default function AiFloatingButton({ isAllowedRole = false, hidden = false
         type="button"
         onClick={handleOpen}
         aria-label="Open AI Advisor"
-        className="fixed bottom-5 right-5 z-[1100] group inline-flex items-center gap-2 px-4 h-12 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg shadow-orange-500/30 hover:shadow-xl transition-all cursor-pointer border-0"
+        className="fixed bottom-16 right-5 z-[1100] group inline-flex items-center gap-2 px-4 h-11 rounded-md bg-orange-600 hover:bg-orange-700 text-white shadow-md transition-colors cursor-pointer border-0"
       >
         <MessagesSquare size={18} className="group-hover:scale-110 transition-transform" />
         <span className="text-xs font-extrabold tracking-wide hidden sm:inline">AI Advisor</span>
