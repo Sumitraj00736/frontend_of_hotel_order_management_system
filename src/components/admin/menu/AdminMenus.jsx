@@ -73,9 +73,9 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
   return (
     <div className="p-4 md:p-6 flex flex-col gap-5">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/80 rounded-md p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+          <div className="w-11 h-11 rounded-md bg-orange-600 text-white flex items-center justify-center shadow-md shrink-0">
             <UtensilsCrossed size={21} />
           </div>
           <div>
@@ -96,7 +96,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
             <Search size={15} className="absolute left-3 text-slate-400 pointer-events-none" />
             <input
               type="text"
-              className="w-full h-10 bg-slate-50 text-slate-800 text-xs font-semibold pl-9 pr-8 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+              className="w-full h-10 bg-slate-50 text-slate-800 text-xs font-semibold pl-9 pr-8 rounded-md border border-slate-200 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
               placeholder="Search menu items..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -114,7 +114,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
           </div>
 
           <select
-            className="h-10 px-3 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-orange-500"
+            className="h-10 px-3 text-xs font-semibold bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:border-orange-500"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter by category"
@@ -130,7 +130,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm shadow-orange-500/20 transition-all"
+            className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-sm transition-all"
           >
             <Plus size={15} />
             {showForm ? 'Hide Form' : 'Add Menu'}
@@ -140,8 +140,8 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
 
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+        <div className="bg-white border border-slate-200/80 rounded-md p-4 flex items-center gap-3.5 shadow-sm">
+          <div className="w-10 h-10 rounded-md bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
             <UtensilsCrossed size={18} />
           </div>
           <div>
@@ -149,8 +149,8 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
             <div className="text-lg font-extrabold text-slate-900">{stats.total}</div>
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="bg-white border border-slate-200/80 rounded-md p-4 flex items-center gap-3.5 shadow-sm">
+          <div className="w-10 h-10 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <CheckCircle2 size={18} />
           </div>
           <div>
@@ -158,8 +158,8 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
             <div className="text-lg font-extrabold text-slate-900">{stats.available}</div>
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <div className="bg-white border border-slate-200/80 rounded-md p-4 flex items-center gap-3.5 shadow-sm">
+          <div className="w-10 h-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
             <Layers size={18} />
           </div>
           <div>
@@ -171,7 +171,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
 
       {/* Add Menu Form Card */}
       {showForm && (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+        <div className="bg-white border border-slate-200/80 rounded-md p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
             <div>
               <h6 className="text-sm font-extrabold text-slate-900 m-0">Add New Menu Item</h6>
@@ -185,7 +185,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                 Item Name *
               </label>
               <input
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                className="w-full h-10 px-3.5 rounded-md border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
                 placeholder="e.g. Chicken Momo"
                 value={menuForm.name}
                 onChange={(e) => setMenuForm({ ...menuForm, name: e.target.value })}
@@ -197,7 +197,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                 Category *
               </label>
               <select
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                className="w-full h-10 px-3 rounded-md border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
                 value={menuForm.category}
                 onChange={(e) => setMenuForm({ ...menuForm, category: e.target.value })}
               >
@@ -217,7 +217,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
               <input
                 type="number"
                 min="0"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
+                className="w-full h-10 px-3.5 rounded-md border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white transition-all"
                 placeholder="0"
                 value={menuForm.price}
                 onChange={(e) => setMenuForm({ ...menuForm, price: e.target.value })}
@@ -225,7 +225,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
             </div>
 
             <div className="md:col-span-3 flex items-center gap-2">
-              <label className="flex-1 h-10 inline-flex items-center justify-center gap-2 px-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:border-orange-400 hover:bg-orange-50/40 text-xs font-bold text-slate-700 cursor-pointer transition-all mb-0">
+              <label className="flex-1 h-10 inline-flex items-center justify-center gap-2 px-3 rounded-md border border-dashed border-slate-300 bg-slate-50 hover:border-orange-400 hover:bg-orange-50/40 text-xs font-bold text-slate-700 cursor-pointer transition-all mb-0">
                 <Upload size={14} className="text-orange-500" />
                 {uploading ? 'Uploading...' : menuForm.imageUrl ? 'Change Photo' : 'Upload Photo'}
                 <input
@@ -240,7 +240,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                 type="button"
                 disabled={uploading || saving}
                 onClick={handleCreate}
-                className="h-10 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm disabled:opacity-50 transition-all shrink-0"
+                className="h-10 px-4 rounded-md text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-sm disabled:opacity-50 transition-all shrink-0"
               >
                 {saving ? 'Saving...' : 'Save Item'}
               </button>
@@ -254,7 +254,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                   <img
                     src={menuForm.imageUrl}
                     alt="Menu preview"
-                    className="w-12 h-12 rounded-xl object-cover border border-slate-200"
+                    className="w-12 h-12 rounded-md object-cover border border-slate-200"
                   />
                   <span className="text-xs font-semibold text-slate-600">Image ready</span>
                   <button
@@ -283,7 +283,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
             return (
               <div
                 key={menu._id}
-                className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-orange-200 transition-all flex flex-col group"
+                className="bg-white border border-slate-200/80 rounded-md overflow-hidden shadow-sm hover:shadow-md hover:border-orange-200 transition-all flex flex-col group"
               >
                 <div className="relative h-40 bg-slate-100 overflow-hidden">
                   {menu.imageUrl ? (
@@ -299,7 +299,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                     </div>
                   )}
                   <span
-                    className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm backdrop-blur-sm ${
+                    className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm ${
                       isAvailable
                         ? 'bg-emerald-50/95 text-emerald-700 border border-emerald-200'
                         : 'bg-slate-100/95 text-slate-600 border border-slate-200'
@@ -328,7 +328,7 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
                   <div className="mt-auto pt-2.5 border-t border-slate-100 flex justify-end">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 text-xs font-bold text-slate-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 text-xs font-bold text-slate-700 transition-colors"
                       onClick={() => onEditMenu(menu)}
                     >
                       <Pencil size={13} />
@@ -341,8 +341,8 @@ const AdminMenus = ({ menus = [], categories = [], menuForm, setMenuForm, onCrea
           })}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200/80 rounded-2xl py-14 px-4 text-center shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-3">
+        <div className="bg-white border border-slate-200/80 rounded-md py-14 px-4 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-md bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-3">
             <UtensilsCrossed size={22} />
           </div>
           <h6 className="text-sm font-extrabold text-slate-800 m-0">No menu items found</h6>

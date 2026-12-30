@@ -32,7 +32,7 @@ export default function MenuPagination({ catalog, label = 'items' }) {
   return (
     <nav
       aria-label="Pagination"
-      className="mt-4 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      className="mt-4 flex flex-col gap-3 rounded-md border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <div role="status" className="text-xs font-medium text-slate-500">
         {error ? (
@@ -41,7 +41,7 @@ export default function MenuPagination({ catalog, label = 'items' }) {
             <button
               type="button"
               onClick={refresh}
-              className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+              className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
             >
               <RefreshCw size={11} />
               Retry
@@ -69,7 +69,7 @@ export default function MenuPagination({ catalog, label = 'items' }) {
           aria-label="Previous page"
           disabled={loading || safePage <= 1}
           onClick={() => setPage(Math.max(1, safePage - 1))}
-          className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft size={14} />
           <span className="hidden sm:inline">Prev</span>
@@ -90,8 +90,8 @@ export default function MenuPagination({ catalog, label = 'items' }) {
                 onClick={() => setPage(item)}
                 className={
                   item === safePage
-                    ? 'inline-flex h-8 min-w-[32px] items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 text-xs font-extrabold text-white shadow-sm tabular-nums'
-                    : 'inline-flex h-8 min-w-[32px] items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 tabular-nums disabled:opacity-50'
+                    ? 'inline-flex h-8 min-w-[32px] items-center justify-center rounded-md bg-orange-600 px-2.5 text-xs font-extrabold text-white shadow-sm tabular-nums'
+                    : 'inline-flex h-8 min-w-[32px] items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 tabular-nums disabled:opacity-50'
                 }
               >
                 {item}
@@ -105,7 +105,7 @@ export default function MenuPagination({ catalog, label = 'items' }) {
           aria-label="Next page"
           disabled={loading || safePage >= totalPages}
           onClick={() => setPage(Math.min(totalPages, safePage + 1))}
-          className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight size={14} />

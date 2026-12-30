@@ -18,8 +18,8 @@ const toneMap = {
 const CustomerKpiGrid = ({ totals }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-6 pt-5">
     {kpiConfig.map(({ key, label, icon, tone }) => (
-      <div key={key} className={`bg-white rounded-2xl border p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow ${toneMap[tone]}`}>
-        <div className={`p-3 rounded-xl border ${toneMap[tone]}`}>{icon}</div>
+      <div key={key} className={`bg-white rounded-md border p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow ${toneMap[tone]}`}>
+        <div className={`p-3 rounded-md border ${toneMap[tone]}`}>{icon}</div>
         <div>
           <p className="text-xs font-bold text-slate-500">{label}</p>
           <p className="text-lg font-black text-slate-800 mt-0.5">{fmt(totals[key])}</p>

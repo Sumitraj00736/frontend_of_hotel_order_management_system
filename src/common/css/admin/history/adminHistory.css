@@ -14,7 +14,7 @@
 .hist-stat-icon {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: rgba(245, 165, 36, 0.1);
   display: flex;
   align-items: center;
@@ -50,7 +50,7 @@
   width: 100%;
   padding: 9px 36px 9px 32px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
   background: #fff;
   color: var(--text);
@@ -80,7 +80,7 @@
 .hist-select {
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
   background: #fff;
   color: var(--text);
@@ -99,7 +99,7 @@
   gap: 2px;
   background: #f3f4f6;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .hist-view-btn {
@@ -182,9 +182,9 @@
 .hist-card {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -201,12 +201,12 @@
   right: 0;
   height: 3px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  border-radius: 16px 16px 0 0;
+  border-radius: 6px 16px 0 0;
 }
 
 .hist-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 /* Card Header */
@@ -222,7 +222,7 @@
 .hist-table-badge {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: rgba(245, 165, 36, 0.1);
   display: flex;
   align-items: center;
@@ -247,7 +247,7 @@
 .hist-receipt {
   background: #fafafa;
   border: 1px dashed #e5e7eb;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 10px 12px;
   margin-bottom: 12px;
 }
@@ -325,9 +325,9 @@
   padding: 80px 20px;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 6px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .hist-empty-icon {
@@ -344,7 +344,7 @@
   font-size: 14px;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 6px;
   text-align: center;
 }
 
@@ -352,7 +352,7 @@
 body.dark-mode .hist-card {
   background: #1f2937;
   border: 1px solid #374151;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 body.dark-mode .hist-view-toggle {
   background: #374151;
@@ -378,13 +378,13 @@ body.dark-mode .pill{
 body.dark-mode .hist-empty {
   background: #1f2937;
   border: 1px solid #374151;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 body.dark-mode .hist-no-results {
   background: #1f2937;
   border: 1px solid #374151;
   color: #e5e7eb;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 body.dark-mode .hist-receipt {
   background: #374151;

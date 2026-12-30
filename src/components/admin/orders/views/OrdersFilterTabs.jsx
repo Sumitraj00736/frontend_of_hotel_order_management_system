@@ -11,7 +11,7 @@ const TABS = [
 
 const OrdersFilterTabs = ({ filter, onChange }) => {
   return (
-    <div className="inline-flex items-center gap-1.5 p-1 bg-slate-100/90 border border-slate-200/70 rounded-xl overflow-x-auto max-w-full scrollbar-none">
+    <div className="inline-flex items-center gap-1.5 p-1 bg-slate-100/90 border border-slate-200/70 rounded-md overflow-x-auto max-w-full scrollbar-none">
       {TABS.map((tab) => {
         const Icon = tab.icon;
         const active = tab.isActive(filter);
@@ -19,7 +19,7 @@ const OrdersFilterTabs = ({ filter, onChange }) => {
           <button
             key={tab.id}
             type="button"
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-all duration-150 flex-shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded transition-all duration-150 flex-shrink-0 ${
               active
                 ? 'bg-white text-orange-600 shadow-sm border border-slate-200/60'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'

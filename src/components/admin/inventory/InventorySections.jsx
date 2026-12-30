@@ -26,14 +26,14 @@ export const ViewModeToggle = ({ viewMode, onChange }) => (
   <div
     role="group"
     aria-label="View mode"
-    className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-slate-50/90 p-0.5 shrink-0"
+    className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-slate-50/90 p-0.5 shrink-0"
   >
     <button
       type="button"
       onClick={() => onChange('list')}
       aria-pressed={viewMode === 'list'}
       title="List view"
-      className={`inline-flex h-7.5 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition ${
+      className={`inline-flex h-7.5 items-center gap-1 rounded px-2.5 text-xs font-bold transition ${
         viewMode === 'list'
           ? 'bg-white text-orange-600 shadow-sm ring-1 ring-orange-200/70'
           : 'text-slate-500 hover:text-slate-800'
@@ -47,7 +47,7 @@ export const ViewModeToggle = ({ viewMode, onChange }) => (
       onClick={() => onChange('grid')}
       aria-pressed={viewMode === 'grid'}
       title="Grid view"
-      className={`inline-flex h-7.5 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition ${
+      className={`inline-flex h-7.5 items-center gap-1 rounded px-2.5 text-xs font-bold transition ${
         viewMode === 'grid'
           ? 'bg-white text-orange-600 shadow-sm ring-1 ring-orange-200/70'
           : 'text-slate-500 hover:text-slate-800'
@@ -180,7 +180,7 @@ export const IngredientsTab = ({
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition-colors"
+                      className="px-2.5 py-1 rounded text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition-colors"
                       onClick={() => onRestock(ing)}
                     >
                       Restock
@@ -220,7 +220,7 @@ export const IngredientsTab = ({
           return (
             <div
               key={ing._id}
-              className="group flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+              className="group flex flex-col gap-3 rounded-md border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -241,7 +241,7 @@ export const IngredientsTab = ({
                 )}
               </div>
 
-              <div className="rounded-xl bg-slate-50/80 p-3 space-y-1.5">
+              <div className="rounded-md bg-slate-50/80 p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-500">Current Stock</span>
                   <span className="font-extrabold text-slate-900 tabular-nums">
@@ -265,7 +265,7 @@ export const IngredientsTab = ({
               <div className="flex items-center gap-2 pt-0.5 mt-auto">
                 <button
                   type="button"
-                  className="flex-1 h-8 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-sm transition"
+                  className="flex-1 h-8 rounded-md text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-sm transition"
                   onClick={() => onRestock(ing)}
                 >
                   Restock
@@ -379,7 +379,7 @@ export const UnitsTab = ({
           {ingredientUnits.map((unit) => (
             <div
               key={unit._id}
-              className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
+              className="flex flex-col gap-3 rounded-md border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -392,7 +392,7 @@ export const UnitsTab = ({
                   <p className="m-0 text-xs text-slate-500">Key: {unit.name}</p>
                 </div>
                 {unit.symbol && (
-                  <span className="rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700">
+                  <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700">
                     {unit.symbol}
                   </span>
                 )}
@@ -575,7 +575,7 @@ export const RecipesTab = ({
                 <div className="recipe-actions">
                   <button
                     type="button"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-orange-200 text-orange-600 text-xs font-bold hover:bg-orange-50 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded border border-orange-200 text-orange-600 text-xs font-bold hover:bg-orange-50 transition-colors"
                     onClick={() => onEdit(recipe)}
                   >
                     <Edit2 size={13} /> Edit Recipe
@@ -591,7 +591,7 @@ export const RecipesTab = ({
           {filteredRecipes.length === 0 && (
             <div className="col-span-full table-glass text-center py-12 px-4">
               <div className="flex flex-col items-center gap-2">
-                <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-md bg-orange-50 text-orange-500 flex items-center justify-center">
                   <Soup size={22} />
                 </div>
                 <div className="font-bold text-slate-800">No recipes mapped yet</div>
@@ -643,14 +643,14 @@ export const TransactionsTab = ({
           </div>
           <input
             type="date"
-            className="h-8 px-2.5 rounded-lg border border-slate-200 text-xs bg-white"
+            className="h-8 px-2.5 rounded border border-slate-200 text-xs bg-white"
             value={logDate}
             onChange={(e) => setLogDate(e.target.value)}
           />
           {logDate && (
             <button
               type="button"
-              className="px-2.5 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="px-2.5 h-8 rounded border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
               onClick={() => setLogDate('')}
             >
               Clear

@@ -6,8 +6,8 @@ import KotTicketCard from './KotTicketCard.jsx';
 const OrdersGrid = ({ orders, onOpen, filter, onStatusChange, onPrint }) => {
   if (!orders || orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-16 px-4 bg-white border border-slate-200/80 rounded-2xl shadow-sm">
-        <div className="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mb-3 border border-orange-100">
+      <div className="flex flex-col items-center justify-center text-center py-16 px-4 bg-white border border-slate-200/80 rounded-md shadow-sm">
+        <div className="w-14 h-14 rounded-md bg-orange-50 text-orange-500 flex items-center justify-center mb-3 border border-orange-100">
           <UtensilsCrossed size={24} />
         </div>
         <h4 className="text-sm font-extrabold text-slate-800 tracking-tight m-0">No orders found here</h4>

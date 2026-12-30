@@ -17,7 +17,7 @@ import TableTypeSelect from './TableTypeSelect.jsx';
 import CreateTableTypeModal from './CreateTableTypeModal.jsx';
 
 const inputCls =
-  'w-full h-10 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition';
+  'w-full h-10 rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition';
 
 export default function CreateTableModal({ open, onClose, spaces = [], onSaved }) {
   const [tableNumber, setTableNumber] = useState('');
@@ -109,12 +109,12 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
           <form
             onSubmit={save}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-md bg-white border border-slate-200/80 overflow-hidden"
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-md bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
                   <LayoutGrid size={19} />
                 </div>
                 <div className="min-w-0">
@@ -135,7 +135,7 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
                 type="button"
                 onClick={handleClose}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center shrink-0 transition cursor-pointer"
+                className="w-8 h-8 rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center shrink-0 transition cursor-pointer"
               >
                 <X size={17} />
               </button>
@@ -144,14 +144,14 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {err && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                <div className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
                   <AlertCircle size={15} className="shrink-0 mt-0.5" />
                   <span>{err}</span>
                 </div>
               )}
 
               {/* Live Summary Strip */}
-              <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-semibold text-slate-600">
+              <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-md bg-slate-50 border border-slate-200/70 text-[11px] font-semibold text-slate-600">
                 <span className="inline-flex items-center gap-1.5 text-slate-900 font-bold">
                   <Hash size={12} className="text-orange-500" />
                   {tableNumber ? `No. ${tableNumber}` : 'No. —'}
@@ -274,7 +274,7 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700">Initial Status</label>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-md bg-slate-100 border border-slate-200/80">
                     {[
                       { id: 'available', label: 'Open' },
                       { id: 'occupied', label: 'Occupied' },
@@ -283,7 +283,7 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
                         key={opt.id}
                         type="button"
                         onClick={() => setStatus(opt.id)}
-                        className={`h-8 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        className={`h-8 rounded text-xs font-bold transition cursor-pointer ${
                           status === opt.id
                             ? opt.id === 'available'
                               ? 'bg-white text-emerald-700 shadow-xs'
@@ -299,7 +299,7 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700">Availability</label>
-                  <div className="h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                  <div className="h-10 px-3.5 rounded-md border border-slate-200 bg-slate-50/70 flex items-center justify-between">
                     <div>
                       <span className="text-xs font-semibold text-slate-800">
                         {active ? 'Active & bookable' : 'Hidden / inactive'}
@@ -336,14 +336,14 @@ export default function CreateTableModal({ open, onClose, spaces = [], onSaved }
                 type="button"
                 onClick={handleClose}
                 disabled={saving}
-                className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
+                className="h-10 px-4 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || !tableNumber}
-                className="h-10 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+                className="h-10 px-5 rounded-md bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} />}
                 <span>{saving ? 'Saving...' : 'Save Table'}</span>

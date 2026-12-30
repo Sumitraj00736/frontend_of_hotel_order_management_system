@@ -119,7 +119,7 @@ const UserRow = ({
       <div className="relative flex justify-center" ref={menuRef}>
         <button
           onClick={() => setShowMenu((v) => !v)}
-          className={`p-1.5 rounded-lg transition-all
+          className={`p-1.5 rounded transition-all
             ${showMenu
               ? 'bg-orange-100 text-orange-600'
               : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 opacity-0 group-hover:opacity-100'
@@ -129,7 +129,7 @@ const UserRow = ({
         </button>
 
         {showMenu && (
-          <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-100 rounded-2xl shadow-lg shadow-slate-200/60 z-40 py-1.5 origin-top-right animate-[scale-in_0.1s_ease]">
+          <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-100 rounded-md z-40 py-1.5 origin-top-right animate-[scale-in_0.1s_ease]">
             <p className="px-3 pt-1 pb-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Management</p>
 
             <button

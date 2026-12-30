@@ -16,7 +16,7 @@
 .recent-order-card {
   background: transparent;
   border: 1.5px solid #eef1f6;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   height: 310px;
   position: relative;
@@ -27,7 +27,7 @@
 
 .recent-order-card:hover {
   background: white;
-  box-shadow: 0 12px 24px rgba(252, 128, 25, 0.08);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   border-color: #ffedd5;
   border-top-color: #FC8019;
   transform: translateY(-6px);
@@ -78,7 +78,7 @@
   gap: 10px;
   background: #fffaf0;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid #ffedd5;
 }
 
@@ -177,7 +177,7 @@
 .roc-icon-btn {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid #e2e8f0;
   background: white;
   display: flex;
@@ -194,13 +194,13 @@
   border-color: #FC8019;
   color: #FC8019;
   background: #fff9f5;
-  box-shadow: 0 4px 12px rgba(252, 128, 25, 0.15);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .roc-checkout-btn {
   width: 100%;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 6px;
   border: none;
   background: linear-gradient(135deg, #FFB87A 0%, #FC8019 100%);
   color: white;
@@ -208,18 +208,18 @@
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(252, 128, 25, 0.25);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .roc-checkout-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(252, 128, 25, 0.35);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .roc-paid-badge {
   width: 100%;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1.5px solid #10b981;
   background-color: #ecfdf5;
   color: #059669;
@@ -339,7 +339,7 @@
   .roc-icon-btn {
     width: 46px;
     height: 46px;
-    border-radius: 14px;
+    border-radius: 6px;
   }
 
   .roc-checkout-btn {
@@ -356,7 +356,7 @@
 /* Small Mobile */
 @media (max-width: 480px) {
   .recent-order-card {
-    border-radius: 12px;
+    border-radius: 6px;
     min-height: 220px;
   }
 

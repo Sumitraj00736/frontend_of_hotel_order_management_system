@@ -17,7 +17,7 @@ const getColorIndex = (name = '') => name.charCodeAt(0) % avatarColors.length;
 const CustomerAvatar = ({ name, size = 'md' }) => {
   const sizeClasses = { sm: 'w-8 h-8 text-xs', md: 'w-10 h-10 text-sm', lg: 'w-12 h-12 text-base' };
   return (
-    <div className={`${sizeClasses[size]} ${avatarColors[getColorIndex(name)]} rounded-xl flex items-center justify-center font-black border border-white shadow-sm shrink-0`}>
+    <div className={`${sizeClasses[size]} ${avatarColors[getColorIndex(name)]} rounded-md flex items-center justify-center font-black border border-white shadow-sm shrink-0`}>
       {getInitials(name)}
     </div>
   );

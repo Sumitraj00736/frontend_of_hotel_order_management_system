@@ -345,14 +345,14 @@ const AdminInventory = ({ menus, ingredients, transactions, reload, externalView
         <div className="inv-header-actions">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors"
             onClick={reload}
           >
             <RefreshCw size={14} /> Refresh
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-md text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-sm transition-all"
             onClick={openAddIngredient}
           >
             <Plus size={14} /> Add Ingredient

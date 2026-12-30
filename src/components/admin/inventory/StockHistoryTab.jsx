@@ -201,7 +201,7 @@ const StockHistoryTab = ({
           </div>
 
           <select
-            className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white focus:outline-none focus:border-orange-500"
+            className="h-9 px-3 rounded-md border border-slate-200 text-xs font-bold text-slate-700 bg-white focus:outline-none focus:border-orange-500"
             value={reasonFilter}
             onChange={(e) => setReasonFilter(e.target.value)}
           >
@@ -214,13 +214,13 @@ const StockHistoryTab = ({
           <div className="flex items-center gap-1.5">
             <input
               type="date"
-              className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700"
+              className="h-9 px-2.5 rounded-md border border-slate-200 text-xs bg-white text-slate-700"
               value={logDate}
               onChange={(e) => setLogDate(e.target.value)}
             />
             <button
               type="button"
-              className="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1"
+              className="h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1"
               onClick={setToday}
               title="Filter today"
             >
@@ -229,7 +229,7 @@ const StockHistoryTab = ({
             {logDate && (
               <button
                 type="button"
-                className="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50"
                 onClick={() => setLogDate('')}
               >
                 Clear
@@ -301,7 +301,7 @@ const StockHistoryTab = ({
                   </td>
                   <td>
                     <span
-                      className={`inline-flex items-center gap-1 font-extrabold text-xs px-2.5 py-1 rounded-lg ${
+                      className={`inline-flex items-center gap-1 font-extrabold text-xs px-2.5 py-1 rounded ${
                         isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                       }`}
                     >
@@ -382,7 +382,7 @@ const StockHistoryTab = ({
             return (
               <div
                 key={t._id}
-                className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
+                className="flex flex-col gap-2.5 rounded-md border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -394,7 +394,7 @@ const StockHistoryTab = ({
                     </h4>
                   </div>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-extrabold ${
+                    className={`inline-flex shrink-0 items-center gap-0.5 rounded px-2 py-1 text-xs font-extrabold ${
                       isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                     }`}
                   >

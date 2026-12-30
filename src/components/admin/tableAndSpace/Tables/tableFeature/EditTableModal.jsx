@@ -6,7 +6,7 @@ import { fetchTableTypes } from './tableTypesApi.js';
 import TableTypeSelect from './TableTypeSelect.jsx';
 import CreateTableTypeModal from './CreateTableTypeModal.jsx';
 
-const fieldClass = 'w-full h-10 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition';
+const fieldClass = 'w-full h-10 rounded-md border border-slate-200 bg-slate-50/70 px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition';
 const labelClass = 'block text-xs font-bold text-slate-700';
 
 export default function EditTableModal({ open, onClose, table, spaces = [], onSaved }) {
@@ -100,11 +100,11 @@ export default function EditTableModal({ open, onClose, table, spaces = [], onSa
             aria-labelledby="edit-table-title"
             onSubmit={save}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-md bg-white border border-slate-200/80 overflow-hidden"
           >
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-md bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
                   <LayoutGrid size={19} />
                 </div>
                 <div className="min-w-0">
@@ -113,18 +113,18 @@ export default function EditTableModal({ open, onClose, table, spaces = [], onSa
                 </div>
               </div>
               <button type="button" onClick={close} disabled={saving} aria-label="Close edit table"
-                className="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center shrink-0">
+                className="w-8 h-8 rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center shrink-0">
                 <X size={17} />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {err && (
-                <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                <div role="alert" className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
                   <AlertCircle size={15} className="shrink-0" /> {err}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs font-semibold text-slate-600">
+              <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-md bg-slate-50 border border-slate-200/70 text-xs font-semibold text-slate-600">
                 <span className="text-slate-900">Table #{table.tableNumber}</span>
                 <span className="text-slate-300">•</span>
                 <span className="inline-flex items-center gap-1.5"><Building2 size={13} /> {selectedSpace?.name || (spaceId && spaceId === table.spaceId?._id ? table.spaceId.name : '') || 'Unassigned'}</span>
@@ -164,10 +164,10 @@ export default function EditTableModal({ open, onClose, table, spaces = [], onSa
                 </div>
                 <div className="space-y-1.5">
                   <span className={labelClass}>Table status</span>
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-md bg-slate-100 border border-slate-200/80">
                     {[['available', 'Open'], ['occupied', 'Occupied']].map(([value, label]) => (
                       <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}
-                        className={'h-8 rounded-lg text-xs font-bold transition ' + (status === value
+                        className={'h-8 rounded text-xs font-bold transition ' + (status === value
                           ? (value === 'available' ? 'bg-white text-emerald-700 shadow-sm' : 'bg-white text-amber-700 shadow-sm')
                           : 'text-slate-500 hover:text-slate-700')}>{label}</button>
                     ))}
@@ -175,7 +175,7 @@ export default function EditTableModal({ open, onClose, table, spaces = [], onSa
                 </div>
                 <div className="space-y-1.5">
                   <span className={labelClass}>Availability</span>
-                  <label className="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between cursor-pointer">
+                  <label className="h-10 px-3 rounded-md border border-slate-200 bg-slate-50/70 flex items-center justify-between cursor-pointer">
                     <span className="text-xs font-semibold text-slate-800">{active ? 'Active & bookable' : 'Hidden / inactive'}</span>
                     <input type="checkbox" className="accent-orange-500 w-4 h-4" checked={active}
                       onChange={(event) => setActive(event.target.checked)} />
@@ -190,9 +190,9 @@ export default function EditTableModal({ open, onClose, table, spaces = [], onSa
             </div>
             <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2.5 shrink-0">
               <button type="button" onClick={close} disabled={saving}
-                className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Cancel</button>
+                className="h-10 px-4 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Cancel</button>
               <button type="submit" disabled={saving}
-                className="h-10 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50">
+                className="h-10 px-5 rounded-md bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50">
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={15} />}
                 {saving ? 'Saving…' : 'Save Changes'}
               </button>

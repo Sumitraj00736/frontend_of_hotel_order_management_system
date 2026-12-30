@@ -59,7 +59,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
   const isFinalized = statusKey === 'paid' || statusKey === 'cancelled';
 
   return (
-    <div className="relative flex flex-col bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-orange-300/80 transition-all duration-200 overflow-hidden group">
+    <div className="relative flex flex-col bg-white rounded-md border border-slate-200/80 shadow-sm hover:shadow-md hover:border-orange-300/80 transition-all duration-200 overflow-hidden group">
       {/* Top Status Accent Bar */}
       <div
         className={`h-1 w-full ${
@@ -67,7 +67,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
             ? 'bg-emerald-500'
             : statusKey === 'cancelled'
             ? 'bg-rose-400'
-            : 'bg-gradient-to-r from-amber-400 to-orange-500'
+            : 'bg-orange-600'
         }`}
       />
 
@@ -102,7 +102,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
 
         {/* Items Preview */}
         <div
-          className="flex-1 bg-slate-50/90 rounded-xl p-3 border border-slate-100 flex flex-col gap-1.5 min-h-[104px] cursor-pointer hover:bg-orange-50/30 transition-colors"
+          className="flex-1 bg-slate-50/90 rounded-md p-3 border border-slate-100 flex flex-col gap-1.5 min-h-[104px] cursor-pointer hover:bg-orange-50/30 transition-colors"
           onClick={() => onOpen(order)}
         >
           {items.slice(0, 3).map((item, idx) => (
@@ -151,7 +151,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
         <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
           <button
             type="button"
-            className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="w-9 h-9 rounded-md border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
             onClick={() => onOpen(order, true)}
             title="Add Items"
             disabled={isFinalized}
@@ -160,7 +160,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           </button>
           <button
             type="button"
-            className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors shrink-0"
+            className="w-9 h-9 rounded-md border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors shrink-0"
             onClick={() => onPrint?.(order._id, 'bill')}
             title="Print Bill"
           >
@@ -168,7 +168,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           </button>
           <button
             type="button"
-            className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors shrink-0"
+            className="w-9 h-9 rounded-md border border-slate-200 bg-white hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50 flex items-center justify-center text-slate-600 transition-colors shrink-0"
             onClick={() => onOpen(order)}
             title="View Details"
           >
@@ -178,7 +178,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           {statusKey === 'paid' ? (
             <button
               type="button"
-              className="flex-1 h-9 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition-colors"
+              className="flex-1 h-9 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition-colors"
               onClick={() => onOpen(order)}
             >
               View Receipt
@@ -186,7 +186,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           ) : statusKey === 'cancelled' ? (
             <button
               type="button"
-              className="flex-1 h-9 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-bold text-xs hover:bg-rose-100 transition-colors"
+              className="flex-1 h-9 rounded-md border border-rose-200 bg-rose-50 text-rose-700 font-bold text-xs hover:bg-rose-100 transition-colors"
               onClick={() => onOpen(order)}
             >
               View Details
@@ -194,7 +194,7 @@ const OrderCard = ({ order, onOpen, onPrint }) => {
           ) : (
             <button
               type="button"
-              className="flex-1 h-9 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs shadow-sm shadow-orange-500/20 transition-all"
+              className="flex-1 h-9 rounded-md bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-sm transition-all"
               onClick={() => onOpen(order)}
             >
               Checkout

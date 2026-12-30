@@ -3,7 +3,7 @@ import { Package, RefreshCw, Search } from 'lucide-react';
 
 const FILTERS = ['All', 'Active', 'Hidden'];
 const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2';
-const surface = 'rounded-2xl border border-slate-200 bg-white';
+const surface = 'rounded-md border border-slate-200 bg-white';
 
 const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
   const [search, setSearch] = useState('');
@@ -35,7 +35,7 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
     <div className="p-4 sm:p-5">
       <header className="mb-6 space-y-5">
         <div className="flex items-center gap-3.5">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500 text-white">
+          <div className="grid size-11 shrink-0 place-items-center rounded-md bg-orange-500 text-white">
             <Package size={21} />
           </div>
           <div>
@@ -45,7 +45,7 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
         </div>
 
         <div className={`${surface} flex flex-wrap items-center gap-2.5 p-2.5`}>
-          <label className="flex h-10 min-w-56 flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/10 sm:max-w-sm">
+          <label className="flex h-10 min-w-56 flex-1 items-center gap-2 rounded-md border border-slate-200 px-3 text-slate-400 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/10 sm:max-w-sm">
             <Search size={16} />
             <input
               type="search"
@@ -56,14 +56,14 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
               className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none"
             />
           </label>
-          <div className="flex gap-1 rounded-xl bg-slate-100 p-1 sm:ml-auto">
+          <div className="flex gap-1 rounded-md bg-slate-100 p-1 sm:ml-auto">
             {FILTERS.map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setStatus(f)}
                 aria-pressed={status === f}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${focus} ${status === f ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                className={`rounded px-3 py-1.5 text-sm font-semibold transition-colors ${focus} ${status === f ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                   }`}
               >
                 {f} <span className="ml-1 text-xs tabular-nums opacity-70">{counts[f]}</span>
@@ -73,7 +73,7 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
           <button
             type="button"
             onClick={onRefresh}
-            className={`inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 ${focus}`}
+            className={`inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 ${focus}`}
           >
             <RefreshCw size={16} /> Refresh
           </button>
@@ -82,7 +82,7 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
 
       {filtered.length === 0 ? (
         <div className={`${surface} px-6 py-14 text-center`}>
-          <div className="mb-3 inline-grid size-12 place-items-center rounded-2xl bg-orange-500/10 text-orange-500">
+          <div className="mb-3 inline-grid size-12 place-items-center rounded-md bg-orange-500/10 text-orange-500">
             <Package size={24} />
           </div>
           <h4 className="font-bold text-slate-900">
@@ -118,7 +118,7 @@ const AdminCombos = ({ combos = [], onRefresh, onQueryChange }) => {
                         <div className="text-xs text-slate-500">{c.subMenu?.name || 'Standard Menu'}</div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                        <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                           {c.category?.name || 'General'}
                         </span>
                       </td>

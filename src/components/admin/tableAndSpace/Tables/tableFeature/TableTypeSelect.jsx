@@ -10,13 +10,13 @@ export default function TableTypeSelect({ value, options = [], onChange, onCreat
   }, [q, options]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+    <div className="rounded-md border border-slate-200 bg-slate-50/60 overflow-hidden">
       <div className="p-2.5 border-b border-slate-200/80 bg-white flex items-center gap-2">
         <div className="relative flex-1 flex items-center">
           <Search size={14} className="absolute left-3 text-slate-400 pointer-events-none" />
           <input
             type="text"
-            className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50/80 pl-8 pr-8 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition"
+            className="w-full h-9 rounded border border-slate-200 bg-slate-50/80 pl-8 pr-8 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100 transition"
             placeholder="Search table types..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -35,7 +35,7 @@ export default function TableTypeSelect({ value, options = [], onChange, onCreat
         <button
           type="button"
           onClick={onCreate}
-          className="h-9 px-3 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold inline-flex items-center gap-1 shrink-0 transition cursor-pointer"
+          className="h-9 px-3 rounded bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold inline-flex items-center gap-1 shrink-0 transition cursor-pointer"
         >
           <Plus size={13} />
           New Type
@@ -52,7 +52,7 @@ export default function TableTypeSelect({ value, options = [], onChange, onCreat
                   key={t._id}
                   type="button"
                   onClick={() => onChange?.(selected ? '' : t._id)}
-                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-md border text-xs font-semibold transition cursor-pointer ${
                     selected
                       ? 'bg-orange-50 border-orange-300 text-orange-700 shadow-xs'
                       : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'

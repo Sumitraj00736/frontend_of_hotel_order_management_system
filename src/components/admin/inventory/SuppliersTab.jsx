@@ -107,7 +107,7 @@ const SuppliersTab = () => {
           <ViewModeToggle viewMode={viewMode} onChange={setViewMode} />
           <button
             type="button"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
             onClick={loadSuppliers}
             title="Refresh suppliers"
           >
@@ -115,7 +115,7 @@ const SuppliersTab = () => {
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-4 h-9 rounded-md text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-sm transition-all"
             onClick={openAdd}
           >
             <Plus size={14} /> Add Supplier
@@ -152,7 +152,7 @@ const SuppliersTab = () => {
                     <div className="font-bold text-slate-800">No suppliers found</div>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 mt-1"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-bold text-white bg-orange-600 mt-1"
                       onClick={openAdd}
                     >
                       <Plus size={14} /> Add Your First Supplier
@@ -198,7 +198,7 @@ const SuppliersTab = () => {
           {!loading && filtered.map((s) => (
             <div
               key={s._id}
-              className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
+              className="flex flex-col gap-3 rounded-md border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

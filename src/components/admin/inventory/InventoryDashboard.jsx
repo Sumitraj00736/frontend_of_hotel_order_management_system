@@ -204,7 +204,7 @@ const InventoryDashboard = ({
                       <td style={{ textAlign: 'right' }}>
                         <button
                           type="button"
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition-colors"
+                          className="px-3 py-1.5 rounded text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition-colors"
                           onClick={() => onRestock?.(ing)}
                         >
                           Restock
@@ -247,7 +247,7 @@ const InventoryDashboard = ({
                     key={t._id}
                     className="flex items-center gap-3 mb-3 pb-3 border-b border-slate-100 last:border-0 last:mb-0 last:pb-0"
                   >
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isIn ? 'bg-emerald-soft' : 'bg-red-soft'}`}>
+                    <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${isIn ? 'bg-emerald-soft' : 'bg-red-soft'}`}>
                       {isIn ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
                     </div>
                     <div className="flex-1 min-w-0">

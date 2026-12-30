@@ -16,7 +16,7 @@ const OptionsMenu = ({ onOpenRewards, onClose }) => {
   }, [onClose]);
 
   return (
-    <div ref={ref} className="absolute right-6 top-[72px] w-52 bg-white border border-slate-100 rounded-2xl shadow-lg shadow-slate-200/60 z-40 py-1.5">
+    <div ref={ref} className="absolute right-6 top-[72px] w-52 bg-white border border-slate-100 rounded-md z-40 py-1.5">
       <button onClick={onOpenRewards} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-600 transition-colors">
         <Gift size={15} className="text-amber-500" /> Rewards Setting
       </button>

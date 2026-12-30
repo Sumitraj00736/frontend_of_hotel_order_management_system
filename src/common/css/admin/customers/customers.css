@@ -22,10 +22,9 @@
 /* Glass Card Styling */
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
   border: 1px solid var(--glass-border);
-  border-radius: 20px;
+  border-radius: 6px;
   box-shadow: var(--card-shadow);
   width: 100%;
   max-width: 1400px;
@@ -49,8 +48,8 @@
   right: 20px;
   top: 70px;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   z-index: 100;
   min-width: 200px;
   overflow: hidden;
@@ -101,13 +100,13 @@ button.primary-btn,
 
 button.primary-btn:hover {
   background-color: var(--primary-hover) !important;
-  box-shadow: 0 4px 12px rgba(252, 128, 25, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* Responsive Table Wrapper */
 .table-section {
   background: white;
-  border-radius: 15px;
+  border-radius: 6px;
   overflow-x: auto; /* Scroll for small screens */
   border: 1px solid rgba(0, 0, 0, 0.05);
 }
@@ -121,7 +120,7 @@ button.primary-btn:hover {
   }
   
   .glass-card {
-    border-radius: 12px;
+    border-radius: 6px;
   }
 }
 
@@ -223,7 +222,7 @@ input:focus, select:focus {
   align-items: center;
   background: #ffffff;
   border: 1.5px solid #e0e0e0;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 8px 14px;
   transition: all 0.3s ease;
   min-width: 280px;
@@ -254,7 +253,7 @@ input:focus, select:focus {
   color: white;
   border: none;
   padding: 10px 18px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -267,7 +266,7 @@ input:focus, select:focus {
 .add-customer-btn:hover {
   background-color: #e67316;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(252, 128, 25, 0.25);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .add-customer-btn:active {
@@ -279,7 +278,7 @@ input:focus, select:focus {
   background: #f1f2f6;
   border: none;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: #57606f;
   cursor: pointer;
   display: flex;
@@ -353,7 +352,7 @@ input:focus, select:focus {
   position: relative;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 24px;
   display: flex;
   align-items: center;
@@ -365,14 +364,14 @@ input:focus, select:focus {
 
 .kpi-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 /* Icon Styling */
 .kpi-icon-box {
   width: 54px;
   height: 54px;
-  border-radius: 12px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -461,12 +460,10 @@ input:focus, select:focus {
 
 /* When customer/rewards modals are open, blur the entire admin background including the sidebar */
 body.modal-active .admin-sidebar {
-  backdrop-filter: blur(2px);
   pointer-events: none;
 }
 
 body.modal-active .admin-page-container {
-  backdrop-filter: blur(2px);
   pointer-events: none;
 }
 
@@ -474,7 +471,6 @@ body.modal-active .glass-card,
 body.modal-active .customers-panel,
 body.modal-active .customers-header-section,
 body.modal-active .customers-body-content {
-  backdrop-filter: blur(2px);
   pointer-events: none;
 }
 .customer-modal-overlay {
@@ -487,7 +483,6 @@ body.modal-active .customers-body-content {
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  backdrop-filter: blur(8px);
 }
 
 .glass-modal {
@@ -495,8 +490,8 @@ body.modal-active .customers-body-content {
   width: 100%;
   max-width: 650px;
   max-height: 90vh;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -589,7 +584,7 @@ body.modal-active .customers-body-content {
   display: flex;
   background: #f1f2f6;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 6px;
   gap: 4px;
 }
 
@@ -684,7 +679,7 @@ body.modal-active .customers-body-content {
   width: 100%;
   overflow-x: auto;
   background: white;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid #f1f2f6;
 }
 
@@ -749,7 +744,7 @@ body.modal-active .customers-body-content {
   background: rgba(252, 128, 25, 0.1);
   color: #fc8019;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -792,7 +787,7 @@ body.modal-active .customers-body-content {
   padding: 60px 20px;
   text-align: center;
   background: white;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 
 .empty-icon-container {
@@ -821,7 +816,7 @@ body.modal-active .customers-body-content {
   color: white;
   border: none;
   padding: 12px 24px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s;
@@ -841,15 +836,14 @@ body.modal-active .customers-body-content {
 
 .modal-content{
   background: white;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .glass-card {
   background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   overflow: hidden;
 }
 
@@ -867,7 +861,7 @@ body.modal-active .customers-body-content {
 .table-container-card {
   margin-top: 24px;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: 6px;
   border: 1px solid #e2e8f0;
 }
 
@@ -877,8 +871,8 @@ body.modal-active .customers-body-content {
   right: 30px;
   top: 80px;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   z-index: 100;
   width: 220px;
   padding: 8px;
@@ -918,7 +912,6 @@ body.modal-active .customers-body-content {
   justify-content: center;
   align-items: center;
   z-index: 2000;
-  backdrop-filter: blur(8px);
 }
 
 .rewards-modal-glass {
@@ -927,8 +920,8 @@ body.modal-active .customers-body-content {
   width: 100%;
   max-width: 650px;
   max-height: 90vh;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -962,5 +955,5 @@ body.modal-active .customers-body-content {
   .customers-header-section { padding: 15px; }
   .customers-body-content { padding: 15px; }
   
-  .glass-card { border-radius: 12px; }
+  .glass-card { border-radius: 6px; }
 }

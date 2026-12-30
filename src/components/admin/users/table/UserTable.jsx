@@ -6,7 +6,7 @@ const COL_HEADERS = ['S.N.', 'User', 'Role', 'Position', 'Phone', 'Void Access',
 
 const UserTableEmpty = () => (
   <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-400">
-    <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+    <div className="p-4 rounded-md bg-slate-100 border border-slate-200">
       <Users size={28} className="text-slate-400" />
     </div>
     <p className="text-sm font-bold text-slate-500">No users found</p>
@@ -34,7 +34,7 @@ const UserTable = ({
   canEdit,
   canManageVoid
 }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm mx-6 my-5 relative overflow-x-auto">
+  <div className="bg-white rounded-md border border-slate-100 shadow-sm mx-6 my-5 relative overflow-x-auto">
     <div className="min-w-[820px]">
     <UserTableHead />
     {users.length === 0

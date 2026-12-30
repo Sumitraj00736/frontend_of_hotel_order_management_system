@@ -13,7 +13,7 @@ const formatDate = (value) => {
 /* ── Empty State ─────────────────────────────────────────────── */
 const CustomerTableEmpty = ({ onAdd }) => (
   <div className="flex flex-col items-center justify-center py-20 gap-4">
-    <div className="p-5 rounded-2xl bg-orange-50 border border-orange-100">
+    <div className="p-5 rounded-md bg-orange-50 border border-orange-100">
       <UserPlus size={32} className="text-orange-400" />
     </div>
     <div className="text-center">
@@ -22,7 +22,7 @@ const CustomerTableEmpty = ({ onAdd }) => (
     </div>
     <button
       onClick={onAdd}
-      className="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-orange-200 transition-all active:scale-95"
+      className="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-md shadow-sm transition-all active:scale-95"
     >
       + Add New Customer
     </button>
@@ -67,7 +67,7 @@ const CustomerRow = ({ customer, index, onEdit }) => (
     <div className="flex justify-center">
       <button
         onClick={() => onEdit(customer)}
-        className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-orange-500 opacity-0 group-hover:opacity-100 transition-all"
+        className="p-1.5 rounded text-slate-400 hover:bg-slate-100 hover:text-orange-500 opacity-0 group-hover:opacity-100 transition-all"
       >
         <Pencil size={15} />
       </button>
@@ -77,7 +77,7 @@ const CustomerRow = ({ customer, index, onEdit }) => (
 
 /* ── CustomerTable ───────────────────────────────────────────── */
 const CustomerTable = ({ customers, onEdit }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm mx-6 my-5 overflow-hidden">
+  <div className="bg-white rounded-md border border-slate-100 shadow-sm mx-6 my-5 overflow-hidden">
     {customers.length === 0 ? (
       <CustomerTableEmpty onAdd={() => onEdit()} />
     ) : (

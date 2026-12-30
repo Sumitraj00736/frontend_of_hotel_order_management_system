@@ -35,7 +35,7 @@
 .user-avatar-wrapper {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--merorestro-orange-light);
   display: flex;
@@ -97,7 +97,7 @@
   color: var(--text-muted);
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -116,7 +116,7 @@
   top: calc(100% + 8px);
   width: 210px;
   background: var(--bg-white);
-  border-radius: 14px;
+  border-radius: 6px;
   box-shadow: var(--shadow-dropdown);
   border: 1px solid rgba(0, 0, 0, 0.05);
   z-index: 100;

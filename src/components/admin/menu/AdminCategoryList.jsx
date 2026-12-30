@@ -9,8 +9,8 @@ const SORTS = { default: 'Arrange', az: 'A–Z', most: 'Most dishes' };
 const SORT_KEYS = Object.keys(SORTS);
 
 const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2';
-const surface = 'rounded-2xl border border-slate-200 bg-white';
-const control = `inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors ${focus}`;
+const surface = 'rounded-md border border-slate-200 bg-white';
+const control = `inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors ${focus}`;
 const idle = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
 const active = 'border-orange-500 bg-orange-50 text-orange-600';
 const heading = 'text-slate-900';
@@ -57,7 +57,7 @@ const AdminCategoryList = ({
       <header className="mb-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-500 text-white">
+            <div className="grid size-11 shrink-0 place-items-center rounded-md bg-orange-500 text-white">
               <FolderKanban size={21} />
             </div>
             <div>
@@ -86,12 +86,12 @@ const AdminCategoryList = ({
               <ListOrdered size={16} />
               <span className="hidden sm:inline">{SORTS[sortMode]}</span>
             </button>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
+            <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5">
               <button
                 type="button"
                 onClick={() => onViewChange('list')}
                 aria-label="List view"
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded transition-colors cursor-pointer ${
                   view === 'list' ? 'bg-orange-50 text-orange-600' : 'text-slate-500 hover:bg-slate-50'
                 }`}
               >
@@ -101,7 +101,7 @@ const AdminCategoryList = ({
                 type="button"
                 onClick={() => onViewChange('grid')}
                 aria-label="Grid view"
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded transition-colors cursor-pointer ${
                   view === 'grid' ? 'bg-orange-50 text-orange-600' : 'text-slate-500 hover:bg-slate-50'
                 }`}
               >
@@ -120,7 +120,7 @@ const AdminCategoryList = ({
             <button
               type="button"
               onClick={onAdd}
-              className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-md bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
             >
               <Plus size={16} />
               <span>Add Category</span>
@@ -138,7 +138,7 @@ const AdminCategoryList = ({
 
       {rows.length === 0 ? (
         <div className={`${surface} px-6 py-12 text-center`}>
-          <div className="mb-3 inline-grid size-12 place-items-center rounded-2xl bg-orange-500/10 text-orange-500">
+          <div className="mb-3 inline-grid size-12 place-items-center rounded-md bg-orange-500/10 text-orange-500">
             <FolderKanban size={24} />
           </div>
           <h4 className={`font-bold ${heading}`}>No categories found</h4>
@@ -149,7 +149,7 @@ const AdminCategoryList = ({
             <button
               type="button"
               onClick={onAdd}
-              className={`mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
+              className={`mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-orange-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-orange-600 transition-colors cursor-pointer ${focus}`}
             >
               <Plus size={16} />
               <span>Add Category</span>
@@ -159,7 +159,7 @@ const AdminCategoryList = ({
       ) : view === 'grid' ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
           {rows.map((cat) => (
-            <article key={cat._id} className={`${surface} group relative transition hover:border-orange-300 hover:shadow-xl hover:shadow-slate-900/5`}>
+            <article key={cat._id} className={`${surface} group relative transition hover:border-orange-300 hover: hover:shadow-slate-900/5`}>
               <Thumb cat={cat} className="aspect-[4/3] w-full rounded-t-[15px] text-3xl" />
               <div className="absolute right-2 top-2">{actions(cat)}</div>
               <div className="p-4">
@@ -188,7 +188,7 @@ const AdminCategoryList = ({
                   <td className={`hidden p-4 tabular-nums sm:table-cell ${muted}`}>{String(pageOffset + i + 1).padStart(2, '0')}</td>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <Thumb cat={cat} className="size-12 rounded-lg" />
+                      <Thumb cat={cat} className="size-12 rounded" />
                       <span className="font-semibold">{cat.name}</span>
                     </div>
                   </td>
@@ -212,7 +212,7 @@ const StatCard = ({ icon: Icon, label, value, note }) => (
       <div className={`mt-1 truncate text-2xl font-bold ${heading}`}>{value}</div>
       <div className={`mt-1 text-xs ${muted}`}>{note}</div>
     </div>
-    <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/10 text-orange-500">
+    <div className="grid size-10 shrink-0 place-items-center rounded-md bg-orange-500/10 text-orange-500">
       <Icon size={18} />
     </div>
   </div>
@@ -237,7 +237,7 @@ const Thumb = ({ cat, className }) => (
 );
 
 const ActionMenu = ({ cat, open, toggle, close, onEdit, onDelete }) => {
-  const item = `flex w-full items-center gap-2.5 rounded-lg p-2.5 text-sm ${focus}`;
+  const item = `flex w-full items-center gap-2.5 rounded p-2.5 text-sm ${focus}`;
   return (
     <div className="relative" onKeyDown={(e) => e.key === 'Escape' && close()}>
       <button type="button" onClick={toggle} aria-label={`Actions for ${cat.name}`} aria-expanded={open} className={`${control} border-transparent bg-white/90 text-slate-600 hover:bg-slate-100`}>
@@ -246,7 +246,7 @@ const ActionMenu = ({ cat, open, toggle, close, onEdit, onDelete }) => {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={close} />
-          <div className={`${surface} absolute right-0 top-full z-50 mt-2 w-48 p-1.5 text-left shadow-xl`}>
+          <div className={`${surface} absolute right-0 top-full z-50 mt-2 w-48 p-1.5 text-left`}>
             <button type="button" className={`${item} text-slate-700 hover:bg-orange-50 hover:text-orange-600`} onClick={() => { onEdit(cat); close(); }}>
               <Pencil size={14} /> Edit category
             </button>

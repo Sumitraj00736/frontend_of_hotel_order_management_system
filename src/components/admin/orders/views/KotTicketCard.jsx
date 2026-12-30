@@ -36,7 +36,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
       : 'bg-amber-50 text-amber-700 border-amber-200';
 
   return (
-    <div className="flex flex-col bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm relative hover:shadow-md hover:border-orange-200 transition-all">
+    <div className="flex flex-col bg-white border border-slate-200/80 rounded-md p-4 shadow-sm relative hover:shadow-md hover:border-orange-200 transition-all">
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
         <h3 className="text-sm font-extrabold text-slate-900 m-0">
           KOT #{order.kotNo?.split('-')[1] || order._id?.slice(-4)}
@@ -58,7 +58,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
         <div>Order At: {new Date(order.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div>
         
         {(order.orderType === 'delivery' || order.orderType === 'takeaway') && (
-          <div className="mt-2 p-2.5 bg-orange-50 border border-orange-100 rounded-lg text-slate-600 font-medium">
+          <div className="mt-2 p-2.5 bg-orange-50 border border-orange-100 rounded text-slate-600 font-medium">
             <div className="font-extrabold text-xs text-orange-700 mb-1">Customer Details</div>
             <div><strong>Name:</strong> {order.customerName || order.customerId?.name || 'Walk-in'}</div>
             {order.customerPhone && <div><strong>Phone:</strong> {order.customerPhone}</div>}
@@ -111,7 +111,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
         {/* Status Dropdown */}
         <div className="relative flex-1" ref={statusRef}>
           <button 
-            className="flex items-center justify-between w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition-all"
+            className="flex items-center justify-between w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded text-xs font-bold transition-all"
             onClick={() => setShowStatusMenu(!showStatusMenu)}
           >
             {currentPrintStatus}
@@ -119,7 +119,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
           </button>
           
           {showStatusMenu && (
-            <div className="absolute left-0 bottom-full mb-1 bg-white rounded-lg shadow-lg border border-slate-100 py-1 w-full z-10">
+            <div className="absolute left-0 bottom-full mb-1 bg-white rounded border border-slate-100 py-1 w-full z-10">
               <div 
                 className={`px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 cursor-pointer ${currentPrintStatus === 'Pending' ? 'bg-orange-50/50 text-orange-600' : ''}`}
                 onClick={() => handleStatusSelect('pending')}
@@ -144,7 +144,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
 
         {/* Print Button Group */}
         <div className="relative flex-1" ref={printRef}>
-          <div className="flex rounded-lg overflow-hidden border border-slate-200 bg-white">
+          <div className="flex rounded overflow-hidden border border-slate-200 bg-white">
             <button 
               className="flex items-center justify-center gap-1.5 flex-1 px-2.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border-r border-slate-200 transition-all"
               onClick={() => onPrint(order._id)}
@@ -161,7 +161,7 @@ const KotTicketCard = ({ order, onStatusChange, onPrint }) => {
           </div>
           
           {showPrintMenu && (
-            <div className="absolute right-0 bottom-full mb-1 bg-white rounded-lg shadow-lg border border-slate-100 py-1 w-32 z-10">
+            <div className="absolute right-0 bottom-full mb-1 bg-white rounded border border-slate-100 py-1 w-32 z-10">
               <div 
                 className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 cursor-pointer"
                 onClick={() => { setShowPrintMenu(false); onPrint(order._id, 'kot'); }}

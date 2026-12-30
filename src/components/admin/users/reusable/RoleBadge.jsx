@@ -10,7 +10,7 @@ const roleBadgeConfig = {
 const RoleBadge = ({ role = '' }) => {
   const config = roleBadgeConfig[role] || 'bg-slate-50 text-slate-600 border-slate-200';
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-bold capitalize ${config}`}>
+    <span className={`inline-flex items-center px-2.5 py-1 rounded border text-[11px] font-bold capitalize ${config}`}>
       {role || 'No role'}
     </span>
   );

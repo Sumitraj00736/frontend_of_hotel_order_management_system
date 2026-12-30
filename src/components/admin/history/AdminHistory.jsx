@@ -58,12 +58,12 @@ const HistoryCard = ({ item, variants }) => {
     <motion.div
       variants={variants}
       layout
-      className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col gap-3"
+      className="bg-white border border-slate-200/80 rounded-md p-4 shadow-sm hover:shadow-md transition-all flex flex-col gap-3"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-md bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center shrink-0">
             <Armchair size={16} />
           </div>
           <div className="min-w-0">
@@ -95,7 +95,7 @@ const HistoryCard = ({ item, variants }) => {
       </div>
 
       {/* Receipt Items */}
-      <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 flex flex-col gap-1.5 flex-1">
+      <div className="rounded-md bg-slate-50 border border-slate-100 p-3 flex flex-col gap-1.5 flex-1">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">
           Order Items ({item.items?.length || 0})
         </div>
@@ -198,8 +198,8 @@ const AdminHistory = ({ history = [] }) => {
 
   if (history.length === 0) {
     return (
-      <div className="w-full max-w-5xl mx-auto p-10 bg-white border border-slate-200/80 rounded-2xl shadow-sm text-center flex flex-col items-center gap-3 mt-4">
-        <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+      <div className="w-full max-w-5xl mx-auto p-10 bg-white border border-slate-200/80 rounded-md shadow-sm text-center flex flex-col items-center gap-3 mt-4">
+        <div className="w-16 h-16 rounded-md bg-orange-50 text-orange-500 flex items-center justify-center">
           <ReceiptText size={32} />
         </div>
         <h5 className="text-base font-extrabold text-slate-900 m-0">No Order History Yet</h5>
@@ -213,9 +213,9 @@ const AdminHistory = ({ history = [] }) => {
   return (
     <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 py-2 flex flex-col gap-4 pb-10">
       {/* Header */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-md p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+          <div className="w-11 h-11 rounded-md bg-orange-600 text-white flex items-center justify-center shadow-md shrink-0">
             <History size={20} />
           </div>
           <div>
@@ -232,7 +232,7 @@ const AdminHistory = ({ history = [] }) => {
           type="button"
           onClick={exportCsv}
           disabled={filtered.length === 0}
-          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 disabled:opacity-45 self-end sm:self-center"
+          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 disabled:opacity-45 self-end sm:self-center"
         >
           <Download size={14} /> Export CSV
         </button>
@@ -245,12 +245,12 @@ const AdminHistory = ({ history = [] }) => {
           { title: 'Total Revenue', value: `NPR ${stats.total}`, Icon: DollarSign, cls: 'bg-emerald-50 text-emerald-600' },
           { title: 'Avg. Order Value', value: `NPR ${stats.avg}`, Icon: TrendingUp, cls: 'bg-violet-50 text-violet-600' }
         ].map((k, idx) => (
-          <div key={idx} className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div key={idx} className="bg-white border border-slate-200/80 rounded-md p-4 shadow-sm flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{k.title}</div>
               <div className="text-lg font-extrabold text-slate-900 truncate mt-0.5">{k.value}</div>
             </div>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${k.cls}`}>
+            <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${k.cls}`}>
               <k.Icon size={18} />
             </div>
           </div>
@@ -258,11 +258,11 @@ const AdminHistory = ({ history = [] }) => {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-md p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="relative flex-1 max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
-            className="w-full h-9 pl-8 pr-8 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-orange-500"
+            className="w-full h-9 pl-8 pr-8 rounded-md border border-slate-200 bg-slate-50/70 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-orange-500"
             placeholder="Search table, invoice, customer, waiter..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -280,7 +280,7 @@ const AdminHistory = ({ history = [] }) => {
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"
+            className="h-9 px-3 rounded-md border border-slate-200 bg-white text-xs font-bold text-slate-700"
             value={payFilter}
             onChange={(e) => setPayFilter(e.target.value)}
           >
@@ -294,7 +294,7 @@ const AdminHistory = ({ history = [] }) => {
 
           <input
             type="date"
-            className="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+            className="h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-700"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
           />
@@ -302,18 +302,18 @@ const AdminHistory = ({ history = [] }) => {
             <button
               type="button"
               onClick={() => setDateFilter('')}
-              className="px-2.5 h-9 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="px-2.5 h-9 rounded-md border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
               Clear
             </button>
           )}
 
-          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+          <div className="inline-flex items-center bg-slate-100 p-1 rounded-md border border-slate-200/70">
             <button
               type="button"
               onClick={() => setView('grid')}
               title="Grid View"
-              className={`w-8 h-7 rounded-lg flex items-center justify-center transition-all ${
+              className={`w-8 h-7 rounded flex items-center justify-center transition-all ${
                 view === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -323,7 +323,7 @@ const AdminHistory = ({ history = [] }) => {
               type="button"
               onClick={() => setView('list')}
               title="List View"
-              className={`w-8 h-7 rounded-lg flex items-center justify-center transition-all ${
+              className={`w-8 h-7 rounded flex items-center justify-center transition-all ${
                 view === 'list' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -335,7 +335,7 @@ const AdminHistory = ({ history = [] }) => {
 
       {/* Content */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-10 text-center text-xs text-slate-400">
+        <div className="bg-white border border-slate-200/80 rounded-md p-10 text-center text-xs text-slate-400">
           No orders match your current filters.
         </div>
       ) : view === 'grid' ? (
@@ -353,7 +353,7 @@ const AdminHistory = ({ history = [] }) => {
           </motion.div>
         </AnimatePresence>
       ) : (
-        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-md shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">

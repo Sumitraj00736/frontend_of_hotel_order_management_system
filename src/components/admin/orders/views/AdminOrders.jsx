@@ -118,7 +118,7 @@ const AdminOrders = ({
             disabled={loading || refreshing}
             aria-label="Refresh orders"
             title="Refresh orders"
-            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-orange-300 hover:text-orange-600 disabled:opacity-50"
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded border border-slate-200 bg-white text-slate-600 transition-colors hover:border-orange-300 hover:text-orange-600 disabled:opacity-50"
           >
             <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
           </button>
@@ -136,7 +136,7 @@ const AdminOrders = ({
                 <button
                   key={t.id}
                   type="button"
-                  className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all flex-shrink-0 ${
+                  className={`px-3 py-1.5 text-xs font-bold rounded border transition-all flex-shrink-0 ${
                     orderTypeFilter === t.id
                       ? "bg-orange-500 border-orange-500 text-white shadow-sm"
                       : "bg-white hover:bg-slate-50 border-slate-200 text-slate-600"
@@ -169,14 +169,14 @@ const AdminOrders = ({
           </div>
         )}
         {loadError && (
-          <div role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          <div role="alert" className="mb-3 flex items-center justify-between gap-3 rounded border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
             <span>Could not refresh orders. Please retry.</span>
             <button type="button" onClick={onRetry} className="font-semibold underline">Retry</button>
           </div>
         )}
         <div className="relative z-0 min-h-[360px] w-full">
           {loading && (
-            <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] rounded-2xl z-10 flex items-center justify-center transition-all">
+            <div className="absolute inset-0 bg-white/75 backdrop-blur-[2px] rounded-md z-10 flex items-center justify-center transition-all">
               <div className="flex flex-col items-center gap-3">
                 <Loader2 className="animate-spin text-orange-500" size={34} />
                 <div className="text-xs font-bold text-slate-600">
@@ -216,14 +216,14 @@ const AdminOrders = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      className="px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 transition-colors"
+                      className="px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 transition-colors"
                       disabled={page <= 1}
                       onClick={() => onPageChange?.(Math.max(1, page - 1))}
                     >
                       Prev
                     </button>
                     <button
-                      className="px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 transition-colors"
+                      className="px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 transition-colors"
                       disabled={page >= totalPages}
                       onClick={() =>
                         onPageChange?.(Math.min(totalPages, page + 1))
@@ -232,7 +232,7 @@ const AdminOrders = ({
                       Next
                     </button>
                     <select
-                      className="text-xs font-bold border border-slate-200 rounded-lg bg-white px-2 py-1.5 text-slate-600 focus:outline-none focus:border-orange-500 transition-colors"
+                      className="text-xs font-bold border border-slate-200 rounded bg-white px-2 py-1.5 text-slate-600 focus:outline-none focus:border-orange-500 transition-colors"
                       value={limit}
                       onChange={(e) => onLimitChange?.(Number(e.target.value))}
                     >

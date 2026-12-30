@@ -27,14 +27,14 @@ const UserAvatar = ({ name, image, size = 'md' }) => {
       <img
         src={image}
         alt={name}
-        className={`${sizeClasses[size]} rounded-xl object-cover border border-slate-100 shadow-sm`}
+        className={`${sizeClasses[size]} rounded-md object-cover border border-slate-100 shadow-sm`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClasses[size]} ${avatarColors[getColorIndex(name)]} rounded-xl flex items-center justify-center font-black border border-white shadow-sm`}
+      className={`${sizeClasses[size]} ${avatarColors[getColorIndex(name)]} rounded-md flex items-center justify-center font-black border border-white shadow-sm`}
     >
       {getInitials(name)}
     </div>

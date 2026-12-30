@@ -5,7 +5,7 @@ import { Search, Plus, MoreHorizontal, Users } from 'lucide-react';
 
 const CustomerHeaderTitle = () => (
   <div className="flex items-center gap-3">
-    <div className="p-2.5 rounded-xl bg-orange-50 border border-orange-100">
+    <div className="p-2.5 rounded-md bg-orange-50 border border-orange-100">
       <Users size={20} className="text-orange-500" />
     </div>
     <div>
@@ -23,7 +23,7 @@ const CustomerSearch = ({ search, onSearch }) => (
       value={search}
       onChange={(e) => onSearch(e.target.value)}
       placeholder="Search by name, email or phone…"
-      className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-orange-400/40 focus:border-orange-400 transition-all"
+      className="w-full pl-9 pr-4 py-2.5 rounded-md border border-slate-200 bg-slate-50 text-sm text-slate-800 placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-orange-400/40 focus:border-orange-400 transition-all"
     />
   </div>
 );
@@ -31,7 +31,7 @@ const CustomerSearch = ({ search, onSearch }) => (
 const CustomerAddButton = ({ onAdd }) => (
   <button
     onClick={onAdd}
-    className="flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-orange-200 transition-all active:scale-95"
+    className="flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-md shadow-sm transition-all active:scale-95"
   >
     <Plus size={18} strokeWidth={2.5} />
     <span className="hidden sm:inline">Add New</span>
@@ -42,7 +42,7 @@ const CustomerMenuButton = ({ onMenuToggle }) => (
   <button
     onClick={onMenuToggle}
     aria-label="More options"
-    className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-all"
+    className="p-2.5 rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-all"
   >
     <MoreHorizontal size={18} />
   </button>
