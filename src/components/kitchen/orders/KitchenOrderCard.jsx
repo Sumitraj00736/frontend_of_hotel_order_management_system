@@ -26,6 +26,7 @@ const ACCENT = {
   ready:     'from-amber-400  to-orange-500',
   served:    'from-emerald-400 to-emerald-500',
   paid:      'from-emerald-500 to-teal-500',
+  cancelled: 'from-rose-500 to-red-600',
 };
 
 /* ─── Action button config ─── */
@@ -84,6 +85,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
   }, []);
 
   const isPaid = order?.status === 'paid' || order?.paymentStatus === 'paid';
+  const isCancelled = order?.status === 'cancelled';
   const displayStatus = isPaid ? 'paid' : order.status;
   const accent = ACCENT[displayStatus] || ACCENT.pending;
 
@@ -93,7 +95,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
   });
 
   const elapsedMin = Math.max(0, Math.floor((nowTs - new Date(order.createdAt).getTime()) / 60000));
-  const isUrgent = !isPaid && order.status !== 'served' && elapsedMin >= 20;
+  const isUrgent = !isPaid && !isCancelled && order.status !== 'served' && elapsedMin >= 20;
 
   const chefName = order.kitchenAssigned?.name || null;
   const typeMeta = getOrderTypeMeta(order);
@@ -340,7 +342,7 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
         </div>
       )}
 
-      {/* ─── Footer: Paid Summary or Stage Actions ─── */}
+      {/* ─── Footer: Paid Summary, Voided Summary, or Stage Actions ─── */}
       {isPaid ? (
         <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-emerald-50/30">
           <div className="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-bold flex items-center justify-between gap-2">
@@ -349,6 +351,16 @@ const KitchenOrderCard = ({ order, onUpdateStatus, onUpdateItemStatus }) => {
               Paid{order.paymentMethod ? ` · ${String(order.paymentMethod).toUpperCase()}` : ''}
             </span>
             {totalAmt > 0 && <span className="font-extrabold">Rs {Number(totalAmt).toLocaleString()}</span>}
+          </div>
+        </div>
+      ) : isCancelled ? (
+        <div className="px-4 pb-4 pt-2 border-t border-rose-100 bg-rose-50/40">
+          <div className="w-full py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[12px] font-bold flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <AlertTriangle size={14} strokeWidth={2.5} />
+              All Items Voided · Table Freed
+            </span>
+            <span className="font-extrabold">Rs 0</span>
           </div>
         </div>
       ) : (

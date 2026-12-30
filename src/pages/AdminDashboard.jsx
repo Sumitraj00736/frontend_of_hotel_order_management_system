@@ -2059,6 +2059,21 @@ const AdminDashboard = () => {
                   onRefresh={catalog.refresh}
                   onCreate={async (payload) => { await api.post('/api/addons', payload); invalidateCatalog(); }}
                   onUpdate={async (id, payload) => { await api.put(`/api/addons/${id}`, payload); invalidateCatalog(); }}
+                  onToggle={async (addon) => {
+                    const nextActive = !addon.active;
+                    catalog.patchItem(addon._id, { active: nextActive });
+                    try {
+                      await api.put(`/api/addons/${addon._id}`, { active: nextActive });
+                    } catch (err) {
+                      catalog.patchItem(addon._id, { active: !nextActive });
+                      pushToast({
+                        id: `addon-toggle-err-${Date.now()}`,
+                        title: 'Update Failed',
+                        message: err?.response?.data?.message || 'Could not update add-on availability.',
+                        type: 'error',
+                      });
+                    }
+                  }}
                   onDelete={async (id) => { await api.delete(`/api/addons/${id}`); invalidateCatalog(); }}
                 />
               );
@@ -2073,6 +2088,21 @@ const AdminDashboard = () => {
                   onQueryChange={catalog.setQuery}
                   onCreate={async (payload) => { await api.post('/api/submenus', payload); invalidateCatalog(); }}
                   onUpdate={async (id, payload) => { await api.put(`/api/submenus/${id}`, payload); invalidateCatalog(); }}
+                  onToggle={async (submenu) => {
+                    const nextActive = !submenu.active;
+                    catalog.patchItem(submenu._id, { active: nextActive });
+                    try {
+                      await api.put(`/api/submenus/${submenu._id}`, { active: nextActive });
+                    } catch (err) {
+                      catalog.patchItem(submenu._id, { active: !nextActive });
+                      pushToast({
+                        id: `submenu-toggle-err-${Date.now()}`,
+                        title: 'Update Failed',
+                        message: err?.response?.data?.message || 'Could not update sub-menu status.',
+                        type: 'error',
+                      });
+                    }
+                  }}
                   onDelete={async (id) => { await api.delete(`/api/submenus/${id}`); invalidateCatalog(); }}
                 />
               );

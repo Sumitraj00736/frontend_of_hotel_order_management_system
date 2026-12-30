@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { Flame, CheckCircle2, ArrowUpDown } from 'lucide-react';
+import { Flame, CheckCircle2, ArrowUpDown, Ban } from 'lucide-react';
 import api from '../api/client.js';
 import NotificationToasts from '../components/NotificationToasts.jsx';
 import { createSocket } from '../api/socket.js';
@@ -223,8 +223,13 @@ const KitchenDashboard = () => {
     [orders]
   );
 
+  const voidedOrders = useMemo(
+    () => orders.filter((o) => !isPaidOrder(o) && (o.status === 'cancelled' || (o.items || []).some((it) => it.voided))),
+    [orders]
+  );
+
   const displayedOrders = useMemo(() => {
-    const base = orderSection === 'paid' ? paidOrders : activeOrders;
+    const base = orderSection === 'paid' ? paidOrders : orderSection === 'voided' ? voidedOrders : activeOrders;
     const q = searchTerm.trim().toLowerCase();
 
     const filtered = base.filter((o) => {
@@ -245,7 +250,7 @@ const KitchenDashboard = () => {
       const tb = new Date(b.createdAt).getTime();
       return sortOrder === 'oldest' ? ta - tb : tb - ta;
     });
-  }, [orderSection, paidOrders, activeOrders, statusFilter, orderTypeFilter, searchTerm, sortOrder]);
+  }, [orderSection, paidOrders, voidedOrders, activeOrders, statusFilter, orderTypeFilter, searchTerm, sortOrder]);
 
   const hasActiveFilters = Boolean(statusFilter || orderTypeFilter !== 'all' || searchTerm.trim());
   const clearFilters = () => {
@@ -343,6 +348,28 @@ const KitchenDashboard = () => {
                       }`}
                     >
                       {paidOrders.length}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setOrderSection('voided')}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      orderSection === 'voided'
+                        ? 'bg-gradient-to-r from-rose-500 to-rose-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Ban size={14} />
+                    <span>Voided Orders</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        orderSection === 'voided'
+                          ? 'bg-white/25 text-white'
+                          : 'bg-rose-50 text-rose-600'
+                      }`}
+                    >
+                      {voidedOrders.length}
                     </span>
                   </button>
                 </div>
