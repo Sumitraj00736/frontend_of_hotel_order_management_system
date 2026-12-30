@@ -1646,6 +1646,7 @@ const AdminDashboard = () => {
             isOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
             unreadCount={unreadCount}
+            subscriptionInfo={subscriptionInfo}
           />
         </div>
 

@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import { ChevronDown, Building2, Sparkles } from 'lucide-react';
+import { usePlanBadge } from '../../../utils/planBadge.js';
 
 const KitchenSidebarLocation = ({
   isOpen,
@@ -14,8 +15,10 @@ const KitchenSidebarLocation = ({
   restaurantName,
   branches,
   setBranchId,
+  subscriptionInfo,
 }) => {
   const compact = !isOpen;
+  const planBadge = usePlanBadge(activeBranchId, subscriptionInfo);
 
   return (
     <div className="shrink-0 px-3 pb-3">
@@ -50,12 +53,17 @@ const KitchenSidebarLocation = ({
           </div>
         )}
 
-        {/* PRO badge + chevron */}
+        {/* Plan badge + chevron */}
         {!compact && (
           <div className="shrink-0 flex items-center gap-1">
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[9px] font-bold">
-              <Sparkles size={8} /> PRO
-            </span>
+            {planBadge && (
+              <span
+                title={planBadge.title}
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold ${planBadge.tone}`}
+              >
+                <Sparkles size={8} /> {planBadge.label}
+              </span>
+            )}
             <ChevronDown
               size={12}
               className={`text-slate-400 transition-transform ${branchOpen ? 'rotate-180' : ''}`}

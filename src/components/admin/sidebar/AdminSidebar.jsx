@@ -28,6 +28,7 @@ const AdminSidebar = ({
   isOpen = true,
   onToggleSidebar,
   unreadCount = 0,
+  subscriptionInfo = null,
 }) => {
   /* ─── open/close state for nav groups ─── */
   const [openMenus, setOpenMenus] = useState({ tables: false, menu: false, inventory: false, reports: false });
@@ -148,6 +149,7 @@ const AdminSidebar = ({
           branches={branches}
           isSuperAdmin={isSuperAdmin}
           setBranchId={setBranchId}
+          subscriptionInfo={subscriptionInfo}
           onManageBranches={() => { handleSelect('settings:branches'); setBranchOpen(false); }}
         />
 
