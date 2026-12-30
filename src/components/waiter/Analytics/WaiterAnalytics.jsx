@@ -62,9 +62,9 @@ const WaiterAnalytics = ({ analytics, promotions = [] }) => {
   return (
     <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
       {/* Clean Neutral Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-slate-200/80 rounded-md p-5 shadow-xs">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-md bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center shrink-0">
             <Activity size={20} />
           </div>
           <div className="min-w-0">
@@ -89,13 +89,13 @@ const WaiterAnalytics = ({ analytics, promotions = [] }) => {
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3"
+              className="rounded-md p-4 sm:p-5 bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   {kpi.label}
                 </span>
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
+                <div className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
                   <Icon size={17} />
                 </div>
               </div>
@@ -114,10 +114,10 @@ const WaiterAnalytics = ({ analytics, promotions = [] }) => {
 
       {/* Rank Progress + Career Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <section className="lg:col-span-5 bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+        <section className="lg:col-span-5 bg-white border border-slate-200/80 rounded-md shadow-xs overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                 <Target size={17} />
               </div>
               <div>
@@ -149,7 +149,7 @@ const WaiterAnalytics = ({ analytics, promotions = [] }) => {
                 return (
                   <div
                     key={tier.name}
-                    className={`text-center py-2.5 px-1.5 rounded-xl border text-[11px] font-bold transition ${
+                    className={`text-center py-2.5 px-1.5 rounded-md border text-[11px] font-bold transition ${
                       isCurrent
                         ? 'bg-orange-50 border-orange-300 text-orange-700'
                         : reached
@@ -166,7 +166,7 @@ const WaiterAnalytics = ({ analytics, promotions = [] }) => {
           </div>
         </section>
 
-        <section className="lg:col-span-7 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
+        <section className="lg:col-span-7 bg-white border border-slate-200/80 rounded-md p-5 shadow-xs">
           <WaiterPromotionTimeline promotions={promotions} />
         </section>
       </div>

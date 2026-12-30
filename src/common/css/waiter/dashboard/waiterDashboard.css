@@ -45,7 +45,7 @@
 
 .pos-menu-body::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 .pos-menu-body::-webkit-scrollbar-track {
@@ -65,7 +65,7 @@
     width: 100%;
     overflow-x: auto;
     justify-content: flex-start;
-    border-radius: 15px;
+    border-radius: 6px;
   }
   
   .type-btn span {
@@ -88,7 +88,7 @@
 }
 .pos-menu-grid::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 /* Waiter app shell refinements */
@@ -202,7 +202,7 @@
 .staff-app-shell .nav-type-btn,
 .staff-app-shell .pos-order-type-tabs .tab-btn,
 .staff-app-shell .category-tab {
-  border-radius: 12px;
+  border-radius: 6px;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
@@ -230,7 +230,7 @@
 .staff-app-shell .pos-cart-container,
 .staff-app-shell .kot-card {
   border: 1px solid #e8edf2;
-  border-radius: 16px;
+  border-radius: 6px;
   box-shadow: 0 4px 14px rgba(31, 48, 70, 0.055);
 }
 
@@ -250,7 +250,7 @@
   gap: 3px;
   padding: 3px;
   border: 1px solid #e6ebf1;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #f8fafc;
 }
 
@@ -281,7 +281,7 @@
   flex-direction: row;
   align-items: center;
   min-height: 78px;
-  border-radius: 13px;
+  border-radius: 6px;
   box-shadow: 0 2px 8px rgba(31, 48, 70, 0.045);
 }
 
@@ -290,7 +290,7 @@
   width: 76px;
   height: 76px;
   aspect-ratio: auto;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #f6f7f9;
 }
 
@@ -298,7 +298,7 @@
 .staff-app-shell .menu-grid-list .img-placeholder {
   width: 100%;
   height: 100%;
-  border-radius: 11px;
+  border-radius: 6px;
   object-fit: cover;
 }
 
@@ -325,7 +325,7 @@
 
 .staff-app-shell .menu-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(31, 48, 70, 0.09);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .pos-cart-header,
@@ -344,7 +344,7 @@
 
 .staff-app-shell .kot-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(31, 48, 70, 0.09);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .kot-card-header {
@@ -375,7 +375,7 @@
 
 .staff-app-shell .kot-actions button {
   border: 1px solid #e6ebf1;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 10px 12px;
   background: #fff;
 }
@@ -392,7 +392,6 @@
   z-index: 2200;
   padding: 14px;
   background: rgba(15, 23, 42, 0.46);
-  backdrop-filter: blur(3px);
 }
 
 .waiter-checkout-panel {
@@ -400,8 +399,8 @@
   height: min(900px, 96vh);
   padding: 0 20px 20px;
   border: 1px solid #e7ebf1;
-  border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .waiter-checkout-panel .checkout-header {
@@ -462,7 +461,7 @@
   overflow: hidden;
   place-items: center;
   border: 1px solid #e8edf2;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #f1f4f7;
   color: #8b98a9;
 }
@@ -498,7 +497,7 @@
   gap: 9px;
   margin-top: 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   background: linear-gradient(110deg, #f8a11a, #ff7419);
   color: #fff;
   font-size: 15px;
@@ -507,8 +506,8 @@
 }
 
 .waiter-checkout-confirm:disabled { opacity: 0.65; cursor: wait; }
-.waiter-checkout-paid { margin-top: 12px; padding: 14px; border: 1px solid #bdebd0; border-radius: 12px; background: #effaf4; color: #21805b; font-weight: 750; text-align: center; }
-.waiter-payment-complete { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border: 1px solid #bdebd0; border-radius: 12px; background: #effaf4; color: #21805b; font-size: 0.86rem; }
+.waiter-checkout-paid { margin-top: 12px; padding: 14px; border: 1px solid #bdebd0; border-radius: 6px; background: #effaf4; color: #21805b; font-weight: 750; text-align: center; }
+.waiter-payment-complete { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border: 1px solid #bdebd0; border-radius: 6px; background: #effaf4; color: #21805b; font-size: 0.86rem; }
 .waiter-payment-complete strong { font-size: 1rem; }
 
 @media (max-width: 1024px) {
@@ -578,7 +577,6 @@
   justify-content: center;
   padding: 20px;
   background: rgba(15, 23, 42, 0.48);
-  backdrop-filter: blur(4px);
 }
 
 .checkout-modal-box,
@@ -588,9 +586,9 @@
   overflow: auto;
   background: #fff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 22px;
-  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .checkout-modal-box h4 {
@@ -603,7 +601,7 @@
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #f8fafc;
   margin-bottom: 14px;
 }
@@ -637,7 +635,7 @@
 
 .pos-btn-submit {
   border: none;
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 10px 16px;
   background: #fc8019;
   color: #fff;
@@ -654,7 +652,7 @@
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 6px;
 }
 
 .waiter-order-review-header {
@@ -673,7 +671,7 @@
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #ffdfc2;
-  border-radius: 14px;
+  border-radius: 6px;
   background: #fff3e7;
   color: #ed741b;
 }
@@ -713,7 +711,7 @@
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid #e5eaf1;
-  border-radius: 11px;
+  border-radius: 6px;
   background: white;
   color: #6b778a;
   cursor: pointer;
@@ -745,7 +743,7 @@
   gap: 9px;
   padding: 11px;
   border: 1px solid #e9edf3;
-  border-radius: 13px;
+  border-radius: 6px;
   background: #f8fafc;
 }
 
@@ -755,7 +753,7 @@
   height: 30px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 6px;
   background: white;
   color: #7e8ba0;
 }
@@ -824,7 +822,7 @@
   padding: 0 12px;
   overflow-y: auto;
   border: 1px solid #e9edf3;
-  border-radius: 13px;
+  border-radius: 6px;
   background: #fff;
 }
 
@@ -888,7 +886,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 11px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
@@ -905,7 +903,7 @@
 .waiter-order-review-submit {
   flex: 1;
   border: 1px solid #ed741b;
-  background: linear-gradient(135deg, #fb923c, #f97316);
+  background: #ea580c;
   box-shadow: 0 5px 12px rgba(249, 115, 22, 0.18);
 }
 
@@ -934,7 +932,7 @@
   width: min(440px, 100%);
   padding: 30px;
   border-color: #e6edf1;
-  border-radius: 24px;
+  border-radius: 6px;
   background: linear-gradient(180deg, #fff 0%, #fbfdfb 100%);
 }
 
@@ -945,7 +943,7 @@
   place-items: center;
   margin: 0 auto 17px;
   border: 1px solid #bcebd3;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #eafaf2;
   color: #14945c;
 }
@@ -979,7 +977,7 @@
   gap: 0;
   padding: 4px 14px;
   border: 1px solid #e8edf2;
-  border-radius: 15px;
+  border-radius: 6px;
   background: #f8fafc;
   text-align: left;
 }
@@ -1033,8 +1031,8 @@
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #fb923c, #f97316);
+  border-radius: 6px;
+  background: #ea580c;
   color: #fff;
   font-size: 13px;
   font-weight: 750;
@@ -1127,12 +1125,12 @@
   .checkout-modal-box,
   .success-animation-box {
     width: 100%;
-    border-radius: 18px 18px 0 0;
+    border-radius: 6px 18px 0 0;
     padding: 18px;
   }
 
   .waiter-order-success-box {
-    border-radius: 20px 20px 0 0;
+    border-radius: 6px 20px 0 0;
     padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
   }
 
@@ -1143,7 +1141,7 @@
   .waiter-order-review-box {
     width: 100%;
     max-height: calc(100dvh - 20px - env(safe-area-inset-top));
-    border-radius: 22px 22px 16px 16px;
+    border-radius: 6px 22px 16px 16px;
   }
 
   .waiter-order-review-header {
@@ -1280,7 +1278,7 @@
   display: grid;
   place-items: center;
   border: 1px solid #f0dbc9;
-  border-radius: 14px;
+  border-radius: 6px;
   background: linear-gradient(145deg, #fff8f2, #ffeddf);
   color: #a95d2d;
 }
@@ -1317,7 +1315,7 @@
 .staff-app-shell .order-type-nav {
   margin-left: auto;
   padding: 5px;
-  border-radius: 16px;
+  border-radius: 6px;
   box-shadow: 0 3px 12px rgba(31, 41, 55, 0.035);
 }
 
@@ -1325,7 +1323,7 @@
   min-height: 42px;
   padding: 9px 15px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 6px;
   font-size: 12px;
 }
 
@@ -1341,7 +1339,7 @@
   min-height: 38px;
   padding: 0 12px;
   border: 1px solid #e8edf2;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fff;
   color: #677487;
   font-size: 11px;
@@ -1371,7 +1369,7 @@
   gap: 7px;
   padding: 0 10px;
   border: 1px solid #f2a15f;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fff6ed;
   color: #b9570c;
   font: inherit;
@@ -1414,9 +1412,9 @@
   overflow-y: auto;
   padding: 5px;
   border: 1px solid #f3bd8e;
-  border-radius: 13px;
+  border-radius: 6px;
   background: #fff;
-  box-shadow: 0 14px 34px rgba(128, 74, 38, 0.2);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .waiter-mobile-dropdown-option {
@@ -1455,14 +1453,14 @@
 
 .staff-app-shell .pos-menu-wrapper {
   padding: 0;
-  border-radius: 20px;
-  box-shadow: 0 8px 26px rgba(31, 41, 55, 0.045);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .menu-section-container {
   height: 100%;
   min-height: 0;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .staff-app-shell .menu-header {
@@ -1497,7 +1495,7 @@
 .staff-app-shell .category-tab {
   padding: 7px 12px;
   border-color: #e9edf1;
-  border-radius: 11px;
+  border-radius: 6px;
   background: #fff;
   color: #738095;
   font-size: 11px;
@@ -1540,7 +1538,7 @@
 
 .staff-app-shell .menu-card {
   border: 1px solid #edf0f3;
-  border-radius: 15px;
+  border-radius: 6px;
   box-shadow: 0 3px 12px rgba(31, 41, 55, 0.035);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -1548,7 +1546,7 @@
 .staff-app-shell .menu-card:hover {
   transform: translateY(-3px);
   border-color: #efd7c3;
-  box-shadow: 0 10px 24px rgba(31, 41, 55, 0.075);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .card-image-box {
@@ -1610,8 +1608,8 @@
   min-width: 330px;
   overflow: hidden;
   border: 1px solid #e8edf2;
-  border-radius: 20px;
-  box-shadow: 0 8px 26px rgba(31, 41, 55, 0.055);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .pos-cart-container {
@@ -1638,7 +1636,7 @@
   min-height: 39px;
   padding: 8px 10px;
   border: 1px solid #edf0f3;
-  border-radius: 11px;
+  border-radius: 6px;
   background: #fff;
   font-size: 11px;
 }
@@ -1674,9 +1672,9 @@
 
 .staff-app-shell .waiter-dashboard-wrapper {
   border: 1px solid #e8edf2;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fafbfd;
-  box-shadow: 0 8px 26px rgba(31, 41, 55, 0.04);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .staff-app-shell .dashboard-header {
@@ -1691,7 +1689,7 @@
 
 .staff-app-shell .tab-pill {
   border: 1px solid #edf0f3;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fbfcfd;
   color: #738095;
   font-size: 12px;
@@ -1705,7 +1703,7 @@
 
 .staff-app-shell .search-input {
   border: 1px solid #e9edf1;
-  border-radius: 13px;
+  border-radius: 6px;
   background: #fafbfd;
 }
 
@@ -1735,7 +1733,7 @@
 
 .staff-app-shell .kot-card {
   border-color: #e9edf1;
-  border-radius: 17px;
+  border-radius: 6px;
   box-shadow: 0 4px 16px rgba(31, 41, 55, 0.045);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
@@ -1823,8 +1821,8 @@
     margin-bottom: 6px;
     padding: 8px 11px;
     border: 1px solid #f3944f;
-    border-radius: 14px;
-    background: linear-gradient(112deg, #fc8019 0%, #ec6e12 100%);
+    border-radius: 6px;
+    background: #ea580c;
     box-shadow: 0 6px 14px rgba(210, 99, 18, 0.14);
   }
 
@@ -1836,7 +1834,7 @@
   .staff-app-shell .pos-workspace-icon {
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: 6px;
     border-color: rgba(255, 255, 255, 0.32);
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
@@ -1893,7 +1891,7 @@
   }
 
   .staff-app-shell .pos-menu-wrapper {
-    border-radius: 14px 14px 0 0;
+    border-radius: 6px 14px 0 0;
     border-bottom: none;
     padding: 0;
     overflow: hidden;
@@ -1904,7 +1902,7 @@
   }
 
   .staff-app-shell .menu-section-container {
-    border-radius: 16px;
+    border-radius: 6px;
   }
 
   .staff-app-shell .menu-header {
@@ -1952,7 +1950,7 @@
     min-height: 34px;
     gap: 4px;
     padding-inline: 7px;
-    border-radius: 10px;
+    border-radius: 6px;
     font-size: 10px;
   }
 
@@ -1964,7 +1962,7 @@
     place-items: center;
     padding: 0;
     border: 1px solid #e7ebf0;
-    border-radius: 10px;
+    border-radius: 6px;
     background: #fff;
     color: #59677b;
   }
@@ -1992,7 +1990,7 @@
   }
 
   .staff-app-shell .menu-card {
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   .staff-app-shell .card-image-box {
@@ -2105,10 +2103,10 @@
     gap: 11px;
     padding: 7px 9px 7px 11px;
     border: 1px solid rgba(255, 255, 255, 0.36);
-    border-radius: 18px;
-    background: linear-gradient(110deg, #fc8019, #ef6c0a);
+    border-radius: 6px;
+    background: #ea580c;
     color: #fff;
-    box-shadow: 0 12px 28px rgba(196, 89, 13, 0.28);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     text-align: left;
   }
 
@@ -2119,7 +2117,7 @@
     flex: 0 0 auto;
     place-items: center;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 14px;
+    border-radius: 6px;
     background: rgba(124, 53, 8, 0.2);
     color: #fff;
   }
@@ -2155,7 +2153,7 @@
     gap: 6px;
     padding: 0 12px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 13px;
+    border-radius: 6px;
     background: rgba(255, 255, 255, 0.18);
     color: #fff;
     font-size: 11px;
@@ -2205,14 +2203,14 @@
   background: #fc8019;
   border-color: #fc8019;
   color: #fff;
-  box-shadow: 0 4px 10px rgba(252, 128, 25, 0.2);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .staff-app-shell .menu-view-toggle button.active { background: #fff; color: #fc8019; }
 .staff-app-shell .waiter-sidebar .brand-logo,
 .staff-app-shell .mobile-branch-logo,
 .staff-app-shell .mobile-admin-brand-mark {
-  background: linear-gradient(135deg, #fc8019, #ff9a3d);
+  background: #ea580c;
   color: #fff;
 }
 
@@ -2220,11 +2218,11 @@
 .staff-app-shell .waiter-order-checkout,
 .staff-app-shell .waiter-checkout-confirm,
 .staff-app-shell .mobile-fab-cart {
-  background: linear-gradient(110deg, #fc8019, #f36f10);
+  background: #ea580c;
   color: #fff;
 }
 
-.staff-app-shell .waiter-order-card::before { background: linear-gradient(90deg, #ffad32, #fc8019); }
+.staff-app-shell .waiter-order-card::before { background: #ea580c; }
 .staff-app-shell .waiter-order-meta svg:first-child,
 .staff-app-shell .waiter-order-more,
 .staff-app-shell .waiter-order-icon-action:hover,

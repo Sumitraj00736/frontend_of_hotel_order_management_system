@@ -1758,9 +1758,43 @@ const AdminDashboard = () => {
               }}
               onTransactionPageChange={(nextPage) => loadTransactionHistory(transactionFilters, nextPage, transactionMeta.limit)}
               onTransactionLimitChange={(nextLimit) => loadTransactionHistory(transactionFilters, 1, nextLimit)}
-              onTransactionExport={() => {
-                const params = new URLSearchParams({ ...transactionFilters, format: 'csv' }).toString();
-                window.open(`/api/reports/transactions?${params}`, '_blank');
+              onTransactionExport={async () => {
+                try {
+                  const res = await api.get('/api/reports/transactions', {
+                    params: { ...transactionFilters, page: 1, limit: 1000 }
+                  });
+                  const exportRows = res.data?.data || transactionHistory || [];
+                  const headers = ['Status', 'Entry Date', 'TXN Date', 'TXN No', 'Particular', 'TXN Type', 'Parties', 'PMT Mode', 'Amount', 'Entry By'];
+                  const lines = exportRows.map((row) => [
+                    row.status || '',
+                    row.entryDate ? new Date(row.entryDate).toLocaleDateString() : '',
+                    row.txnDate ? new Date(row.txnDate).toLocaleDateString() : '',
+                    row.txnNo || '',
+                    row.particular || '',
+                    row.txnType || '',
+                    row.parties || '',
+                    row.paymentMode || '',
+                    Number(row.amount || 0),
+                    row.entryBy || ''
+                  ]);
+                  const csv = [headers, ...lines]
+                    .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                    .join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch (err) {
+                  pushToast({
+                    id: `tx-export-err-${Date.now()}`,
+                    title: 'Export Failed',
+                    message: err?.response?.data?.message || 'Could not export transactions.',
+                    type: 'error'
+                  });
+                }
               }}
               dashboardOptions={dashboardOptions}
               onChangeDashboardOptions={setDashboardOptions}

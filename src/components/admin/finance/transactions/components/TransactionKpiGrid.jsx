@@ -24,21 +24,27 @@ const TONE_COLORS = {
   paymentOut: 'bg-violet-50 border-violet-100 text-violet-600',
 };
 
-const TransactionKpiGrid = ({ kpis, loading }) => {
+const TransactionKpiGrid = ({ kpis, loading, visibleCards }) => {
   if (!kpis) return null;
 
+  const cardsToShow = visibleCards
+    ? KPI_CONFIG.filter((item) => visibleCards.includes(item.key))
+    : KPI_CONFIG;
+
+  if (!cardsToShow.length) return null;
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-      {KPI_CONFIG.map((item, idx) => {
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5">
+      {cardsToShow.map((item) => {
         const Icon = item.icon;
         const val = kpis[item.key] ?? 0;
-        const toneClass = TONE_COLORS[item.tone] || 'bg-slate-50 border-slate-100 text-slate-600';
+        const toneClass = TONE_COLORS[item.tone] || 'bg-slate-50 border-slate-200 text-slate-600';
         const [bgClass, borderClass, textClass] = toneClass.split(' ');
 
         return (
           <div
             key={item.key}
-            className={`${bgClass} ${borderClass} rounded-xl p-4 flex items-center gap-3 transition-all duration-200 hover:shadow-md`}
+            className={`${bgClass} ${borderClass} border rounded-md p-4 flex items-center gap-3`}
           >
             <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg">
               <Icon className="w-5 h-5" />

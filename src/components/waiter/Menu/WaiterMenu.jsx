@@ -70,10 +70,10 @@ const WaiterMenu = ({
   return (
     <div className="p-3 sm:p-5 space-y-4">
       {showHeader && (
-        <header className="relative z-30 bg-white border border-slate-200/80 rounded-2xl px-4 sm:px-5 py-4 shadow-sm space-y-3">
+        <header className="relative z-30 bg-white border border-slate-200/80 rounded-md px-4 sm:px-5 py-4 shadow-sm space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+              <div className="w-11 h-11 rounded-md bg-orange-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <UtensilsCrossed size={20} />
               </div>
               <div className="min-w-0">
@@ -99,7 +99,7 @@ const WaiterMenu = ({
                   value={query}
                   onChange={(e) => handleQueryChange(e.target.value)}
                   placeholder="Search menu items..."
-                  className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-8 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white transition"
+                  className="w-full h-10 bg-slate-50 border border-slate-200 rounded-md pl-9 pr-8 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white transition"
                 />
                 {query && (
                   <button
@@ -118,7 +118,7 @@ const WaiterMenu = ({
                   <button
                     type="button"
                     onClick={() => setShowOrderDropdown((v) => !v)}
-                    className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-sm shadow-orange-500/20 transition cursor-pointer"
+                    className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
                   >
                     <Plus size={15} />
                     <span>Create Order</span>
@@ -131,7 +131,7 @@ const WaiterMenu = ({
                         className="fixed inset-0 z-40"
                         onClick={() => setShowOrderDropdown(false)}
                       />
-                      <div className="absolute right-0 top-full mt-2 z-50 bg-white rounded-2xl shadow-xl border border-slate-200 p-2.5 w-60 space-y-1">
+                      <div className="absolute right-0 top-full mt-2 z-50 bg-white rounded-md border border-slate-200 p-2.5 w-60 space-y-1">
                         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 pb-1">
                           Select Order Mode
                         </div>
@@ -145,9 +145,9 @@ const WaiterMenu = ({
                                 setShowOrderDropdown(false);
                                 onCreateOrder(opt.id);
                               }}
-                              className="flex items-center gap-2.5 w-full text-left px-2.5 py-2 rounded-xl hover:bg-orange-50/70 transition cursor-pointer"
+                              className="flex items-center gap-2.5 w-full text-left px-2.5 py-2 rounded-md hover:bg-orange-50/70 transition cursor-pointer"
                             >
-                              <span className="w-8 h-8 rounded-lg bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0">
+                              <span className="w-8 h-8 rounded bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shrink-0">
                                 <Icon size={15} />
                               </span>
                               <span className="min-w-0">
@@ -187,8 +187,8 @@ const WaiterMenu = ({
       )}
 
       {filteredItems.length === 0 ? (
-        <div className="bg-white border border-slate-200/80 rounded-2xl py-16 px-4 text-center shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-3">
+        <div className="bg-white border border-slate-200/80 rounded-md py-16 px-4 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-md bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-3">
             <UtensilsCrossed size={22} />
           </div>
           <h4 className="text-sm font-extrabold text-slate-800 m-0">No dishes available</h4>
@@ -230,7 +230,7 @@ const WaiterMenu = ({
                   selectItem(item);
                 }}
                 aria-label={isUnavailable ? `${item.name} (Unavailable)` : `Add ${item.name}`}
-                className={`bg-white border rounded-2xl overflow-hidden shadow-xs transition-all flex flex-col group ${
+                className={`bg-white border rounded-md overflow-hidden shadow-xs transition-all flex flex-col group ${
                   isUnavailable
                     ? 'border-slate-200 opacity-60 cursor-not-allowed grayscale-[35%]'
                     : 'border-slate-200/80 hover:shadow-md hover:border-orange-200 hover:-translate-y-0.5 cursor-pointer'
@@ -266,7 +266,7 @@ const WaiterMenu = ({
                   >
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        isVeg ? 'bg-emerald-600' : 'bg-rose-600'
+                        isVeg ? 'bg-emerald-600' : 'bg-orange-600'
                       }`}
                     />
                   </span>

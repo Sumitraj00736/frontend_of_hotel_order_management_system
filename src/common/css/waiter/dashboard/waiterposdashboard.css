@@ -66,14 +66,14 @@
 .nav-type-btn.active {
   background: var(--primary);
   color: white;
-  box-shadow: 0 4px 12px rgba(252, 128, 25, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* Menu Wrapper */
 .pos-menu-wrapper {
   flex: 1;
   background: white;
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 1.5rem;
   box-shadow: var(--card-shadow);
   overflow-y: auto;
@@ -113,7 +113,7 @@
 
   .pos-menu-wrapper {
     padding: 0;
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: none;
   }
 
@@ -125,7 +125,7 @@
     width: 100%;
     overflow-x: auto;
     justify-content: flex-start;
-    border-radius: 14px;
+    border-radius: 6px;
     box-shadow: none;
   }
   
@@ -160,7 +160,7 @@
   background: var(--primary);
   border-radius: 50%;
   border: none;
-  box-shadow: 0 8px 25px rgba(252, 128, 25, 0.4);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;

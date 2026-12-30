@@ -6,13 +6,20 @@ import { fetchSalesInvoices } from './salesApi.js';
 export default function SalesInvoiceTab({ dateFrom, dateTo, refreshKey, setLoading }) {
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [total, setTotal] = useState(0);
+
+  useEffect(() => {
+    setPage(1);
+  }, [dateFrom, dateTo]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
       try {
-        const params = { limit: 100 };
+        const params = { page, limit };
         if (dateFrom) params.dateFrom = dateFrom;
         if (dateTo) params.dateTo = dateTo;
         
@@ -20,12 +27,14 @@ export default function SalesInvoiceTab({ dateFrom, dateTo, refreshKey, setLoadi
         if (!cancelled) {
           setRows(res.data || []);
           setSummary(res.summary || null);
+          setTotal(Number(res.total || (res.data || []).length));
         }
       } catch (e) {
         console.error(e);
         if (!cancelled) {
           setRows([]);
           setSummary(null);
+          setTotal(0);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -34,12 +43,22 @@ export default function SalesInvoiceTab({ dateFrom, dateTo, refreshKey, setLoadi
     return () => {
       cancelled = true;
     };
-  }, [dateFrom, dateTo, refreshKey, setLoading]);
+  }, [dateFrom, dateTo, page, limit, refreshKey, setLoading]);
 
   return (
     <div>
       <SalesInvoiceKpiGrid summary={summary} />
-      <SalesInvoiceTable rows={rows} />
+      <SalesInvoiceTable
+        rows={rows}
+        page={page}
+        limit={limit}
+        total={total}
+        onPageChange={setPage}
+        onLimitChange={(nextLimit) => {
+          setLimit(nextLimit);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

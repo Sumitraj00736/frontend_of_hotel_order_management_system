@@ -11,7 +11,7 @@ const WaiterPromotionTimeline = ({ promotions = [] }) => (
     </div>
 
     {promotions.length === 0 ? (
-      <div className="flex flex-col items-center justify-center text-center py-10 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400">
+      <div className="flex flex-col items-center justify-center text-center py-10 px-4 rounded-md bg-slate-50 border border-dashed border-slate-200 text-slate-400">
         <Award size={40} className="opacity-40 mb-3 text-orange-500" />
         <div className="text-sm font-bold text-slate-700">No Promotions Yet</div>
         <p className="text-xs text-slate-500 m-0 mt-1 max-w-xs">
@@ -24,7 +24,7 @@ const WaiterPromotionTimeline = ({ promotions = [] }) => (
         {promotions.map((promo, index) => (
           <div key={index} className="relative">
             <div className="absolute -left-[22px] top-4 w-3.5 h-3.5 rounded-full bg-orange-500 border-2 border-orange-100 z-10" />
-            <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5">
+            <div className="bg-slate-50 border border-slate-200/70 rounded-md p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <h6 className="m-0 font-bold text-slate-900 text-sm">{promo.title}</h6>
                 <span className="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">

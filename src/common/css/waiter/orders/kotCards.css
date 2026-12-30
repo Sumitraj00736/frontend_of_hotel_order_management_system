@@ -39,7 +39,7 @@
 /* Card Styling */
 .kot-card {
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow);
   display: flex;
@@ -69,7 +69,7 @@
 
 .status-badge {
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -196,8 +196,8 @@
   }
 
   .kot-card {
-    border-radius: 10px;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
 
   .kot-card-header,
@@ -225,8 +225,8 @@
   overflow: hidden;
   background: #fff;
   border: 1px solid #f2d9c0;
-  border-radius: 24px;
-  box-shadow: 0 8px 22px rgba(31, 48, 70, 0.07);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -240,7 +240,7 @@
 
 .waiter-order-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(31, 48, 70, 0.11);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .waiter-order-card-header {
@@ -306,7 +306,7 @@
   min-height: 138px;
   padding: 18px 20px;
   border: 1px solid #e9eef5;
-  border-radius: 22px;
+  border-radius: 6px;
   background: #f7f9fc;
 }
 
@@ -381,7 +381,7 @@
   height: 58px;
   place-items: center;
   border: 1px solid #dce4ef;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fff;
   color: #536178;
   cursor: pointer;
@@ -395,7 +395,7 @@
   min-width: 110px;
   height: 58px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 6px;
   background: linear-gradient(110deg, #f8a11a, #ff7419);
   box-shadow: 0 4px 8px rgba(225, 117, 29, 0.18);
   color: #fff;
@@ -408,12 +408,12 @@
 .waiter-order-checkout:hover { filter: brightness(1.03); transform: translateY(-1px); }
 
 @media (max-width: 600px) {
-  .waiter-order-card { padding: 21px 18px 16px; border-radius: 20px; }
+  .waiter-order-card { padding: 21px 18px 16px; border-radius: 6px; }
   .waiter-order-title-block h3 { font-size: 1.25rem; }
-  .waiter-order-items { min-height: 120px; padding: 15px 16px; border-radius: 18px; }
+  .waiter-order-items { min-height: 120px; padding: 15px 16px; border-radius: 6px; }
   .waiter-order-actions { gap: 8px; }
-  .waiter-order-icon-action { flex-basis: 48px; width: 48px; height: 50px; border-radius: 16px; }
-  .waiter-order-checkout { height: 50px; border-radius: 16px; }
+  .waiter-order-icon-action { flex-basis: 48px; width: 48px; height: 50px; border-radius: 6px; }
+  .waiter-order-checkout { height: 50px; border-radius: 6px; }
 }
 
 .waiter-order-title-block h3 { font-size: 1.28rem; }
@@ -424,8 +424,8 @@
 .waiter-order-more { font-size: 0.86rem; }
 .waiter-order-total { margin: 20px 0 15px; font-size: 0.9rem; }
 .waiter-order-total strong { font-size: 1.25rem; }
-.waiter-order-icon-action { flex-basis: 52px; width: 52px; height: 52px; border-radius: 17px; }
-.waiter-order-checkout { height: 52px; font-size: 0.92rem; border-radius: 17px; }
+.waiter-order-icon-action { flex-basis: 52px; width: 52px; height: 52px; border-radius: 6px; }
+.waiter-order-checkout { height: 52px; font-size: 0.92rem; border-radius: 6px; }
 
 /* Compact orders workspace */
 .orders-content-area { padding: 1rem; }
@@ -434,14 +434,14 @@
 .orders-header svg { width: 20px; height: 20px; }
 .orders-header h2 { font-size: 1.2rem; }
 .kot-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
-.waiter-order-card { padding: 21px 19px 16px; border-radius: 20px; }
+.waiter-order-card { padding: 21px 19px 16px; border-radius: 6px; }
 .waiter-order-card-header { margin: 9px 0 15px; }
 .waiter-order-title-block h3 { margin-bottom: 6px; font-size: 1.15rem; }
 .waiter-order-meta { gap: 5px; font-size: 0.76rem; }
 .waiter-order-meta svg { width: 13px; height: 13px; }
 .waiter-order-kot { margin-top: 4px; font-size: 0.66rem; }
 .waiter-order-status { padding: 5px 9px; font-size: 0.72rem; }
-.waiter-order-items { min-height: 104px; gap: 6px; padding: 13px 15px; border-radius: 17px; }
+.waiter-order-items { min-height: 104px; gap: 6px; padding: 13px 15px; border-radius: 6px; }
 .waiter-order-item { font-size: 0.84rem; }
 .waiter-order-item-name { padding-left: 22px; }
 .waiter-order-item-name::before { width: 8px; height: 8px; }
@@ -450,9 +450,9 @@
 .waiter-order-total { margin: 16px 0 12px; font-size: 0.82rem; }
 .waiter-order-total strong { font-size: 1.1rem; }
 .waiter-order-actions { gap: 9px; padding-top: 12px; }
-.waiter-order-icon-action { flex-basis: 44px; width: 44px; height: 44px; border-radius: 14px; }
+.waiter-order-icon-action { flex-basis: 44px; width: 44px; height: 44px; border-radius: 6px; }
 .waiter-order-icon-action svg { width: 17px; height: 17px; }
-.waiter-order-checkout { min-width: 90px; height: 44px; border-radius: 14px; font-size: 0.82rem; }
+.waiter-order-checkout { min-width: 90px; height: 44px; border-radius: 6px; font-size: 0.82rem; }
 
 @media (max-width: 600px) {
   .orders-content-area { padding: 0.75rem; }
@@ -470,21 +470,21 @@
 .orders-header { gap: 7px; margin-bottom: 12px; }
 .orders-header h2 { font-size: 1.05rem; }
 .kot-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 11px; }
-.waiter-order-card { padding: 17px 15px 12px; border-radius: 17px; }
+.waiter-order-card { padding: 17px 15px 12px; border-radius: 6px; }
 .waiter-order-card::before { height: 5px; }
 .waiter-order-card-header { gap: 9px; margin: 7px 0 11px; }
 .waiter-order-title-block h3 { font-size: 1rem; }
 .waiter-order-meta { font-size: 0.7rem; }
 .waiter-order-status { padding: 4px 8px; font-size: 0.67rem; }
-.waiter-order-items { min-height: 88px; gap: 5px; padding: 11px 12px; border-radius: 14px; }
+.waiter-order-items { min-height: 88px; gap: 5px; padding: 11px 12px; border-radius: 6px; }
 .waiter-order-item { font-size: 0.78rem; }
 .waiter-order-more { font-size: 0.72rem; }
 .waiter-order-total { margin: 13px 0 10px; font-size: 0.76rem; }
 .waiter-order-total strong { font-size: 1rem; }
 .waiter-order-actions { gap: 7px; padding-top: 10px; }
-.waiter-order-icon-action { flex-basis: 38px; width: 38px; height: 38px; border-radius: 12px; }
+.waiter-order-icon-action { flex-basis: 38px; width: 38px; height: 38px; border-radius: 6px; }
 .waiter-order-icon-action svg { width: 15px; height: 15px; }
-.waiter-order-checkout { min-width: 80px; height: 38px; border-radius: 12px; font-size: 0.76rem; }
+.waiter-order-checkout { min-width: 80px; height: 38px; border-radius: 6px; font-size: 0.76rem; }
 
 @media (max-width: 600px) {
   .orders-container { padding: 6px 0; }

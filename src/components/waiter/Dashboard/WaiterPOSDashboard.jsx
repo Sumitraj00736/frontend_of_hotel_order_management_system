@@ -63,9 +63,9 @@ const WaiterPOSDashboard = ({
     <div className={`pos-dashboard-container ${cartItemCount > 0 ? 'has-cart-items' : ''}`}>
       {/* Main Menu Section */}
       <main className="pos-main-content gap-3">
-        <header className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <header className="bg-white border border-slate-200/80 rounded-md px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-sm shadow-orange-200 shrink-0">
+            <div className="w-10 h-10 rounded-md bg-orange-600 text-white flex items-center justify-center shadow-sm shrink-0">
               <ShoppingCart size={18} />
             </div>
             <div className="min-w-0">
@@ -84,14 +84,14 @@ const WaiterPOSDashboard = ({
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="hidden md:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+            <div className="hidden md:inline-flex items-center gap-1 p-1 rounded-md bg-slate-100 border border-slate-200/80">
               {orderTypes.map((type) => (
                 <button
                   key={type.id}
                   type="button"
                   aria-pressed={orderType === type.id}
                   onClick={() => setOrderType(type.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 h-8 rounded text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     orderType === type.id
                       ? 'bg-orange-500 text-white shadow-sm'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
@@ -114,7 +114,7 @@ const WaiterPOSDashboard = ({
             <button
               type="button"
               onClick={() => setMobileCartOpen?.(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-bold tabular-nums whitespace-nowrap shrink-0 cursor-pointer hover:bg-orange-100 transition"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-bold tabular-nums whitespace-nowrap shrink-0 cursor-pointer hover:bg-orange-100 transition"
               role="status"
               aria-live="polite"
             >

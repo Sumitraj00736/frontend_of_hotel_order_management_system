@@ -38,13 +38,13 @@
 
 .menu-pos-card:focus{
   outline: none;
-  box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   transform: translateY(-6px) scale(1.01);
 }
 
 .menu-pos-card:hover{
   transform: translateY(-6px);
-  box-shadow: 0 14px 34px rgba(16,24,40,0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   border-color: rgba(252,128,25,0.12);
 }
 
@@ -135,16 +135,16 @@
   border:none;
   width:44px;
   height:44px;
-  border-radius:10px;
+  border-radius: 6px;
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow: 0 8px 22px rgba(252,128,25,0.18);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   transition: transform .15s ease, box-shadow .15s ease;
   cursor:pointer;
 }
 
-.menu-add-btn:hover, .menu-add-btn:focus{ transform: translateY(-4px) scale(1.03); box-shadow: 0 10px 28px rgba(252,128,25,0.22); outline:none; }
+.menu-add-btn:hover, .menu-add-btn:focus{ transform: translateY(-4px) scale(1.03); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); outline:none; }
 
 .menu-pos-card:hover .menu-add-btn{ transform: translateY(-6px) scale(1.04); }
 
@@ -158,7 +158,7 @@
 
 @media (max-width:768px){
   .waiter-menu-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap:.6rem; padding:.6rem; }
-  .menu-pos-card{ min-height: unset; border-radius: 12px; }
+  .menu-pos-card{ min-height: unset; border-radius: 6px; }
   .menu-img-wrapper{ aspect-ratio: 16 / 10; }
   .menu-info{ padding: .6rem; gap: .3rem; }
   .menu-category-badge{ font-size: .58rem; padding: 2px 6px; }

@@ -617,7 +617,7 @@ const WaiterApp = () => {
               top: 0 !important;
             }
           `}</style>
-          <div className="bg-white overflow-hidden d-flex flex-column shadow-lg edit-modal-box" style={{ width: '95vw', maxWidth: '1600px', height: '90vh', borderRadius: '24px' }}>
+          <div className="bg-white overflow-hidden d-flex flex-column edit-modal-box" style={{ width: '95vw', maxWidth: '1600px', height: '90vh', borderRadius: '24px' }}>
             <div className="d-flex justify-content-between align-items-center p-4 border-bottom bg-light edit-modal-header">
               <h4 className="m-0 fw-bold text-dark">Edit Order Details (KOT {editingOrderId?.slice(-4)})</h4>
               <button 

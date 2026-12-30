@@ -217,7 +217,7 @@ const WaiterSidebar = ({
           onClick={() => setProfileOpen((v) => !v)}
           className={`
             relative w-full flex items-center gap-3
-            px-3 py-2.5 rounded-2xl
+            px-3 py-2.5 rounded-md
             bg-gradient-to-br from-slate-50 to-slate-100/60
             border border-slate-200/80
             hover:border-slate-300 hover:shadow-sm
@@ -228,11 +228,11 @@ const WaiterSidebar = ({
           <div className="relative shrink-0">
             <div
               className={`
-                ${compact ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl
-                bg-gradient-to-br from-orange-400 to-orange-600
+                ${compact ? 'w-9 h-9' : 'w-10 h-10'} rounded-md
+                bg-orange-600
                 flex items-center justify-center
                 text-white font-bold text-sm
-                shadow-md shadow-orange-200 ring-2 ring-white
+                shadow-md ring-2 ring-white
               `}
             >
               {initials}
@@ -262,11 +262,11 @@ const WaiterSidebar = ({
         <button
           type="button"
           onClick={handleLogout}
-          className={`mt-3 w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[13px] font-semibold transition-all duration-200 ${
+          className={`mt-3 w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-[13px] font-semibold transition-all duration-200 ${
             compact ? 'justify-center' : 'justify-start'
           } text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100`}
         >
-          <span className="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded bg-rose-100 flex items-center justify-center shrink-0">
             <LogOut size={14} className="text-rose-600" />
           </span>
           {!compact && 'Logout'}
@@ -275,14 +275,14 @@ const WaiterSidebar = ({
         {/* Profile popover */}
         {profileOpen && (
           <div
-            className="z-[1600] bg-white border border-slate-200 rounded-2xl shadow-2xl shadow-slate-200/80 overflow-hidden"
+            className="z-[1600] bg-white border border-slate-200 rounded-md overflow-hidden"
             style={popoverStyle}
             onMouseEnter={() => setProfileOpen(true)}
             onMouseLeave={() => setProfileOpen(false)}
           >
             <div className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 border-b border-orange-100">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-orange-200">
+                <div className="w-12 h-12 rounded-md bg-orange-600 flex items-center justify-center text-white font-bold text-base shadow-md">
                   {initials}
                 </div>
                 <div className="min-w-0">
@@ -304,9 +304,9 @@ const WaiterSidebar = ({
                   setProfileOpen(false);
                   onSelect?.('profile');
                 }}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors w-full text-left"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors w-full text-left"
               >
-                <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
                   <UserRound size={14} />
                 </span>
                 Profile Settings
@@ -314,9 +314,9 @@ const WaiterSidebar = ({
               <button
                 type="button"
                 onClick={handleFullScreen}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors w-full text-left"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors w-full text-left"
               >
-                <span className="w-7 h-7 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded bg-purple-50 text-purple-500 flex items-center justify-center shrink-0">
                   <Maximize2 size={14} />
                 </span>
                 Enter Full Screen
@@ -327,9 +327,9 @@ const WaiterSidebar = ({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-100 transition-colors"
+                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-md text-[13px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-100 transition-colors"
               >
-                <span className="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded bg-rose-100 flex items-center justify-center shrink-0">
                   <LogOut size={14} className="text-rose-600" />
                 </span>
                 Sign out

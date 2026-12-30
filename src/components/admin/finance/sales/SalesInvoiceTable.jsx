@@ -8,9 +8,19 @@ const STATUS_BADGES = {
   unpaid: 'bg-rose-50 text-rose-700 border-rose-200'
 };
 
-export default function SalesInvoiceTable({ rows = [] }) {
+export default function SalesInvoiceTable({
+  rows = [],
+  page = 1,
+  limit = 20,
+  total = 0,
+  onPageChange,
+  onLimitChange
+}) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const totalPages = Math.max(1, Math.ceil((total || rows.length) / limit));
+  const startEntry = total === 0 ? 0 : (page - 1) * limit + 1;
+  const endEntry = Math.min(page * limit, total || rows.length);
 
   const filtered = useMemo(() => {
     return rows.filter((row) => {
@@ -168,6 +178,50 @@ export default function SalesInvoiceTable({ rows = [] }) {
             </table>
           </div>
         </>
+      )}
+
+      {/* Pagination Footer */}
+      {total > 0 && (
+        <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <span>
+              Showing <strong className="text-slate-900">{startEntry}</strong>–<strong className="text-slate-900">{endEntry}</strong> of <strong className="text-slate-900">{total}</strong> invoices
+            </span>
+            {onLimitChange && (
+              <select
+                value={limit}
+                onChange={(e) => onLimitChange(Number(e.target.value))}
+                className="ml-2 px-2 py-1 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none"
+                aria-label="Invoices per page"
+              >
+                {[10, 20, 50, 100].map((n) => (
+                  <option key={n} value={n}>{n} / page</option>
+                ))}
+              </select>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => onPageChange?.(Math.max(1, page - 1))}
+              className="px-2.5 py-1 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+            >
+              Prev
+            </button>
+            <span className="px-2 text-xs font-semibold text-slate-700">
+              Page {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => onPageChange?.(Math.min(totalPages, page + 1))}
+              className="px-2.5 py-1 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
