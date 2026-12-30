@@ -11,21 +11,33 @@ const isRunningStandalone = () => {
   );
 };
 
-const isIosDevice = () => {
-  if (typeof navigator === 'undefined') return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+const getBrowserKind = () => {
+  if (typeof navigator === 'undefined') return 'other';
+  const ua = navigator.userAgent || '';
+  if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  if (navigator.brave) return 'brave';
+  if (/safari/i.test(ua) && !/chrome|crios|android|edg/i.test(ua)) return 'mac-safari';
+  if (/firefox|fxios/i.test(ua)) return 'firefox';
+  return 'chromium';
 };
 
 export default function PwaInstallModal() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [visible, setVisible] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const [showManualHint, setShowManualHint] = useState(false);
+  const [browserKind, setBrowserKind] = useState('chromium');
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     if (isRunningStandalone()) return undefined;
     if (sessionStorage.getItem(DISMISS_KEY) === '1') return undefined;
+
+    setBrowserKind(getBrowserKind());
+    if (navigator.brave?.isBrave) {
+      navigator.brave.isBrave().then((yes) => {
+        if (yes) setBrowserKind('brave');
+      }).catch(() => {});
+    }
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
@@ -41,7 +53,6 @@ export default function PwaInstallModal() {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    // Show on app load even if browser doesn't fire beforeinstallprompt immediately (e.g. iOS Safari)
     const timer = window.setTimeout(() => {
       if (!isRunningStandalone() && sessionStorage.getItem(DISMISS_KEY) !== '1') {
         setVisible(true);
@@ -61,28 +72,58 @@ export default function PwaInstallModal() {
   };
 
   const handleInstall = async () => {
-    if (deferredPrompt) {
-      setInstalling(true);
-      try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice?.outcome === 'accepted') {
-          setVisible(false);
-        }
-        setDeferredPrompt(null);
-      } catch (err) {
-        console.error('PWA install prompt failed:', err);
-      } finally {
-        setInstalling(false);
+    if (!deferredPrompt) return;
+    setInstalling(true);
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        setVisible(false);
       }
-      return;
+      setDeferredPrompt(null);
+    } catch (err) {
+      console.error('PWA install prompt failed:', err);
+    } finally {
+      setInstalling(false);
     }
-    setShowManualHint(true);
   };
 
   if (!visible) return null;
 
-  const ios = isIosDevice();
+  const renderBrowserGuide = () => {
+    if (deferredPrompt) return null;
+    if (browserKind === 'ios') {
+      return (
+        <div className="flex items-start gap-2">
+          <Share size={14} className="text-orange-600 shrink-0 mt-0.5" />
+          <span>
+            In Safari, tap the <strong>Share</strong> icon and select <strong>Add to Home Screen</strong>.
+          </span>
+        </div>
+      );
+    }
+    if (browserKind === 'mac-safari') {
+      return (
+        <span>
+          In Safari, click <strong>File → Add to Dock</strong> (or <strong>Share → Add to Dock</strong>) to install RestroBos.
+        </span>
+      );
+    }
+    if (browserKind === 'brave') {
+      return (
+        <span>
+          In Brave, open <strong>Menu (≡) → Save and share → Install RestroBos</strong> (or click the Install icon in the address bar).
+        </span>
+      );
+    }
+    return (
+      <span>
+        Click the <strong>Install</strong> icon in your browser&apos;s address bar or menu to install <strong>RestroBos</strong>.
+      </span>
+    );
+  };
+
+  const guide = renderBrowserGuide();
 
   return (
     <div
@@ -119,20 +160,9 @@ export default function PwaInstallModal() {
             Install <strong>RestroBos</strong> as an app on your phone or computer for full-screen POS, faster startup, and instant order notifications.
           </p>
 
-          {(ios || showManualHint) && (
-            <div className="px-3 py-2.5 rounded border border-orange-200 bg-orange-50 text-xs text-slate-700 space-y-1">
-              {ios ? (
-                <div className="flex items-start gap-2">
-                  <Share size={14} className="text-orange-600 shrink-0 mt-0.5" />
-                  <span>
-                    In Safari, tap the <strong>Share</strong> icon and select <strong>Add to Home Screen</strong>.
-                  </span>
-                </div>
-              ) : (
-                <span>
-                  Open your browser menu (or click the <strong>Install</strong> icon in the address bar) and choose <strong>Install RestroBos</strong>.
-                </span>
-              )}
+          {guide && (
+            <div className="px-3 py-2.5 rounded border border-orange-200 bg-orange-50 text-xs text-slate-700">
+              {guide}
             </div>
           )}
         </div>
@@ -144,9 +174,9 @@ export default function PwaInstallModal() {
             disabled={installing}
             className="px-3.5 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition-colors"
           >
-            Later
+            {deferredPrompt ? 'Later' : 'Got It'}
           </button>
-          {!ios && (
+          {deferredPrompt && (
             <button
               type="button"
               onClick={handleInstall}
