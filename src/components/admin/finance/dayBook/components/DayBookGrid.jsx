@@ -1,20 +1,33 @@
 import React from 'react';
 import { formatMoney } from '../../shared/formatMoney.js';
 
-const Cell = ({ b, isBold = false }) => {
+const Cell = ({ b, isBold = false, tone = 'default' }) => {
   const x = b || { bank: 0, counter: 0, owner: 0, total: 0, creditDue: 0 };
-  const baseStyle = {
-    fontWeight: isBold ? '700' : '500',
-    color: isBold ? '#0f172a' : '#334155'
-  };
+  const weightClass = isBold ? 'font-bold text-slate-900' : 'font-medium text-slate-700';
+  const totalClass =
+    tone === 'negative' || Number(x.total || 0) < 0
+      ? 'text-rose-600'
+      : 'text-emerald-600';
 
   return (
     <>
-      <td style={baseStyle}>{formatMoney(x.bank)}</td>
-      <td style={baseStyle}>{formatMoney(x.counter)}</td>
-      <td style={baseStyle}>{formatMoney(x.owner)}</td>
-      <td style={{ ...baseStyle, color: '#16a34a' }}>{formatMoney(x.total)}</td>
-      <td style={{ ...baseStyle, color: x.creditDue && x.creditDue !== 0 ? '#dc2626' : '#64748b' }}>
+      <td className={`border border-slate-200 px-2.5 py-1.5 text-right text-[11px] tabular-nums whitespace-nowrap ${weightClass}`}>
+        {formatMoney(x.bank)}
+      </td>
+      <td className={`border border-slate-200 px-2.5 py-1.5 text-right text-[11px] tabular-nums whitespace-nowrap ${weightClass}`}>
+        {formatMoney(x.counter)}
+      </td>
+      <td className={`border border-slate-200 px-2.5 py-1.5 text-right text-[11px] tabular-nums whitespace-nowrap ${weightClass}`}>
+        {formatMoney(x.owner)}
+      </td>
+      <td className={`border border-slate-200 px-2.5 py-1.5 text-right text-[11px] tabular-nums whitespace-nowrap font-bold ${totalClass}`}>
+        {formatMoney(x.total)}
+      </td>
+      <td
+        className={`border border-slate-200 px-2.5 py-1.5 text-right text-[11px] tabular-nums whitespace-nowrap font-semibold ${
+          x.creditDue && x.creditDue !== 0 ? 'text-rose-600' : 'text-slate-400'
+        }`}
+      >
         {x.creditDue && x.creditDue !== 0 ? formatMoney(x.creditDue) : '—'}
       </td>
     </>
@@ -57,63 +70,63 @@ const DayBookGrid = ({ summary, totals }) => {
   ];
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200">
+        <table className="min-w-full border-collapse text-[11px]">
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">PMT Accounts</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Bank Account</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Counter</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Owner's Account</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Total</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Credit (Due)</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">PMT Accounts</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bank Account</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Counter</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Owner's Account</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total</th>
+              <th className="border border-slate-200 px-2.5 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Credit (Due)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
-            <tr className="bg-slate-100">
-              <td colSpan={6} className="px-4 py-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
+          <tbody>
+            <tr className="bg-slate-100/90">
+              <td colSpan={6} className="border border-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                 Receipts
               </td>
             </tr>
             {rowsReceipt.map(({ key, label }) => (
-              <tr key={key}>
-                <td className="px-4 py-2 font-medium text-slate-700">{label}</td>
+              <tr key={key} className="hover:bg-slate-50/80 transition-colors">
+                <td className="border border-slate-200 px-2.5 py-1.5 font-medium text-slate-700 whitespace-nowrap">{label}</td>
                 <Cell b={summary[key]} />
               </tr>
             ))}
-            <tr className="bg-emerald-50">
-              <td className="px-4 py-2 font-bold text-emerald-600">Total Receipts [A]</td>
+            <tr className="bg-emerald-50/90">
+              <td className="border border-slate-200 px-2.5 py-1.5 font-bold text-emerald-700 whitespace-nowrap">Total Receipts [A]</td>
               <Cell b={totalReceiptsBuckets} isBold />
             </tr>
 
-            <tr className="bg-slate-100">
-              <td colSpan={6} className="px-4 py-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
+            <tr className="bg-slate-100/90">
+              <td colSpan={6} className="border border-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                 Payments
               </td>
             </tr>
             {rowsPay.map(({ key, label }) => (
-              <tr key={key}>
-                <td className="px-4 py-2 font-medium text-slate-700">{label}</td>
+              <tr key={key} className="hover:bg-slate-50/80 transition-colors">
+                <td className="border border-slate-200 px-2.5 py-1.5 font-medium text-slate-700 whitespace-nowrap">{label}</td>
                 <Cell b={summary[key]} />
               </tr>
             ))}
-            <tr className="bg-rose-50">
-              <td className="px-4 py-2 font-bold text-rose-600">Total Payments [B]</td>
-              <Cell b={totalPaymentsBuckets} isBold />
+            <tr className="bg-rose-50/90">
+              <td className="border border-slate-200 px-2.5 py-1.5 font-bold text-rose-600 whitespace-nowrap">Total Payments [B]</td>
+              <Cell b={totalPaymentsBuckets} isBold tone="negative" />
             </tr>
 
-            <tr className="bg-amber-50">
-              <td className="px-4 py-2 font-bold text-amber-700">Net Receipt [C = A − B]</td>
+            <tr className="bg-amber-50/90">
+              <td className="border border-slate-200 px-2.5 py-1.5 font-bold text-amber-800 whitespace-nowrap">Net Receipt [C = A − B]</td>
               <Cell b={netReceiptBuckets} isBold />
             </tr>
 
-            <tr className="border-t-2 border-slate-200">
-              <td className="px-4 py-2 font-medium text-slate-600">Opening balance (D)</td>
+            <tr className="bg-slate-50/60">
+              <td className="border border-slate-200 px-2.5 py-1.5 font-semibold text-slate-600 whitespace-nowrap">Opening balance (D)</td>
               <Cell b={openingBalanceBuckets} />
             </tr>
-            <tr className="bg-amber-100 border-t border-amber-200">
-              <td className="px-4 py-2 font-bold text-amber-900">Closing Balance [E = C + D]</td>
+            <tr className="bg-amber-100/90">
+              <td className="border border-slate-200 px-2.5 py-1.5 font-bold text-amber-900 whitespace-nowrap">Closing Balance [E = C + D]</td>
               <Cell b={closingBalanceBuckets} isBold />
             </tr>
           </tbody>

@@ -47,43 +47,84 @@ export default function DayBookPage({ onNavigateHistory }) {
   }, [load]);
 
   const handleExport = () => {
-    const params = new URLSearchParams({ date: dayValue, format: 'csv' }).toString();
-    window.open(`/api/daybook?${params}`, '_blank');
+    if (!summary || !totals) return;
+    const rows = [
+      ['PMT Accounts', 'Bank Account', 'Counter', "Owner's Account", 'Total', 'Credit (Due)'],
+      ...[
+        ['Net Sales', summary.netSales],
+        ['Purchase Return', summary.purchaseReturn],
+        ['Payment In', summary.paymentIn],
+        ['Income', summary.income],
+        ['Balance T/F (IN)', summary.balanceTransferIn],
+        ['Total Receipts [A]', totals.totalReceiptsBuckets],
+        ['Purchase', summary.purchase],
+        ['Sales Return', summary.salesReturn],
+        ['Payment Out', summary.paymentOut],
+        ['Expenses', summary.expenses],
+        ['Balance T/F (OUT)', summary.balanceTransferOut],
+        ['Total Payments [B]', totals.totalPaymentsBuckets],
+        ['Net Receipt [C = A - B]', totals.netReceiptBuckets],
+        ['Opening balance (D)', totals.openingBalanceBuckets],
+        ['Closing Balance [E = C + D]', totals.closingBalanceBuckets]
+      ].map(([label, b]) => [
+        label,
+        b?.bank || 0,
+        b?.counter || 0,
+        b?.owner || 0,
+        b?.total || 0,
+        b?.creditDue || 0
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daybook-${dayValue}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Header */}
+    <div className="bg-slate-50 flex flex-col">
+      {/* Sticky Header */}
       <DayBookHeader>
         <DayBookToolbar
           dayValue={dayValue}
+          rangeFrom={range.from}
+          rangeTo={range.to}
           onDayChange={setDayValue}
           onSalesSummary={() => setShowSalesSummary(true)}
           onCloseDay={() => setShowReport(true)}
           onHistory={() => onNavigateHistory?.()}
           loading={loading}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={load}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            title="Refresh"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </button>
           <button
+            type="button"
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+            disabled={loading || !summary}
+            title="Export CSV"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
           >
-            <FileDown className="w-4 h-4" />
-            <span>Export</span>
+            <FileDown className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Export</span>
           </button>
         </div>
       </DayBookHeader>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="p-4 sm:p-5">
         {loading ? (
           <div className="text-center py-12">
             <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 mb-4" />
