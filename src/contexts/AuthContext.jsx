@@ -229,6 +229,23 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const sendWhatsappOtp = async (phone) => {
+    const response = await axios.post(`${API_BASE_URL}/api/v1/auth/send-whatsapp-otp`, { phone });
+    return response.data;
+  };
+
+  const verifyWhatsappOtp = async (phone, otp) => {
+    const response = await axios.post(
+      `${API_BASE_URL}/api/v1/auth/verify-whatsapp-otp`,
+      { phone, otp },
+      { withCredentials: true }
+    );
+    const payload = response.data;
+    setUserData(payload);
+    saveSession(payload.token, payload.user, payload.branches, 'backend');
+    return payload;
+  };
+
   const setupRecaptcha = (containerId) => {
     if (!containerId) return null;
     if (window.recaptchaVerifier) return window.recaptchaVerifier;
@@ -382,6 +399,8 @@ export const AuthProvider = ({ children }) => {
     resetRecaptcha,
     signInWithPhone,
     verifyOtp,
+    sendWhatsappOtp,
+    verifyWhatsappOtp,
     isAuthenticated: !!userData?.token
   };
 

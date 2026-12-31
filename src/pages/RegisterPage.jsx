@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { setBranchId } from "../api/session.js";
 import { getFriendlyErrorMessage } from "../utils/errorMessages.js";
+import { COUNTRY_CODES, DEFAULT_COUNTRY_ISO, getCountryByIso, combinePhoneWithCountryCode } from "../utils/countryCodes.js";
+import CountryCodeDropdown from "../components/ui/CountryCodeDropdown.jsx";
 import {
   Mail,
   Lock,
@@ -60,6 +62,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -199,13 +202,15 @@ const RegisterPage = () => {
       setLoading(true);
       setError("");
 
+      const selectedCountry = getCountryByIso(countryIso);
+      const formattedPhone = combinePhoneWithCountryCode(selectedCountry.dialCode, formData.phone);
       let data;
       if (googleAuthData?.idToken) {
         data = await completeGoogleRegistration({
           idToken: googleAuthData.idToken,
           name: formData.name.trim() || googleAuthData.name || "Owner",
           email: googleAuthData.email || formData.email.trim(),
-          phone: formData.phone.trim(),
+          phone: formattedPhone,
           password: formData.password,
           cafeName: formData.cafeName.trim(),
           branchName: formData.branchName.trim() || formData.cafeName.trim()
@@ -213,7 +218,7 @@ const RegisterPage = () => {
       } else {
         const extraData = {
           name: formData.name.trim(),
-          phone: formData.phone.trim(),
+          phone: formattedPhone,
           cafeName: formData.cafeName.trim(),
           branchName: formData.branchName.trim() || formData.cafeName.trim(),
           role: "admin",
@@ -328,17 +333,25 @@ const RegisterPage = () => {
               <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
                 Phone Number *
               </label>
-              <div className="relative">
-                <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  name="phone"
-                  type="tel"
-                  placeholder="98XXXXXXXX"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+              <div className="flex gap-2">
+                <CountryCodeDropdown
+                  value={countryIso}
+                  onChange={setCountryIso}
+                  disabled={loading}
                 />
+                <div className="relative flex-1">
+                  <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="98XXXXXXXX"
+                    value={formData.phone}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value.replace(/[^\d\s-]/g, '') }))}
+                    required
+                    className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                  />
+                </div>
               </div>
             </div>
 
@@ -498,17 +511,25 @@ const RegisterPage = () => {
                   <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
                     Phone Number *
                   </label>
-                  <div className="relative">
-                    <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      name="phone"
-                      type="tel"
-                      placeholder="98XXXXXXXX"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                  <div className="flex gap-2">
+                    <CountryCodeDropdown
+                      value={countryIso}
+                      onChange={setCountryIso}
+                      disabled={loading}
                     />
+                    <div className="relative flex-1">
+                      <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        name="phone"
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="98XXXXXXXX"
+                        value={formData.phone}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value.replace(/[^\d\s-]/g, '') }))}
+                        required
+                        className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                      />
+                    </div>
                   </div>
                 </div>
 

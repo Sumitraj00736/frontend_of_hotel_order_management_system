@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { setBranchId } from "../api/session.js";
 import { getFriendlyErrorMessage } from "../utils/errorMessages.js";
+import { COUNTRY_CODES, DEFAULT_COUNTRY_ISO, getCountryByIso, combinePhoneWithCountryCode } from "../utils/countryCodes.js";
+import CountryCodeDropdown from "../components/ui/CountryCodeDropdown.jsx";
 import { Mail, Lock, Phone, User, Store, Eye, EyeOff, Loader2 } from "lucide-react";
 import axios from "axios";
 import "../common/css/Login.css";
@@ -19,19 +21,21 @@ const GoogleIcon = () => (
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login, loginWithGoogle, setupRecaptcha, resetRecaptcha, signInWithPhone, verifyOtp, isAuthenticated, userData } = useAuth();
+  const { login, loginWithGoogle, sendWhatsappOtp, verifyWhatsappOtp, isAuthenticated, userData } = useAuth();
 
   const [loginMethod, setLoginMethod] = useState("email"); // "email" or "phone"
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
+  const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [formattedPhone, setFormattedPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [showOtpField, setShowOtpField] = useState(false);
-  const [confirmationResult, setConfirmationResult] = useState(null);
 
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
 
@@ -97,57 +101,29 @@ const LoginPage = () => {
     }
   };
 
+  const selectedCountry = getCountryByIso(countryIso);
+
   const handleSendOtp = async (e) => {
-    e.preventDefault();
-    if (!phoneNumber) return setError("Please enter your phone number");
-    
+    if (e) e.preventDefault();
+    const digits = String(phoneNumber || '').replace(/\D/g, '');
+    if (!digits || digits.length < 6) {
+      setError("Please enter a valid phone number.");
+      triggerShake();
+      return;
+    }
+
     setLoading(true);
     setError("");
+    setInfo("");
     try {
-      // Smart Nepal Formatting (+977)
-      let formattedNumber = phoneNumber.trim().replace(/\s+/g, '');
-      
-      // If it's a typical 10-digit Nepal mobile number (starts with 9, 7, or 1 and is 10 digits)
-      if (formattedNumber.length === 10 && /^[971]/.test(formattedNumber)) {
-        formattedNumber = '+977' + formattedNumber;
-      } else if (!formattedNumber.startsWith('+')) {
-        // Fallback: just add + if user gave code but forgot +
-        formattedNumber = '+' + formattedNumber;
-      }
-      
-      const verifier = setupRecaptcha("recaptcha-container");
-      if (!verifier) {
-        setError("Could not initialize reCAPTCHA. Please reload and try again.");
-        triggerShake();
-        return;
-      }
-
-      // ✅ Security Check: Verify if number exists in DB BEFORE sending SMS
-      try {
-        await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/check-phone`, { phone: formattedNumber });
-      } catch (checkErr) {
-        const msg = checkErr.response?.data?.message || "This phone number is not registered.";
-        setError(msg);
-        triggerShake();
-        return;
-      }
-
-      const result = await signInWithPhone(formattedNumber, verifier);
-      setConfirmationResult(result);
+      const normalized = combinePhoneWithCountryCode(selectedCountry.dialCode, digits);
+      const data = await sendWhatsappOtp(normalized);
+      setFormattedPhone(normalized);
       setShowOtpField(true);
+      setInfo(data?.message || "Verification code sent to your WhatsApp number.");
     } catch (err) {
-      console.error("OTP Send Error:", err);
-      resetRecaptcha();
-      const fbCode = err?.code || '';
-      if (fbCode === 'auth/billing-not-enabled') {
-        setError("Phone OTP SMS requires Firebase Blaze plan (or a configured test phone number in Firebase Console).");
-      } else if (fbCode === 'auth/too-many-requests') {
-        setError("Too many OTP attempts. Please wait a bit and try again.");
-      } else if (fbCode === 'auth/invalid-phone-number') {
-        setError("Invalid phone number format. Include country code (e.g. +97798...).");
-      } else {
-        setError(getFriendlyErrorMessage(err, "Failed to send SMS. Please check your number."));
-      }
+      console.error("WhatsApp OTP Send Error:", err);
+      setError(getFriendlyErrorMessage(err, "Could not send WhatsApp verification code. Please check your number."));
       triggerShake();
     } finally {
       setLoading(false);
@@ -156,16 +132,22 @@ const LoginPage = () => {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!otp) return setError("Please enter the verification code");
+    const cleanedOtp = otp.trim();
+    if (!/^\d{6}$/.test(cleanedOtp)) {
+      setError("Please enter the 6-digit WhatsApp verification code.");
+      triggerShake();
+      return;
+    }
 
     setLoading(true);
     setError("");
     try {
-      const data = await verifyOtp(confirmationResult, otp);
+      const targetPhone = formattedPhone || combinePhoneWithCountryCode(selectedCountry.dialCode, phoneNumber);
+      const data = await verifyWhatsappOtp(targetPhone, cleanedOtp);
       finalizeLogin(data);
     } catch (err) {
-      console.error("OTP Verify Error:", err);
-      setError("Invalid or expired OTP code.");
+      console.error("WhatsApp OTP Verify Error:", err);
+      setError(getFriendlyErrorMessage(err, "Invalid or expired WhatsApp OTP code."));
       triggerShake();
     } finally {
       setLoading(false);
@@ -174,7 +156,6 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div id="recaptcha-container"></div>
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{
@@ -223,6 +204,11 @@ const LoginPage = () => {
         {error && (
           <div className="mb-4 px-3 py-2 rounded border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-800">
             {error}
+          </div>
+        )}
+        {info && !error && (
+          <div className="mb-4 px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800">
+            {info}
           </div>
         )}
 
@@ -288,18 +274,26 @@ const LoginPage = () => {
               <form onSubmit={handleSendOtp} className="space-y-3.5">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
-                    Phone Number
+                    WhatsApp Phone Number *
                   </label>
-                  <div className="relative">
-                    <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      placeholder="Phone (incl. +977)"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      required
-                      type="tel"
-                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                  <div className="flex gap-2">
+                    <CountryCodeDropdown
+                      value={countryIso}
+                      onChange={setCountryIso}
+                      disabled={loading}
                     />
+                    <div className="relative flex-1">
+                      <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        placeholder="98XXXXXXXX"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value.replace(/[^\d\s-]/g, ''))}
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                      />
+                    </div>
                   </div>
                 </div>
                 <button
@@ -307,41 +301,50 @@ const LoginPage = () => {
                   disabled={loading}
                   className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                 >
-                  {loading ? <Loader2 size={18} className="animate-spin" /> : "Send SMS Code"}
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : "Send WhatsApp OTP"}
                 </button>
               </form>
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-3.5">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
-                    6-digit OTP Code
+                    6-Digit WhatsApp OTP
                   </label>
                   <div className="relative">
                     <Store size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       placeholder="Enter 6-digit code"
                       value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
+                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
+                      inputMode="numeric"
                       maxLength={6}
-                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm font-bold tracking-[0.25em] text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none focus:border-orange-500"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || otp.length !== 6}
                   className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                 >
                   {loading ? <Loader2 size={18} className="animate-spin" /> : "Verify & Login"}
                 </button>
-                <div className="text-right">
+                <div className="flex items-center justify-between pt-1">
                   <button
                     type="button"
-                    className="text-xs font-semibold text-orange-600 hover:underline"
-                    onClick={() => { resetRecaptcha(); setShowOtpField(false); }}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900"
+                    onClick={() => { setShowOtpField(false); setOtp(""); setInfo(""); setError(""); }}
                   >
                     Change Phone Number
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    className="text-xs font-semibold text-orange-600 hover:underline disabled:opacity-50"
+                    onClick={() => handleSendOtp()}
+                  >
+                    Resend WhatsApp OTP
                   </button>
                 </div>
               </form>

@@ -1,0 +1,151 @@
+/**
+ * Comprehensive list of 110+ country calling codes (Asia, Europe, North & South America, and major global regions).
+ * Sorted with Nepal (+977) first as default, followed by Asia, Europe, North America, South America, and Oceania/Africa.
+ */
+export const COUNTRY_CODES = [
+  // Asia (South, East, Southeast, Central, West)
+  { iso: 'NP', name: 'Nepal', dialCode: '+977', region: 'Asia' },
+  { iso: 'IN', name: 'India', dialCode: '+91', region: 'Asia' },
+  { iso: 'BD', name: 'Bangladesh', dialCode: '+880', region: 'Asia' },
+  { iso: 'PK', name: 'Pakistan', dialCode: '+92', region: 'Asia' },
+  { iso: 'LK', name: 'Sri Lanka', dialCode: '+94', region: 'Asia' },
+  { iso: 'BT', name: 'Bhutan', dialCode: '+975', region: 'Asia' },
+  { iso: 'MV', name: 'Maldives', dialCode: '+960', region: 'Asia' },
+  { iso: 'AF', name: 'Afghanistan', dialCode: '+93', region: 'Asia' },
+  { iso: 'CN', name: 'China', dialCode: '+86', region: 'Asia' },
+  { iso: 'JP', name: 'Japan', dialCode: '+81', region: 'Asia' },
+  { iso: 'KR', name: 'South Korea', dialCode: '+82', region: 'Asia' },
+  { iso: 'TW', name: 'Taiwan', dialCode: '+886', region: 'Asia' },
+  { iso: 'HK', name: 'Hong Kong', dialCode: '+852', region: 'Asia' },
+  { iso: 'MO', name: 'Macau', dialCode: '+853', region: 'Asia' },
+  { iso: 'MN', name: 'Mongolia', dialCode: '+976', region: 'Asia' },
+  { iso: 'TH', name: 'Thailand', dialCode: '+66', region: 'Asia' },
+  { iso: 'VN', name: 'Vietnam', dialCode: '+84', region: 'Asia' },
+  { iso: 'MY', name: 'Malaysia', dialCode: '+60', region: 'Asia' },
+  { iso: 'SG', name: 'Singapore', dialCode: '+65', region: 'Asia' },
+  { iso: 'ID', name: 'Indonesia', dialCode: '+62', region: 'Asia' },
+  { iso: 'PH', name: 'Philippines', dialCode: '+63', region: 'Asia' },
+  { iso: 'MM', name: 'Myanmar', dialCode: '+95', region: 'Asia' },
+  { iso: 'KH', name: 'Cambodia', dialCode: '+855', region: 'Asia' },
+  { iso: 'LA', name: 'Laos', dialCode: '+856', region: 'Asia' },
+  { iso: 'BN', name: 'Brunei', dialCode: '+673', region: 'Asia' },
+  { iso: 'TL', name: 'Timor-Leste', dialCode: '+670', region: 'Asia' },
+  { iso: 'KZ', name: 'Kazakhstan', dialCode: '+7', region: 'Asia' },
+  { iso: 'UZ', name: 'Uzbekistan', dialCode: '+998', region: 'Asia' },
+  { iso: 'KG', name: 'Kyrgyzstan', dialCode: '+996', region: 'Asia' },
+  { iso: 'TJ', name: 'Tajikistan', dialCode: '+992', region: 'Asia' },
+  { iso: 'TM', name: 'Turkmenistan', dialCode: '+993', region: 'Asia' },
+  { iso: 'GE', name: 'Georgia', dialCode: '+995', region: 'Asia' },
+  { iso: 'AM', name: 'Armenia', dialCode: '+374', region: 'Asia' },
+  { iso: 'AZ', name: 'Azerbaijan', dialCode: '+994', region: 'Asia' },
+
+  // Middle East
+  { iso: 'AE', name: 'United Arab Emirates', dialCode: '+971', region: 'Middle East' },
+  { iso: 'SA', name: 'Saudi Arabia', dialCode: '+966', region: 'Middle East' },
+  { iso: 'QA', name: 'Qatar', dialCode: '+974', region: 'Middle East' },
+  { iso: 'KW', name: 'Kuwait', dialCode: '+965', region: 'Middle East' },
+  { iso: 'OM', name: 'Oman', dialCode: '+968', region: 'Middle East' },
+  { iso: 'BH', name: 'Bahrain', dialCode: '+973', region: 'Middle East' },
+  { iso: 'JO', name: 'Jordan', dialCode: '+962', region: 'Middle East' },
+  { iso: 'LB', name: 'Lebanon', dialCode: '+961', region: 'Middle East' },
+  { iso: 'SY', name: 'Syria', dialCode: '+963', region: 'Middle East' },
+  { iso: 'PS', name: 'Palestine', dialCode: '+970', region: 'Middle East' },
+  { iso: 'IL', name: 'Israel', dialCode: '+972', region: 'Middle East' },
+  { iso: 'IQ', name: 'Iraq', dialCode: '+964', region: 'Middle East' },
+  { iso: 'IR', name: 'Iran', dialCode: '+98', region: 'Middle East' },
+  { iso: 'YE', name: 'Yemen', dialCode: '+967', region: 'Middle East' },
+  { iso: 'TR', name: 'Turkey', dialCode: '+90', region: 'Middle East' },
+
+  // Europe
+  { iso: 'GB', name: 'United Kingdom', dialCode: '+44', region: 'Europe' },
+  { iso: 'DE', name: 'Germany', dialCode: '+49', region: 'Europe' },
+  { iso: 'FR', name: 'France', dialCode: '+33', region: 'Europe' },
+  { iso: 'IT', name: 'Italy', dialCode: '+39', region: 'Europe' },
+  { iso: 'ES', name: 'Spain', dialCode: '+34', region: 'Europe' },
+  { iso: 'PT', name: 'Portugal', dialCode: '+351', region: 'Europe' },
+  { iso: 'NL', name: 'Netherlands', dialCode: '+31', region: 'Europe' },
+  { iso: 'BE', name: 'Belgium', dialCode: '+32', region: 'Europe' },
+  { iso: 'CH', name: 'Switzerland', dialCode: '+41', region: 'Europe' },
+  { iso: 'AT', name: 'Austria', dialCode: '+43', region: 'Europe' },
+  { iso: 'PL', name: 'Poland', dialCode: '+48', region: 'Europe' },
+  { iso: 'SE', name: 'Sweden', dialCode: '+46', region: 'Europe' },
+  { iso: 'NO', name: 'Norway', dialCode: '+47', region: 'Europe' },
+  { iso: 'DK', name: 'Denmark', dialCode: '+45', region: 'Europe' },
+  { iso: 'FI', name: 'Finland', dialCode: '+358', region: 'Europe' },
+  { iso: 'IE', name: 'Ireland', dialCode: '+353', region: 'Europe' },
+  { iso: 'GR', name: 'Greece', dialCode: '+30', region: 'Europe' },
+  { iso: 'CZ', name: 'Czech Republic', dialCode: '+420', region: 'Europe' },
+  { iso: 'RO', name: 'Romania', dialCode: '+40', region: 'Europe' },
+  { iso: 'HU', name: 'Hungary', dialCode: '+36', region: 'Europe' },
+  { iso: 'UA', name: 'Ukraine', dialCode: '+380', region: 'Europe' },
+  { iso: 'HR', name: 'Croatia', dialCode: '+385', region: 'Europe' },
+  { iso: 'BG', name: 'Bulgaria', dialCode: '+359', region: 'Europe' },
+  { iso: 'RS', name: 'Serbia', dialCode: '+381', region: 'Europe' },
+  { iso: 'SK', name: 'Slovakia', dialCode: '+421', region: 'Europe' },
+  { iso: 'SI', name: 'Slovenia', dialCode: '+386', region: 'Europe' },
+  { iso: 'LT', name: 'Lithuania', dialCode: '+370', region: 'Europe' },
+  { iso: 'LV', name: 'Latvia', dialCode: '+371', region: 'Europe' },
+  { iso: 'EE', name: 'Estonia', dialCode: '+372', region: 'Europe' },
+  { iso: 'IS', name: 'Iceland', dialCode: '+354', region: 'Europe' },
+  { iso: 'LU', name: 'Luxembourg', dialCode: '+352', region: 'Europe' },
+  { iso: 'MT', name: 'Malta', dialCode: '+356', region: 'Europe' },
+  { iso: 'CY', name: 'Cyprus', dialCode: '+357', region: 'Europe' },
+  { iso: 'AL', name: 'Albania', dialCode: '+355', region: 'Europe' },
+  { iso: 'BA', name: 'Bosnia & Herzegovina', dialCode: '+387', region: 'Europe' },
+  { iso: 'MK', name: 'North Macedonia', dialCode: '+389', region: 'Europe' },
+  { iso: 'MD', name: 'Moldova', dialCode: '+373', region: 'Europe' },
+  { iso: 'ME', name: 'Montenegro', dialCode: '+382', region: 'Europe' },
+  { iso: 'BY', name: 'Belarus', dialCode: '+375', region: 'Europe' },
+
+  // North America
+  { iso: 'US', name: 'United States', dialCode: '+1', region: 'North America' },
+  { iso: 'CA', name: 'Canada', dialCode: '+1', region: 'North America' },
+  { iso: 'MX', name: 'Mexico', dialCode: '+52', region: 'North America' },
+  { iso: 'CR', name: 'Costa Rica', dialCode: '+506', region: 'North America' },
+  { iso: 'PA', name: 'Panama', dialCode: '+507', region: 'North America' },
+  { iso: 'GT', name: 'Guatemala', dialCode: '+502', region: 'North America' },
+  { iso: 'HN', name: 'Honduras', dialCode: '+504', region: 'North America' },
+  { iso: 'SV', name: 'El Salvador', dialCode: '+503', region: 'North America' },
+  { iso: 'NI', name: 'Nicaragua', dialCode: '+505', region: 'North America' },
+  { iso: 'CU', name: 'Cuba', dialCode: '+53', region: 'North America' },
+  { iso: 'DO', name: 'Dominican Republic', dialCode: '+1', region: 'North America' },
+  { iso: 'JM', name: 'Jamaica', dialCode: '+1', region: 'North America' },
+  { iso: 'TT', name: 'Trinidad & Tobago', dialCode: '+1', region: 'North America' },
+  { iso: 'BS', name: 'Bahamas', dialCode: '+1', region: 'North America' },
+  { iso: 'BB', name: 'Barbados', dialCode: '+1', region: 'North America' },
+
+  // South America
+  { iso: 'BR', name: 'Brazil', dialCode: '+55', region: 'South America' },
+  { iso: 'AR', name: 'Argentina', dialCode: '+54', region: 'South America' },
+  { iso: 'CO', name: 'Colombia', dialCode: '+57', region: 'South America' },
+  { iso: 'CL', name: 'Chile', dialCode: '+56', region: 'South America' },
+  { iso: 'PE', name: 'Peru', dialCode: '+51', region: 'South America' },
+  { iso: 'EC', name: 'Ecuador', dialCode: '+593', region: 'South America' },
+  { iso: 'VE', name: 'Venezuela', dialCode: '+58', region: 'South America' },
+  { iso: 'BO', name: 'Bolivia', dialCode: '+591', region: 'South America' },
+  { iso: 'PY', name: 'Paraguay', dialCode: '+595', region: 'South America' },
+  { iso: 'UY', name: 'Uruguay', dialCode: '+598', region: 'South America' },
+  { iso: 'GY', name: 'Guyana', dialCode: '+592', region: 'South America' },
+  { iso: 'SR', name: 'Suriname', dialCode: '+597', region: 'South America' },
+
+  // Oceania & Africa (major)
+  { iso: 'AU', name: 'Australia', dialCode: '+61', region: 'Oceania' },
+  { iso: 'NZ', name: 'New Zealand', dialCode: '+64', region: 'Oceania' },
+  { iso: 'ZA', name: 'South Africa', dialCode: '+27', region: 'Africa' },
+  { iso: 'NG', name: 'Nigeria', dialCode: '+234', region: 'Africa' },
+  { iso: 'KE', name: 'Kenya', dialCode: '+254', region: 'Africa' },
+  { iso: 'EG', name: 'Egypt', dialCode: '+20', region: 'Africa' },
+  { iso: 'MA', name: 'Morocco', dialCode: '+212', region: 'Africa' },
+];
+
+export const DEFAULT_COUNTRY_ISO = 'NP';
+
+export function getCountryByIso(iso) {
+  return COUNTRY_CODES.find((c) => c.iso === iso) || COUNTRY_CODES[0];
+}
+
+export function combinePhoneWithCountryCode(dialCode, localNumber) {
+  const digits = String(localNumber || '').replace(/\D/g, '').replace(/^0+/, '');
+  const code = String(dialCode || '+977').trim();
+  return `${code}${digits}`;
+}
