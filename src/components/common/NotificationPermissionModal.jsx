@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Bell, Check, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
@@ -21,30 +21,29 @@ export default function NotificationPermissionModal() {
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'granted'
   );
   const [error, setError] = useState('');
+  const subscribedOnceRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (typeof window === 'undefined' || !('Notification' in window)) return undefined;
 
-    const syncPermission = () => {
-      const currentPerm = Notification.permission;
-      setPermissionState(currentPerm);
+    const currentPerm = Notification.permission;
+    setPermissionState(currentPerm);
 
-      if (!shouldShowOnPath(pathname) || currentPerm === 'granted') {
-        setVisible(false);
-        return;
-      }
+    if (!shouldShowOnPath(pathname) || currentPerm === 'granted') {
+      setVisible(false);
+      return undefined;
+    }
 
-      setVisible(true);
-    };
+    setVisible(true);
 
-    syncPermission();
-
-    // Auto-detect when the user changes permission in browser site settings
+    // Only poll while the blocking modal is actually waiting for permission
     const interval = window.setInterval(() => {
       if (Notification.permission === 'granted') {
+        window.clearInterval(interval);
         setPermissionState('granted');
         setVisible(false);
-        if (isAuthenticated) {
+        if (isAuthenticated && !subscribedOnceRef.current) {
+          subscribedOnceRef.current = true;
           isPushSupported()
             .then((ok) => (ok ? subscribePush().catch(() => {}) : null))
             .catch(() => {});

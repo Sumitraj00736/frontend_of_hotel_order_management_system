@@ -1,9 +1,23 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext.jsx";
-import { Mail, Lock, Phone, User, Store, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
-import "../common/css/Login.css";
+import { setBranchId } from "../api/session.js";
+import { getFriendlyErrorMessage } from "../utils/errorMessages.js";
+import {
+  Mail,
+  Lock,
+  Phone,
+  User,
+  Store,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  ShieldCheck
+} from "lucide-react";
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -16,27 +30,42 @@ const GoogleIcon = () => (
 
 const RegisterPage = () => {
   const navigate = useNavigate();
-  const { register, signUpWithGoogle, completeGoogleRegistration, isAuthenticated, userData } = useAuth();
+  const {
+    register,
+    sendSignupOtp,
+    verifySignupOtp,
+    signUpWithGoogle,
+    completeGoogleRegistration,
+    isAuthenticated,
+    userData
+  } = useAuth();
 
   React.useEffect(() => {
     if (isAuthenticated && userData) {
       const role = userData?.user?.role?.toLowerCase();
-      navigate(role === 'superadmin' || role === 'admin' ? "/admin" : "/");
+      navigate(role === "superadmin" || role === "admin" ? "/admin" : "/");
     }
   }, [isAuthenticated, userData, navigate]);
 
+  // step: 1 = Account details, 2 = Email OTP verify (non-Google), 3 = Restaurant setup
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [shake, setShake] = useState(false);
   const [googleAuthData, setGoogleAuthData] = useState(null);
+  const [emailVerificationToken, setEmailVerificationToken] = useState("");
+  const [otp, setOtp] = useState("");
 
-  // Form State
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     password: "",
+    confirmPassword: "",
     cafeName: "",
     branchName: ""
   });
@@ -47,35 +76,75 @@ const RegisterPage = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     if (error) setError("");
   };
 
-  const nextStep = () => {
-    if (step === 1) {
-      if (!formData.name || !formData.email || !formData.phone || !formData.password) {
-        setError("Please fill in all personal details");
-        triggerShake();
-        return;
-      }
-      if (formData.password.length < 6) {
-        setError("Password must be at least 6 characters");
-        triggerShake();
-        return;
-      }
+  const finalizeRedirect = (data) => {
+    const branches = data?.branches || [];
+    if (branches.length > 0 && branches[0].branchId) {
+      setBranchId(branches[0].branchId);
     }
-    setError("");
-    setStep(step + 1);
+    const role = data?.user?.role?.toLowerCase() || "admin";
+    navigate(role === "superadmin" || role === "admin" ? "/admin" : "/");
+  };
+
+  const handleSendOtpStep = async () => {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.password) {
+      setError("Please fill in your name, email, phone number, and password.");
+      triggerShake();
+      return;
+    }
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      triggerShake();
+      return;
+    }
+    try {
+      setLoading(true);
+      setError("");
+      setInfo("");
+      await sendSignupOtp(formData.email.trim());
+      setStep(2);
+      setInfo(`We sent a 6-digit verification code to ${formData.email.trim()}.`);
+    } catch (err) {
+      setError(getFriendlyErrorMessage(err, "Could not send verification email."));
+      triggerShake();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setError("Please enter the 6-digit OTP code from your email.");
+      triggerShake();
+      return;
+    }
+    try {
+      setLoading(true);
+      setError("");
+      const res = await verifySignupOtp(formData.email.trim(), otp.trim());
+      setEmailVerificationToken(res.emailVerificationToken);
+      setInfo("");
+      setStep(3);
+    } catch (err) {
+      setError(getFriendlyErrorMessage(err, "Invalid or expired OTP code."));
+      triggerShake();
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleSignUp = async () => {
     try {
       setLoading(true);
       setError("");
+      setInfo("");
       const res = await signUpWithGoogle();
       if (res?.alreadyRegistered) {
-        const role = res.payload?.user?.role?.toLowerCase() || 'admin';
-        navigate(role === 'superadmin' || role === 'admin' ? "/admin" : "/");
+        finalizeRedirect(res.payload);
         return;
       }
       if (res?.needsRegistration) {
@@ -86,14 +155,14 @@ const RegisterPage = () => {
         });
         setFormData((prev) => ({
           ...prev,
-          name: prev.name || res.firebaseUser.name || '',
+          name: prev.name || res.firebaseUser.name || "",
           email: res.firebaseUser.email || prev.email
         }));
-        setStep(2);
+        setStep(3);
       }
     } catch (err) {
       console.error("Google signup error:", err);
-      setError(err.response?.data?.message || err.message || "Google sign-up failed");
+      setError(getFriendlyErrorMessage(err, "Google sign-up failed. Please try again."));
       triggerShake();
     } finally {
       setLoading(false);
@@ -102,10 +171,28 @@ const RegisterPage = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!formData.cafeName) {
-      setError("Please provide your Cafe Name");
+    if (!formData.cafeName.trim()) {
+      setError("Please provide your Restaurant / Cafe Name.");
       triggerShake();
       return;
+    }
+
+    if (googleAuthData?.idToken) {
+      if (!formData.phone.trim()) {
+        setError("Please enter your phone number.");
+        triggerShake();
+        return;
+      }
+      if (!formData.password || formData.password.length < 6) {
+        setError("Please create a password (at least 6 characters).");
+        triggerShake();
+        return;
+      }
+      if (formData.password !== formData.confirmPassword) {
+        setError("Passwords do not match.");
+        triggerShake();
+        return;
+      }
     }
 
     try {
@@ -116,173 +203,424 @@ const RegisterPage = () => {
       if (googleAuthData?.idToken) {
         data = await completeGoogleRegistration({
           idToken: googleAuthData.idToken,
-          name: formData.name || googleAuthData.name || 'Owner',
-          email: googleAuthData.email || formData.email,
-          phone: formData.phone,
-          cafeName: formData.cafeName,
-          branchName: formData.branchName || formData.cafeName
+          name: formData.name.trim() || googleAuthData.name || "Owner",
+          email: googleAuthData.email || formData.email.trim(),
+          phone: formData.phone.trim(),
+          password: formData.password,
+          cafeName: formData.cafeName.trim(),
+          branchName: formData.branchName.trim() || formData.cafeName.trim()
         });
       } else {
         const extraData = {
-          name: formData.name,
-          phone: formData.phone,
-          cafeName: formData.cafeName,
-          branchName: formData.branchName || formData.cafeName,
-          role: 'admin'
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          cafeName: formData.cafeName.trim(),
+          branchName: formData.branchName.trim() || formData.cafeName.trim(),
+          role: "admin",
+          emailVerificationToken
         };
-        data = await register(formData.email, formData.password, extraData);
+        data = await register(formData.email.trim(), formData.password, extraData);
       }
 
-      // Success Redirect
-      const role = data.user?.role?.toLowerCase() || 'admin';
-      navigate(role === 'superadmin' || role === 'admin' ? "/admin" : "/");
-      
+      finalizeRedirect(data);
     } catch (err) {
       console.error("Registration error:", err);
-      let msg = err.response?.data?.message || err.message || "Registration failed";
-      
-      if (msg.includes("auth/email-already-in-use")) {
-        msg = "This email is already registered. Please go back to the login page.";
-      }
-      
-      setError(msg);
+      setError(getFriendlyErrorMessage(err, "Registration failed. Please try again."));
       triggerShake();
     } finally {
       setLoading(false);
     }
   };
 
+  const visualStep = googleAuthData ? (step === 3 ? 2 : 1) : step;
+  const totalVisualSteps = googleAuthData ? 2 : 3;
+
   return (
-    <div className="login-bg">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{
           opacity: 1,
-          scale: 1,
-          x: shake ? [-10, 10, -10, 10, 0] : 0,
+          y: 0,
+          x: shake ? [-8, 8, -8, 8, 0] : 0
         }}
-        className="login-card-v2"
-        style={{ maxWidth: '460px' }}
+        transition={{ duration: 0.25 }}
+        className="w-full max-w-md bg-white border border-slate-200 rounded-md shadow-sm p-6 sm:p-7"
       >
-        <div className="login-header">
-          <div className="logo-box" style={{ 
-            background: 'var(--primary-orange)', 
-            color: 'white', 
-            fontWeight: '900',
-            fontSize: '36px',
-            border: '4px solid rgba(255,255,255,0.1)'
-          }}>R</div>
-          <h2 className="brand">RestroBos</h2>
-          <p className="subtitle">
-            {step === 1 ? "Create your owner account" : "Set up your restaurant empire"}
-          </p>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-10 h-10 rounded bg-orange-600 text-white font-extrabold text-xl flex items-center justify-center shrink-0">
+            R
+          </div>
+          <div>
+            <h2 className="m-0 text-lg font-bold text-slate-900 leading-tight">RestroBos</h2>
+            <p className="m-0 text-xs text-slate-500">
+              {step === 1
+                ? "Create your owner account"
+                : step === 2
+                  ? "Verify your email address"
+                  : "Set up your restaurant"}
+            </p>
+          </div>
         </div>
 
-        {/* Step Indicator */}
-        <div className="step-indicator" style={{ display: 'flex', gap: '8px', marginBottom: '32px' }}>
-          {[1, 2].map(i => (
-            <div key={i} style={{ 
-              flex: 1, 
-              height: '4px', 
-              borderRadius: '2px', 
-              background: step >= i ? 'var(--primary-gradient)' : 'var(--slate-200)',
-              transition: 'all 0.3s'
-            }} />
+        {/* Crisp Step Bar */}
+        <div className="flex items-center gap-1.5 mb-5">
+          {Array.from({ length: totalVisualSteps }, (_, idx) => idx + 1).map((i) => (
+            <div
+              key={i}
+              className={`h-1 flex-1 rounded-sm transition-colors ${
+                visualStep >= i ? "bg-orange-600" : "bg-slate-200"
+              }`}
+            />
           ))}
         </div>
 
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <div className="mb-4 px-3 py-2 rounded border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-800">
+            {error}
+          </div>
+        )}
 
-        <form onSubmit={handleRegister}>
-          <AnimatePresence mode="wait">
-            {step === 1 ? (
-              <motion.div
-                key="step1"
-                initial={{ x: 20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: -20, opacity: 0 }}
-              >
-                <div className="input-group-v2">
-                  <User size={18} className="icon" />
-                  <input name="name" placeholder="Full Name" value={formData.name} onChange={handleChange} required />
-                </div>
-                <div className="input-group-v2">
-                  <Mail size={18} className="icon" />
-                  <input type="email" name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} required />
-                </div>
-                <div className="input-group-v2">
-                  <Phone size={18} className="icon" />
-                  <input name="phone" placeholder="Phone Number" value={formData.phone} onChange={handleChange} required />
-                </div>
-                <div className="input-group-v2">
-                  <Lock size={18} className="icon" />
-                  <input type="password" name="password" placeholder="Create Password" value={formData.password} onChange={handleChange} required />
-                </div>
-                
-                <button type="button" className="submit-btn" onClick={nextStep} style={{ marginTop: '12px' }}>
-                  Next Details <ArrowRight size={18} />
+        {info && (
+          <div className="mb-4 px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800">
+            {info}
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="space-y-3.5">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Full Name *
+              </label>
+              <div className="relative">
+                <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  name="name"
+                  placeholder="Enter your full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Email Address *
+              </label>
+              <div className="relative">
+                <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="owner@restaurant.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Phone Number *
+              </label>
+              <div className="relative">
+                <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  name="phone"
+                  type="tel"
+                  placeholder="98XXXXXXXX"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Create Password *
+              </label>
+              <div className="relative">
+                <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Minimum 6 characters"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-10 pl-9 pr-10 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
+              </div>
+            </div>
 
-                <div className="divider"><span>Or sign up with</span></div>
+            <button
+              type="button"
+              onClick={handleSendOtpStep}
+              disabled={loading}
+              className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+            >
+              {loading ? <Loader2 size={18} className="animate-spin" /> : (
+                <>Verify Email &amp; Continue <ArrowRight size={16} /></>
+              )}
+            </button>
 
-                <button type="button" className="google-btn" onClick={handleGoogleSignUp} disabled={loading}>
-                  <GoogleIcon />
-                  <span>Sign up with Google</span>
-                </button>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="step2"
-                initial={{ x: 20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: -20, opacity: 0 }}
+            <div className="flex items-center gap-3 my-4">
+              <div className="h-px bg-slate-200 flex-1" />
+              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Or sign up with</span>
+              <div className="h-px bg-slate-200 flex-1" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleSignUp}
+              disabled={loading}
+              className="w-full h-10 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center justify-center gap-2.5 disabled:opacity-50 transition-colors"
+            >
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </button>
+          </div>
+        )}
+
+        {step === 2 && (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                6-Digit Email Verification Code *
+              </label>
+              <div className="relative">
+                <ShieldCheck size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit OTP"
+                  value={otp}
+                  onChange={(e) => {
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
+                    if (error) setError("");
+                  }}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm font-semibold tracking-widest text-slate-900 placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => { setStep(1); setError(""); setInfo(""); }}
+                className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
               >
-                {googleAuthData && (
-                  <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', fontSize: '13px', fontWeight: 600 }}>
-                    Google account connected: {googleAuthData.email}
-                  </div>
-                )}
-                <div className="input-group-v2">
-                  <Store size={18} className="icon" />
-                  <input name="cafeName" placeholder="Restaurant Name" value={formData.cafeName} onChange={handleChange} required />
-                </div>
-                <div className="input-group-v2">
-                  <Store size={18} className="icon" style={{ opacity: 0.5 }} />
-                  <input name="branchName" placeholder="Branch Name (Optional)" value={formData.branchName} onChange={handleChange} />
-                </div>
-                {googleAuthData && (
-                  <div className="input-group-v2">
-                    <Phone size={18} className="icon" />
-                    <input name="phone" placeholder="Phone Number (Optional)" value={formData.phone} onChange={handleChange} />
-                  </div>
-                )}
+                <ArrowLeft size={14} /> Edit Email
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleSendOtpStep}
+                className="font-semibold text-orange-600 hover:underline disabled:opacity-50"
+              >
+                Resend Code
+              </button>
+            </div>
 
-                <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
-                  <button
-                    type="button"
-                    className="google-btn"
-                    style={{ flex: 1 }}
-                    onClick={() => {
-                      setGoogleAuthData(null);
-                      setStep(1);
-                    }}
-                    disabled={loading}
-                  >
-                    <ArrowLeft size={18} /> Back
-                  </button>
-                  <button type="submit" className="submit-btn" style={{ flex: 2 }} disabled={loading}>
-                    {loading ? <Loader2 className="spinner" size={20} /> : (
-                      <>Complete Setup <CheckCircle2 size={18} /></>
-                    )}
-                  </button>
-                </div>
-              </motion.div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+            >
+              {loading ? <Loader2 size={18} className="animate-spin" /> : (
+                <>Verify &amp; Continue <ArrowRight size={16} /></>
+              )}
+            </button>
+          </form>
+        )}
+
+        {step === 3 && (
+          <form onSubmit={handleRegister} className="space-y-3.5">
+            {googleAuthData && (
+              <div className="px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold">
+                Google account connected: {googleAuthData.email}
+              </div>
             )}
-          </AnimatePresence>
-        </form>
 
-        <p className="footer-note">
-          Already have an account? <Link to="/login"><span>Login here</span></Link>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Restaurant / Cafe Name *
+              </label>
+              <div className="relative">
+                <Store size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  name="cafeName"
+                  placeholder="e.g. Apan Dalaan"
+                  value={formData.cafeName}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                Branch Name (Optional)
+              </label>
+              <div className="relative">
+                <Store size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  name="branchName"
+                  placeholder="e.g. Main Branch"
+                  value={formData.branchName}
+                  onChange={handleChange}
+                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                />
+              </div>
+            </div>
+
+            {googleAuthData && (
+              <>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Phone Number *
+                  </label>
+                  <div className="relative">
+                    <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      name="phone"
+                      type="tel"
+                      placeholder="98XXXXXXXX"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      required
+                      className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Create Password *
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      placeholder="Set a login password (min 6 chars)"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                      className="w-full h-10 pl-9 pr-10 rounded border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Confirm Password *
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      name="confirmPassword"
+                      placeholder="Re-enter password"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      required
+                      className={`w-full h-10 pl-9 pr-10 rounded border bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none ${
+                        formData.confirmPassword
+                          ? formData.password === formData.confirmPassword
+                            ? "border-emerald-500 focus:border-emerald-600"
+                            : "border-amber-500 focus:border-amber-600"
+                          : "border-slate-300 focus:border-orange-500"
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    >
+                      {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  {formData.confirmPassword && (
+                    <p
+                      className={`mt-1 mb-0 text-[11px] font-semibold ${
+                        formData.password === formData.confirmPassword
+                          ? "text-emerald-600"
+                          : "text-amber-700"
+                      }`}
+                    >
+                      {formData.password === formData.confirmPassword
+                        ? "Passwords match"
+                        : "Passwords do not match"}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                className="flex-1 h-10 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center gap-1.5"
+                onClick={() => {
+                  setGoogleAuthData(null);
+                  setStep(1);
+                  setError("");
+                }}
+                disabled={loading}
+              >
+                <ArrowLeft size={15} /> Back
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  loading ||
+                  (Boolean(googleAuthData) &&
+                    Boolean(formData.confirmPassword) &&
+                    formData.password !== formData.confirmPassword)
+                }
+                className="flex-[2] h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+              >
+                {loading ? <Loader2 className="animate-spin" size={17} /> : (
+                  <>Complete Setup <CheckCircle2 size={16} /></>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <p className="mt-5 mb-0 text-center text-xs text-slate-500">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-orange-600 hover:underline">
+            Login here
+          </Link>
         </p>
       </motion.div>
     </div>

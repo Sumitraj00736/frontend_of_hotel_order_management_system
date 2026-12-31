@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { setBranchId } from "../api/session.js";
+import { getFriendlyErrorMessage } from "../utils/errorMessages.js";
 import { Mail, Lock, Phone, User, Store, Eye, EyeOff, Loader2 } from "lucide-react";
 import axios from "axios";
 import "../common/css/Login.css";
@@ -72,14 +73,7 @@ const LoginPage = () => {
       finalizeLogin(data);
     } catch (err) {
       console.error("Google login error:", err);
-      const code = err.response?.data?.code;
-      if (code === 'USER_NOT_LINKED') {
-        setError("No restaurant account found for this Google email. Please sign up on the Register page first.");
-      } else if (code === 'SUBSCRIPTION_EXPIRED' || code === 'SUBSCRIPTION_SUSPENDED') {
-        setError(err.response?.data?.message || "Your subscription has expired. Please contact your branch administrator to renew your application subscription.");
-      } else {
-        setError(err.response?.data?.message || "Google login failed");
-      }
+      setError(getFriendlyErrorMessage(err, "Google login failed. Please try again."));
       triggerShake();
     } finally {
       setLoading(false);
@@ -97,13 +91,7 @@ const LoginPage = () => {
     } catch (err) {
       console.error("Auth error:", err);
       triggerShake();
-      const code = err.response?.data?.code;
-      if (code === 'SUBSCRIPTION_EXPIRED' || code === 'SUBSCRIPTION_SUSPENDED') {
-        setError(err.response?.data?.message || "Your subscription has expired. Please contact your branch administrator to renew your application subscription.");
-      } else {
-        const message = err.response?.data?.message || err.message || "Invalid credentials";
-        setError(message === "auth/invalid-credential" ? "Invalid email or password" : message);
-      }
+      setError(getFriendlyErrorMessage(err, "Invalid credentials. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -158,7 +146,7 @@ const LoginPage = () => {
       } else if (fbCode === 'auth/invalid-phone-number') {
         setError("Invalid phone number format. Include country code (e.g. +97798...).");
       } else {
-        setError(err?.message || "Failed to send SMS. Please check your number.");
+        setError(getFriendlyErrorMessage(err, "Failed to send SMS. Please check your number."));
       }
       triggerShake();
     } finally {

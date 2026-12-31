@@ -57,11 +57,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
+    const trimmedIdentifier = String(email || '').trim();
     // Production-friendly: support BOTH legacy (Mongo/JWT) and Firebase auth.
     // 1) Try backend login first (works for all Mongo users, including pre-Firebase accounts).
     try {
       const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
-        identifier: email,
+        identifier: trimmedIdentifier,
         password
       }, { withCredentials: true });
       const payload = response.data;
@@ -69,13 +70,15 @@ export const AuthProvider = ({ children }) => {
       saveSession(payload.token, payload.user, payload.branches, 'backend');
       return payload;
     } catch (err) {
-      // Only fall back to Firebase if it's an auth failure; otherwise rethrow.
+      // Only fall back to Firebase email/password if it's an email identifier and backend returned 401.
       const status = err?.response?.status;
-      if (status && status !== 401) throw err;
+      if (!trimmedIdentifier.includes('@') || (status && status !== 401)) {
+        throw err;
+      }
     }
 
     // 2) Firebase login (email/password or Google) + backend session hydration via firebase-login.
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(auth, trimmedIdentifier, password);
     const idToken = await userCredential.user.getIdToken();
     const response = await axios.post(`${API_BASE_URL}/api/auth/firebase-login`, { idToken });
     const payload = { ...response.data, token: idToken };
@@ -154,15 +157,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const completeGoogleRegistration = async ({ idToken, name, email, phone, cafeName, branchName }) => {
+  const sendSignupOtp = async (email) => {
+    const response = await axios.post(`${API_BASE_URL}/api/v1/auth/send-signup-otp`, { email });
+    return response.data;
+  };
+
+  const verifySignupOtp = async (email, otp) => {
+    const response = await axios.post(`${API_BASE_URL}/api/v1/auth/verify-signup-otp`, { email, otp });
+    return response.data;
+  };
+
+  const completeGoogleRegistration = async ({ idToken, name, email, phone, password, cafeName, branchName }) => {
     isRegistering.current = true;
     try {
       const response = await axios.post(
-        `${API_BASE_URL}/api/auth/register`,
+        `${API_BASE_URL}/api/v1/auth/register`,
         {
           name,
           email,
           phone,
+          ...(password ? { password } : {}),
           cafeName,
           branchName: branchName || cafeName,
           role: 'admin'
@@ -187,25 +201,22 @@ export const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
-  const resetPassword = async (email) => {
-    // Support both reset systems:
-    // - Firebase reset email for Firebase users
-    // - Backend reset link for legacy Mongo-only users
-    try {
-      await sendPasswordResetEmail(auth, email);
-      return { ok: true, provider: 'firebase' };
-    } catch (firebaseErr) {
-      const code = firebaseErr?.code || '';
-      // If Firebase doesn't know this user (or Firebase isn't available), fall back to backend.
-      if (code && code !== 'auth/user-not-found' && code !== 'auth/invalid-email') {
-        // Some other Firebase error (e.g., network) - still allow backend fallback.
-        // eslint-disable-next-line no-console
-        console.warn('[Auth] Firebase reset failed, falling back to backend:', code);
-      }
-      const resp = await axios.post(`${API_BASE_URL}/api/auth/forgot-password`, { email });
-      return { ok: true, provider: 'backend', data: resp.data };
-    }
+  const sendPasswordResetOtp = async (email) => {
+    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/forgot-password`, { email });
+    return resp.data;
   };
+
+  const verifyPasswordResetOtp = async (email, otp) => {
+    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/verify-reset-otp`, { email, otp });
+    return resp.data;
+  };
+
+  const completePasswordReset = async ({ resetToken, password }) => {
+    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/reset-password`, { resetToken, password });
+    return resp.data;
+  };
+
+  const resetPassword = sendPasswordResetOtp;
 
   const resetRecaptcha = () => {
     if (window.recaptchaVerifier) {
@@ -357,11 +368,16 @@ export const AuthProvider = ({ children }) => {
     effectiveRole,
     login,
     register,
+    sendSignupOtp,
+    verifySignupOtp,
     loginWithGoogle,
     signUpWithGoogle,
     completeGoogleRegistration,
     logout,
     resetPassword,
+    sendPasswordResetOtp,
+    verifyPasswordResetOtp,
+    completePasswordReset,
     setupRecaptcha,
     resetRecaptcha,
     signInWithPhone,
