@@ -11,6 +11,7 @@ import NotificationPermissionModal from './components/common/NotificationPermiss
 import PwaInstallModal from './components/common/PwaInstallModal.jsx';
 import ForgotPassword from './pages/auth/ForgotPassword.jsx';
 import ResetPassword from './pages/auth/ResetPassword.jsx';
+import FirebaseActionPage from './pages/auth/FirebaseActionPage.jsx';
 import { useAuth } from './contexts/AuthContext.jsx';
 import { getToken, hasPermission } from './api/session.js';
 
@@ -118,6 +119,7 @@ const App = () => {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:token" element={<ResetPassword />} />
+      <Route path="/auth/action" element={<FirebaseActionPage />} />
       <Route path="/guest/:tableId" element={<GuestTablePage />} />
       <Route path="/:cafeSlug/table/:tableId" element={<PublicCafePage />} />
       <Route path="/:cafeSlug" element={<PublicCafePage />} />
