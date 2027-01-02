@@ -4,6 +4,7 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithPopup,
   GoogleAuthProvider,
@@ -92,6 +93,11 @@ export const AuthProvider = ({ children }) => {
       isRegistering.current = true;
       const { user: firebaseUser } = await createUserWithEmailAndPassword(auth, email, password);
       const idToken = await firebaseUser.getIdToken();
+
+      // Send Firebase email verification link (best-effort, non-blocking)
+      sendEmailVerification(firebaseUser, {
+        url: `${window.location.origin}/login`
+      }).catch(() => {});
       
       // Create staff/user in MongoDB via our API
       const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
@@ -157,16 +163,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const sendSignupOtp = async (email) => {
-    const response = await axios.post(`${API_BASE_URL}/api/v1/auth/send-signup-otp`, { email });
-    return response.data;
-  };
-
-  const verifySignupOtp = async (email, otp) => {
-    const response = await axios.post(`${API_BASE_URL}/api/v1/auth/verify-signup-otp`, { email, otp });
-    return response.data;
-  };
-
   const completeGoogleRegistration = async ({ idToken, name, email, phone, password, cafeName, branchName }) => {
     isRegistering.current = true;
     try {
@@ -201,22 +197,12 @@ export const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
-  const sendPasswordResetOtp = async (email) => {
-    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/forgot-password`, { email });
-    return resp.data;
+  const resetPassword = async (email) => {
+    await sendPasswordResetEmail(auth, String(email || '').trim(), {
+      url: `${window.location.origin}/login`
+    });
+    return { ok: true, provider: 'firebase' };
   };
-
-  const verifyPasswordResetOtp = async (email, otp) => {
-    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/verify-reset-otp`, { email, otp });
-    return resp.data;
-  };
-
-  const completePasswordReset = async ({ resetToken, password }) => {
-    const resp = await axios.post(`${API_BASE_URL}/api/v1/auth/reset-password`, { resetToken, password });
-    return resp.data;
-  };
-
-  const resetPassword = sendPasswordResetOtp;
 
   const resetRecaptcha = () => {
     if (window.recaptchaVerifier) {
@@ -385,16 +371,11 @@ export const AuthProvider = ({ children }) => {
     effectiveRole,
     login,
     register,
-    sendSignupOtp,
-    verifySignupOtp,
     loginWithGoogle,
     signUpWithGoogle,
     completeGoogleRegistration,
     logout,
     resetPassword,
-    sendPasswordResetOtp,
-    verifyPasswordResetOtp,
-    completePasswordReset,
     setupRecaptcha,
     resetRecaptcha,
     signInWithPhone,

@@ -34,8 +34,6 @@ const RegisterPage = () => {
   const navigate = useNavigate();
   const {
     register,
-    sendSignupOtp,
-    verifySignupOtp,
     signUpWithGoogle,
     completeGoogleRegistration,
     isAuthenticated,
@@ -49,15 +47,12 @@ const RegisterPage = () => {
     }
   }, [isAuthenticated, userData, navigate]);
 
-  // step: 1 = Account details, 2 = Email OTP verify (non-Google), 3 = Restaurant setup
+  // step: 1 = Account details, 2 = Restaurant setup
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const [shake, setShake] = useState(false);
   const [googleAuthData, setGoogleAuthData] = useState(null);
-  const [emailVerificationToken, setEmailVerificationToken] = useState("");
-  const [otp, setOtp] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -92,7 +87,7 @@ const RegisterPage = () => {
     navigate(role === "superadmin" || role === "admin" ? "/admin" : "/");
   };
 
-  const handleSendOtpStep = async () => {
+  const handleNextStep = () => {
     if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.password) {
       setError("Please fill in your name, email, phone number, and password.");
       triggerShake();
@@ -103,48 +98,14 @@ const RegisterPage = () => {
       triggerShake();
       return;
     }
-    try {
-      setLoading(true);
-      setError("");
-      setInfo("");
-      await sendSignupOtp(formData.email.trim());
-      setStep(2);
-      setInfo(`We sent a 6-digit verification code to ${formData.email.trim()}.`);
-    } catch (err) {
-      setError(getFriendlyErrorMessage(err, "Could not send verification email."));
-      triggerShake();
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(otp.trim())) {
-      setError("Please enter the 6-digit OTP code from your email.");
-      triggerShake();
-      return;
-    }
-    try {
-      setLoading(true);
-      setError("");
-      const res = await verifySignupOtp(formData.email.trim(), otp.trim());
-      setEmailVerificationToken(res.emailVerificationToken);
-      setInfo("");
-      setStep(3);
-    } catch (err) {
-      setError(getFriendlyErrorMessage(err, "Invalid or expired OTP code."));
-      triggerShake();
-    } finally {
-      setLoading(false);
-    }
+    setError("");
+    setStep(2);
   };
 
   const handleGoogleSignUp = async () => {
     try {
       setLoading(true);
       setError("");
-      setInfo("");
       const res = await signUpWithGoogle();
       if (res?.alreadyRegistered) {
         finalizeRedirect(res.payload);
@@ -161,7 +122,7 @@ const RegisterPage = () => {
           name: prev.name || res.firebaseUser.name || "",
           email: res.firebaseUser.email || prev.email
         }));
-        setStep(3);
+        setStep(2);
       }
     } catch (err) {
       console.error("Google signup error:", err);
@@ -221,8 +182,7 @@ const RegisterPage = () => {
           phone: formattedPhone,
           cafeName: formData.cafeName.trim(),
           branchName: formData.branchName.trim() || formData.cafeName.trim(),
-          role: "admin",
-          emailVerificationToken
+          role: "admin"
         };
         data = await register(formData.email.trim(), formData.password, extraData);
       }
@@ -237,8 +197,8 @@ const RegisterPage = () => {
     }
   };
 
-  const visualStep = googleAuthData ? (step === 3 ? 2 : 1) : step;
-  const totalVisualSteps = googleAuthData ? 2 : 3;
+  const visualStep = step;
+  const totalVisualSteps = 2;
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -259,11 +219,7 @@ const RegisterPage = () => {
           <div>
             <h2 className="m-0 text-lg font-bold text-slate-900 leading-tight">RestroBos</h2>
             <p className="m-0 text-xs text-slate-500">
-              {step === 1
-                ? "Create your owner account"
-                : step === 2
-                  ? "Verify your email address"
-                  : "Set up your restaurant"}
+              {step === 1 ? "Create your owner account" : "Set up your restaurant"}
             </p>
           </div>
         </div>
@@ -283,12 +239,6 @@ const RegisterPage = () => {
         {error && (
           <div className="mb-4 px-3 py-2 rounded border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-800">
             {error}
-          </div>
-        )}
-
-        {info && (
-          <div className="mb-4 px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800">
-            {info}
           </div>
         )}
 
@@ -383,13 +333,11 @@ const RegisterPage = () => {
 
             <button
               type="button"
-              onClick={handleSendOtpStep}
+              onClick={handleNextStep}
               disabled={loading}
               className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
             >
-              {loading ? <Loader2 size={18} className="animate-spin" /> : (
-                <>Verify Email &amp; Continue <ArrowRight size={16} /></>
-              )}
+              <>Continue <ArrowRight size={16} /></>
             </button>
 
             <div className="flex items-center gap-3 my-4">
@@ -411,60 +359,6 @@ const RegisterPage = () => {
         )}
 
         {step === 2 && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
-                6-Digit Email Verification Code *
-              </label>
-              <div className="relative">
-                <ShieldCheck size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="Enter 6-digit OTP"
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
-                    if (error) setError("");
-                  }}
-                  required
-                  className="w-full h-10 pl-9 pr-3 rounded border border-slate-300 bg-white text-sm font-semibold tracking-widest text-slate-900 placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs">
-              <button
-                type="button"
-                onClick={() => { setStep(1); setError(""); setInfo(""); }}
-                className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900"
-              >
-                <ArrowLeft size={14} /> Edit Email
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleSendOtpStep}
-                className="font-semibold text-orange-600 hover:underline disabled:opacity-50"
-              >
-                Resend Code
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-10 rounded bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
-            >
-              {loading ? <Loader2 size={18} className="animate-spin" /> : (
-                <>Verify &amp; Continue <ArrowRight size={16} /></>
-              )}
-            </button>
-          </form>
-        )}
-
-        {step === 3 && (
           <form onSubmit={handleRegister} className="space-y-3.5">
             {googleAuthData && (
               <div className="px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold">
